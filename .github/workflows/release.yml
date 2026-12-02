@@ -116,7 +116,7 @@ jobs:
           }
           $bin = "target/${{ matrix.target }}/release/batchmark.exe"
           $sig = Get-AuthenticodeSignature $bin
-          Write-Host "$bin: $($sig.Status) - $($sig.SignerCertificate.Subject)"
+          Write-Host "${bin}: $($sig.Status) - $($sig.SignerCertificate.Subject)"
           if ($sig.Status -ne 'Valid') { throw "batchmark.exe is not validly signed: $($sig.Status)" }
           if (-not $sig.SignerCertificate.Subject.Contains($env:PUBLISHER)) {
             throw "signed by $($sig.SignerCertificate.Subject), not by $env:PUBLISHER"
