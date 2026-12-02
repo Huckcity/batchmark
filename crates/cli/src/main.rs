@@ -116,13 +116,8 @@ fn cmd_render(args: &[String]) -> Result<()> {
 }
 
 fn parse_symbology(value: &str) -> Result<Symbology> {
-    match value {
-        "code128" => Ok(Symbology::Code128),
-        "gs1-128" => Ok(Symbology::Gs1_128),
-        "ean13" | "ean-13" => Ok(Symbology::Ean13),
-        "code39" => Ok(Symbology::Code39),
-        other => Err(Error::InvalidInput(format!("unknown symbology {other}"))),
-    }
+    Symbology::from_name(value)
+        .ok_or_else(|| Error::InvalidInput(format!("unknown symbology {value}")))
 }
 
 fn cmd_encode(args: &[String]) -> Result<()> {

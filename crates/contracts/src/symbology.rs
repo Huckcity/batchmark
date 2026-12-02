@@ -70,6 +70,13 @@ impl Symbology {
         Symbology::DataBarExpandedStacked,
     ];
 
+    pub fn from_name(name: &str) -> Option<Symbology> {
+        Symbology::ALL
+            .iter()
+            .copied()
+            .find(|symbology| symbology.name() == name)
+    }
+
     pub const fn name(self) -> &'static str {
         match self {
             Symbology::Code128 => "code128",

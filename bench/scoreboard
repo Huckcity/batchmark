@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run every judge and write docs/SCOREBOARD.md plus a history JSONL."""
 
+import argparse
 import datetime
 import json
 import subprocess
@@ -22,10 +23,13 @@ JUDGES = [
 ]
 
 
-def run_judge(directory):
+def run_judge(directory, mode):
     script = ROOT / "bench" / "judges" / directory / "run.py"
     result = subprocess.run(
-        [sys.executable, str(script)], capture_output=True, text=True, cwd=ROOT
+        [sys.executable, str(script), f"--{mode}"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
     )
     lines = [line for line in result.stdout.splitlines() if line.strip()]
     if not lines:
@@ -45,10 +49,19 @@ def status(value):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Run Batchmark judges and write docs/SCOREBOARD.md"
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sample", action="store_true", help="fast subset of each judge")
+    mode.add_argument("--full", action="store_true", help="full corpus (default)")
+    args = parser.parse_args()
+    selected = "sample" if args.sample else "full"
+
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     results = []
     for judge_id, directory, component, target in JUDGES:
-        data = run_judge(directory)
+        data = run_judge(directory, selected)
         results.append(
             {
                 "id": judge_id,

@@ -1,11 +1,74 @@
-//! GS1 application-identifier layer. Skeleton scope: the AIs needed by the walking skeleton,
-//! check digits, date sanity, element-string canonicalisation and a basic Digital Link.
+//! GS1 application-identifier layer, driven by a table generated from the official GS1 Barcode
+//! Syntax Dictionary (`tools/gen_aitable.py`).
+//!
+//! Implemented linters in this wave: check digit, dates, yes/no, hh/mi/ss/hhmi, nonzero,
+//! no-zero-prefix, zero, hyphen. AIs that use any other linter are reported as uncovered by the
+//! judge and are accepted here rather than falsely rejected; see `docs/STATUS.md`.
+
+mod aitable;
 
 use batchmark_contracts::gs1::{
     AiCode, DigitalLink, ElementString, Gs1Message, ValidationIssue, ValidationReport,
 };
-use batchmark_contracts::Gs1Engine;
-use batchmark_contracts::{Error, Result, Severity};
+use batchmark_contracts::{Error, Gs1Engine, Result, Severity};
+
+pub const L_CSUM: u32 = 1 << 0;
+pub const L_YYMMDD: u32 = 1 << 1;
+pub const L_YYMMD0: u32 = 1 << 2;
+pub const L_YYYYMMDD: u32 = 1 << 3;
+pub const L_YYYYMMD0: u32 = 1 << 4;
+pub const L_YESNO: u32 = 1 << 10;
+pub const L_HH: u32 = 1 << 11;
+pub const L_MI: u32 = 1 << 12;
+pub const L_SS: u32 = 1 << 13;
+pub const L_HHMI: u32 = 1 << 14;
+pub const L_NONZERO: u32 = 1 << 15;
+pub const L_NOZEROPREFIX: u32 = 1 << 16;
+pub const L_ZERO: u32 = 1 << 17;
+pub const L_HYPHEN: u32 = 1 << 18;
+
+#[derive(Debug, Clone, Copy)]
+pub struct ComponentSpec {
+    /// 0 = numeric (N/Y), 1 = alphanumeric (X/Z).
+    pub kind: u8,
+    pub min: u8,
+    pub max: u8,
+    pub linters: u32,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct AiSpec {
+    pub ai: &'static str,
+    pub fnc1: bool,
+    pub components: &'static [ComponentSpec],
+}
+
+impl AiSpec {
+    pub fn min_len(&self) -> usize {
+        self.components.iter().map(|c| c.min as usize).sum()
+    }
+
+    pub fn max_len(&self) -> usize {
+        self.components.iter().map(|c| c.max as usize).sum()
+    }
+
+    /// True when any component is variable-length, so an FNC1 separator is needed when this
+    /// element is followed by another.
+    pub fn variable(&self) -> bool {
+        self.components.iter().any(|c| c.min != c.max)
+    }
+}
+
+pub fn spec_for(ai: &str) -> Option<&'static AiSpec> {
+    aitable::AIS
+        .binary_search_by(|spec| spec.ai.cmp(ai))
+        .ok()
+        .map(|index| &aitable::AIS[index])
+}
+
+pub fn ai_count() -> usize {
+    aitable::AIS.len()
+}
 
 pub struct Engine;
 
@@ -27,210 +90,6 @@ impl Gs1Engine for Engine {
     }
 }
 
-pub struct AiSpec {
-    pub ai: &'static str,
-    pub fixed: Option<usize>,
-    pub max: usize,
-    pub numeric: bool,
-    pub check_digit: bool,
-}
-
-pub const AIS: &[AiSpec] = &[
-    AiSpec {
-        ai: "00",
-        fixed: Some(18),
-        max: 18,
-        numeric: true,
-        check_digit: true,
-    },
-    AiSpec {
-        ai: "01",
-        fixed: Some(14),
-        max: 14,
-        numeric: true,
-        check_digit: true,
-    },
-    AiSpec {
-        ai: "02",
-        fixed: Some(14),
-        max: 14,
-        numeric: true,
-        check_digit: true,
-    },
-    AiSpec {
-        ai: "10",
-        fixed: None,
-        max: 20,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "11",
-        fixed: Some(6),
-        max: 6,
-        numeric: true,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "13",
-        fixed: Some(6),
-        max: 6,
-        numeric: true,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "15",
-        fixed: Some(6),
-        max: 6,
-        numeric: true,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "17",
-        fixed: Some(6),
-        max: 6,
-        numeric: true,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "20",
-        fixed: Some(2),
-        max: 2,
-        numeric: true,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "21",
-        fixed: None,
-        max: 20,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "30",
-        fixed: None,
-        max: 8,
-        numeric: true,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "37",
-        fixed: None,
-        max: 8,
-        numeric: true,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "400",
-        fixed: None,
-        max: 30,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "410",
-        fixed: Some(13),
-        max: 13,
-        numeric: true,
-        check_digit: true,
-    },
-    AiSpec {
-        ai: "414",
-        fixed: Some(13),
-        max: 13,
-        numeric: true,
-        check_digit: true,
-    },
-    AiSpec {
-        ai: "8003",
-        fixed: None,
-        max: 30,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "8006",
-        fixed: Some(18),
-        max: 18,
-        numeric: true,
-        check_digit: true,
-    },
-    AiSpec {
-        ai: "8018",
-        fixed: Some(18),
-        max: 18,
-        numeric: true,
-        check_digit: true,
-    },
-    AiSpec {
-        ai: "91",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "92",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "93",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "94",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "95",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "96",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "97",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "98",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-    AiSpec {
-        ai: "99",
-        fixed: None,
-        max: 90,
-        numeric: false,
-        check_digit: false,
-    },
-];
-
-pub fn spec_for(ai: &str) -> Option<&'static AiSpec> {
-    AIS.iter().find(|spec| spec.ai == ai)
-}
-
 pub fn parse(input: &str) -> Result<Gs1Message> {
     let elements = if input.contains('(') {
         parse_bracketed(input)?
@@ -240,11 +99,9 @@ pub fn parse(input: &str) -> Result<Gs1Message> {
     if elements.is_empty() {
         return Err(Error::InvalidInput("no GS1 application identifiers".into()));
     }
-    let fnc1 = elements.iter().any(|(ai, _)| {
-        spec_for(ai)
-            .map(|spec| spec.fixed.is_none())
-            .unwrap_or(false)
-    });
+    let fnc1 = elements
+        .iter()
+        .any(|(ai, _)| spec_for(ai).map(|spec| spec.fnc1).unwrap_or(false));
     Ok(Gs1Message {
         elements: elements
             .into_iter()
@@ -309,15 +166,20 @@ fn parse_raw(input: &str) -> Result<Vec<(String, String)>> {
             Error::InvalidInput(format!("unknown AI at byte {index}: {:?}", &input[index..]))
         })?;
         index += spec.ai.len();
-        let value = if let Some(fixed) = spec.fixed {
-            if index + fixed > bytes.len() {
+        let fixed_total = spec
+            .components
+            .iter()
+            .all(|component| component.min == component.max);
+        let value = if fixed_total {
+            let length = spec.max_len();
+            if index + length > bytes.len() {
                 return Err(Error::InvalidInput(format!(
                     "truncated value for AI {}",
                     spec.ai
                 )));
             }
-            let value = input[index..index + fixed].to_string();
-            index += fixed;
+            let value = input[index..index + length].to_string();
+            index += length;
             value
         } else {
             let start = index;
@@ -331,6 +193,15 @@ fn parse_raw(input: &str) -> Result<Vec<(String, String)>> {
     Ok(out)
 }
 
+fn issue(code: &str, message: &str, ai: Option<&AiCode>) -> ValidationIssue {
+    ValidationIssue {
+        severity: Severity::Error,
+        code: code.to_string(),
+        message: message.to_string(),
+        ai: ai.cloned(),
+    }
+}
+
 pub fn validate(message: &Gs1Message) -> ValidationReport {
     let mut issues = Vec::new();
     if message.elements.is_empty() {
@@ -341,85 +212,167 @@ pub fn validate(message: &Gs1Message) -> ValidationReport {
         let Some(spec) = spec_for(ai) else {
             issues.push(issue(
                 "gs1.unknown_ai",
-                &format!("AI ({ai}) is not in the skeleton table"),
+                &format!("AI ({ai}) is not in the GS1 syntax dictionary"),
                 Some(&element.ai),
             ));
             continue;
         };
-        let value = &element.value;
-        if let Some(fixed) = spec.fixed {
-            if value.len() != fixed {
-                issues.push(issue(
-                    "gs1.length",
-                    &format!("AI ({ai}) needs {fixed} characters, got {}", value.len()),
-                    Some(&element.ai),
-                ));
-                continue;
-            }
-        } else if value.is_empty() || value.len() > spec.max {
+        let value = element.value.as_str();
+        if value.len() < spec.min_len() || value.len() > spec.max_len() {
             issues.push(issue(
                 "gs1.length",
                 &format!(
-                    "AI ({ai}) needs 1..={} characters, got {}",
-                    spec.max,
+                    "AI ({ai}) needs {}..={} characters, got {}",
+                    spec.min_len(),
+                    spec.max_len(),
                     value.len()
                 ),
                 Some(&element.ai),
             ));
             continue;
         }
-        if spec.numeric && !value.bytes().all(|b| b.is_ascii_digit()) {
-            issues.push(issue(
-                "gs1.numeric",
-                &format!("AI ({ai}) must be numeric"),
-                Some(&element.ai),
-            ));
-            continue;
-        }
-        if spec.check_digit && !check_digit_ok(value) {
-            issues.push(issue(
-                "gs1.check_digit",
-                &format!("AI ({ai}) has a bad check digit"),
-                Some(&element.ai),
-            ));
-        }
-        if matches!(ai, "11" | "13" | "15" | "17") && !date_ok(value) {
-            issues.push(issue(
-                "gs1.date",
-                &format!("AI ({ai}) is not a valid YYMMDD date: {value}"),
-                Some(&element.ai),
-            ));
+        for problem in validate_components(spec, value) {
+            issues.push(issue(problem.0, &problem.1, Some(&element.ai)));
         }
     }
     ValidationReport { issues }
 }
 
-fn issue(code: &str, message: &str, ai: Option<&AiCode>) -> ValidationIssue {
-    ValidationIssue {
-        severity: Severity::Error,
-        code: code.to_string(),
-        message: message.to_string(),
-        ai: ai.cloned(),
+fn validate_components(spec: &AiSpec, value: &str) -> Vec<(&'static str, String)> {
+    let mut problems = Vec::new();
+    let mut at = 0usize;
+    let bytes = value.as_bytes();
+    for (index, component) in spec.components.iter().enumerate() {
+        let rest_min: usize = spec.components[index + 1..]
+            .iter()
+            .map(|next| next.min as usize)
+            .sum();
+        let remaining = bytes.len().saturating_sub(at);
+        let take = if component.min == component.max {
+            component.min as usize
+        } else {
+            remaining
+                .saturating_sub(rest_min)
+                .min(component.max as usize)
+        };
+        if take < component.min as usize || at + take > bytes.len() {
+            problems.push(("gs1.component", format!("component {index} is too short")));
+            return problems;
+        }
+        let slice = &value[at..at + take];
+        at += take;
+        if component.kind == 0 && !slice.bytes().all(|b| b.is_ascii_digit()) {
+            problems.push((
+                "gs1.numeric",
+                format!("component {index} ({slice:?}) must be numeric"),
+            ));
+            continue;
+        }
+        if component.kind == 1
+            && !slice.bytes().all(|b| {
+                b.is_ascii_uppercase()
+                    || b.is_ascii_digit()
+                    || b"!\"%&'()*+,-./:;<=>?_ ".contains(&b)
+            })
+        {
+            problems.push((
+                "gs1.charset",
+                format!("component {index} ({slice:?}) has characters outside CSET 82"),
+            ));
+            continue;
+        }
+        if let Some(problem) = lint(component.linters, slice) {
+            problems.push(problem);
+        }
     }
+    if at != bytes.len() {
+        problems.push((
+            "gs1.length",
+            format!("unconsumed {} characters", bytes.len() - at),
+        ));
+    }
+    problems
+}
+
+fn lint(mask: u32, value: &str) -> Option<(&'static str, String)> {
+    if mask & L_CSUM != 0 && !check_digit_ok(value) {
+        return Some(("gs1.check_digit", format!("bad check digit in {value:?}")));
+    }
+    if mask & (L_YYMMDD | L_YYMMD0) != 0 {
+        let allow_zero_day = mask & L_YYMMD0 != 0;
+        if !date_ok(value, 6, allow_zero_day, false) {
+            return Some(("gs1.date", format!("invalid YYMMDD date {value:?}")));
+        }
+    }
+    if mask & (L_YYYYMMDD | L_YYYYMMD0) != 0 {
+        let allow_zero_day = mask & L_YYYYMMD0 != 0;
+        if !date_ok(value, 8, allow_zero_day, true) {
+            return Some(("gs1.date", format!("invalid YYYYMMDD date {value:?}")));
+        }
+    }
+    if mask & L_YESNO != 0 && !matches!(value, "0" | "1") {
+        return Some(("gs1.yesno", format!("{value:?} is not 0 or 1")));
+    }
+    if mask & (L_HH | L_HHMI) != 0 {
+        let hours = value.get(0..2).and_then(|part| part.parse::<u32>().ok());
+        if hours.is_none_or(|hours| hours > 23) {
+            return Some(("gs1.time", format!("invalid hour in {value:?}")));
+        }
+    }
+    if mask & L_HHMI != 0 {
+        let minutes = value.get(2..4).and_then(|part| part.parse::<u32>().ok());
+        if minutes.is_none_or(|minutes| minutes > 59) {
+            return Some(("gs1.time", format!("invalid minute in {value:?}")));
+        }
+    }
+    if mask & L_MI != 0 {
+        let minutes = value.parse::<u32>().ok();
+        if minutes.is_none_or(|minutes| minutes > 59) {
+            return Some(("gs1.time", format!("invalid minute {value:?}")));
+        }
+    }
+    if mask & L_SS != 0 {
+        let seconds = value.parse::<u32>().ok();
+        if seconds.is_none_or(|seconds| seconds > 59) {
+            return Some(("gs1.time", format!("invalid second {value:?}")));
+        }
+    }
+    if mask & L_NONZERO != 0 && value.bytes().all(|b| b == b'0') {
+        return Some(("gs1.nonzero", format!("{value:?} must be non-zero")));
+    }
+    if mask & L_NOZEROPREFIX != 0 && value.starts_with('0') {
+        return Some((
+            "gs1.nozeroprefix",
+            format!("{value:?} must not start with 0"),
+        ));
+    }
+    if mask & L_ZERO != 0 && !value.bytes().all(|b| b == b'0') {
+        return Some(("gs1.zero", format!("{value:?} must be zero")));
+    }
+    if mask & L_HYPHEN != 0 && !value.bytes().all(|b| b == b'-') {
+        return Some(("gs1.hyphen", format!("{value:?} must be hyphens")));
+    }
+    None
 }
 
 pub fn check_digit_ok(value: &str) -> bool {
-    let digits: Vec<u8> = value.bytes().map(|b| b - b'0').collect();
-    if digits.is_empty() {
+    if !value.bytes().all(|b| b.is_ascii_digit()) || value.is_empty() {
         return false;
     }
+    let digits: Vec<u8> = value.bytes().map(|b| b - b'0').collect();
     let body = &digits[..digits.len() - 1];
-    let expected = batchmark_symbology::mod10_check_digit(body);
-    digits[digits.len() - 1] == expected
+    digits[digits.len() - 1] == batchmark_symbology::mod10_check_digit(body)
 }
 
-fn date_ok(value: &str) -> bool {
-    if value.len() != 6 || !value.bytes().all(|b| b.is_ascii_digit()) {
+fn date_ok(value: &str, width: usize, allow_zero_day: bool, long_year: bool) -> bool {
+    if value.len() != width || !value.bytes().all(|b| b.is_ascii_digit()) {
         return false;
     }
-    let month: u32 = value[2..4].parse().unwrap_or(0);
-    let day: u32 = value[4..6].parse().unwrap_or(0);
-    (1..=12).contains(&month) && (1..=31).contains(&day)
+    let (month_index, day_index) = if long_year { (4, 6) } else { (2, 4) };
+    let month: u32 = value[month_index..month_index + 2].parse().unwrap_or(0);
+    let day: u32 = value[day_index..day_index + 2].parse().unwrap_or(0);
+    let day_ok = (1..=31).contains(&day) || (allow_zero_day && day == 0);
+    (1..=12).contains(&month) && day_ok
 }
 
 pub fn to_element_string(message: &Gs1Message) -> Result<String> {
@@ -429,7 +382,7 @@ pub fn to_element_string(message: &Gs1Message) -> Result<String> {
             .ok_or_else(|| Error::InvalidInput(format!("unknown AI ({})", element.ai.0)))?;
         out.push_str(&element.ai.0);
         out.push_str(&element.value);
-        if spec.fixed.is_none() {
+        if spec.variable() {
             out.push('\u{1d}');
         }
     }
@@ -446,7 +399,7 @@ pub fn digital_link(message: &Gs1Message, base_url: &str) -> Result<DigitalLink>
         .iter()
         .partition(|element| element.ai.as_str() == "01");
     let primary = primary.first().ok_or_else(|| {
-        Error::Validation("a Digital Link requires a primary (01) GTIN in the skeleton".into())
+        Error::Validation("a Digital Link requires a primary (01) GTIN in this release".into())
     })?;
     Ok(DigitalLink {
         domain: base.to_string(),
@@ -463,6 +416,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn table_covers_the_dictionary() {
+        assert!(ai_count() > 500);
+        let spec = spec_for("01").expect("AI 01");
+        assert_eq!(spec.min_len(), 14);
+        assert_eq!(spec.max_len(), 14);
+    }
+
+    #[test]
     fn bracketed_round_trip() {
         let parsed = parse("(01)09501101530003(10)LOT123").expect("parse");
         let report = validate(&parsed);
@@ -471,6 +432,7 @@ mod tests {
             to_element_string(&parsed).unwrap(),
             "010950110153000310LOT123"
         );
+        assert!(parsed.fnc1);
     }
 
     #[test]
@@ -486,6 +448,13 @@ mod tests {
         let parsed = parse("(01)09501101530003(17)261332").expect("parse");
         let report = validate(&parsed);
         assert!(!report.ok());
+        assert_eq!(report.errors().next().unwrap().code, "gs1.date");
+    }
+
+    #[test]
+    fn unknown_ai_is_rejected() {
+        let parsed = parse("(49)123").expect("parse");
+        assert!(!validate(&parsed).ok());
     }
 
     #[test]
