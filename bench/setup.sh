@@ -52,6 +52,7 @@ if [ ! -f "$TOOLS/gs1-syntax-engine/src/c-lib/build/libgs1encoders.so" ]; then
 fi
 if [ ! -x "$TOOLS/bin/gs1check" ]; then
   mkdir -p "$TOOLS/bin"
+  cp "$ROOT/bench/gs1check.cpp" "$TOOLS/gs1-syntax-engine/src/c-lib/gs1check.cpp"
   ( cd "$TOOLS/gs1-syntax-engine/src/c-lib" && \
     g++ -std=c++17 -O2 -I. gs1check.cpp -o "$TOOLS/bin/gs1check" \
       -Lbuild -lgs1encoders -Wl,-rpath,"$PWD/build" )
@@ -67,7 +68,7 @@ if [ ! -d "$TOOLS/EPCIS/JSON-Schema" ]; then
 fi
 mkdir -p "$ROOT/corpus/epcis" "$ROOT/corpus/gs1"
 cp -r "$TOOLS/EPCIS/JSON-Schema" "$ROOT/corpus/epcis/"
-cp -r "$TOOLS/EPCIS/JSON" "$ROOT/corpus/epcis/examples"
+rm -rf "$ROOT/corpus/epcis/examples" && cp -r "$TOOLS/EPCIS/JSON" "$ROOT/corpus/epcis/examples"
 cp "$TOOLS/gs1-syntax-dictionary/gs1-syntax-dictionary.txt" "$ROOT/corpus/gs1/"
 cp "$TOOLS/gs1-syntax-engine/src/c-lib/gs1-syntax-dictionary.txt" "$ROOT/corpus/gs1/dictionary-engine.txt"
 ok "schemas and examples copied to corpus/"
