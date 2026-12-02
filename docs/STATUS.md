@@ -1,7 +1,7 @@
 # Status
 
 **Updated:** 2026-12-02 (wave 3 merged — M1 gate met, awaiting Adam's release approval)
-**Milestone:** M1 gate complete; nothing published
+**Milestone:** M1 LIVE on batchmark.dev (2 Dec 2026) — public repo, Pro £229/yr live
 **Repo:** `~/switchboard/streams/sy0izg/repos/batchmark` (public target: `Huckcity/batchmark`)
 
 ## What works
@@ -27,7 +27,7 @@
 | J5 verification | advisory only | UNJUDGED |
 | J6 EPCIS | 47/47 examples; 5/5 kinds | PASS |
 | J7 end to end | all five steps ok | PASS |
-| J8 designer | 50/50 checks (GS1 default, warning, sticky, orientation, 380px, 4 decodes, CSV, downloads) | PASS |
+| J8 designer | 51/51 checks (GS1 default, warning, sticky, orientation, 380px, live buy link, 4 decodes, CSV, downloads) | PASS |
 
 Only these numbers may be quoted. J5 never appears in paid claims.
 
