@@ -11,6 +11,13 @@
   <meta property="og:url" content="https://batchmark.dev/">
   <meta property="og:title" content="Batchmark — GS1 label design, validation and ZPL output">
   <meta property="og:description" content="Create GS1 barcode labels from your GTIN, lot and expiry date, check element strings against 469 official application identifiers, and export PNG, SVG, or ZPL II.">
+  <meta property="og:image" content="https://batchmark.dev/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Batchmark — GS1 label design, validation and ZPL output">
+  <meta name="twitter:description" content="Design and validate GS1 barcode labels in your browser and export PNG, SVG, or ZPL II. Free browser designer; Pro £229/yr.">
+  <meta name="twitter:image" content="https://batchmark.dev/og.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181c20'/%3E%3Cg fill='%23f5f2ea'%3E%3Crect x='5' y='7' width='3' height='18'/%3E%3Crect x='11' y='7' width='2' height='18'/%3E%3Crect x='16' y='7' width='4' height='18'/%3E%3Crect x='23' y='7' width='2' height='18'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
@@ -42,6 +49,62 @@
       "name": "ALGD LTD",
       "url": "https://batchmark.dev/"
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need my own GS1 numbers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Batchmark validates your GTIN and GS1 element string, and formats the barcode. You obtain your company prefix and GTINs from your local GS1 member organisation."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which thermal printers are supported?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Batchmark outputs ZPL II for Zebra printers and ZPL-compatible thermal models. All 500 ZPL test labels decoded cleanly; always print a sample label on your target printer before starting a production run."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Batchmark act as a certified barcode verifier?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Batchmark provides advisory symbol quality measurements for quick checks during label setup. It is an uncertified tool and does not replace a calibrated optical verifier where a retailer requires graded inspection reports."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the browser designer upload my product or CSV data?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "All label rendering, GS1 validation and CSV parsing run locally inside your browser tab using WebAssembly. Your product names, GTINs and batch files remain on your device."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are the Team and Site plans available to buy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Team and Site are planned for later releases and are not on sale yet. Only the Free browser designer and the Pro annual licence (£229/yr) are available today."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do billing, licence delivery and refunds work for Pro?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pro is billed annually at £229 through Stripe and delivers an offline licence key immediately after checkout. You can cancel your subscription at any time; the current month is refunded in full within 14 days of a charge, and any month with more than 48 hours of fault-related downtime is refunded pro rata."
+        }
+      }
+    ]
   }
   </script>
 </head>
@@ -390,6 +453,24 @@
           </dl>
         </div>
       </div>
+
+      <div class="guide-links" aria-label="Technical guides and comparisons">
+        <a class="guide-link-card" href="vs-bartender.html">
+          <strong>Batchmark vs BarTender</strong>
+          <span>Published annual pricing, operating systems, ZPL II output, and scope boundaries compared side by side.</span>
+          <em>Read comparison</em>
+        </a>
+        <a class="guide-link-card" href="gs1-barcode-generator.html">
+          <strong>GS1 barcode generator and validator</strong>
+          <span>How GS1-128, GS1 QR, and Data Matrix encode AI (01), (10), and (17) with FNC1 separators and check digits.</span>
+          <em>Read GS1 guide</em>
+        </a>
+        <a class="guide-link-card" href="zpl-label-printing.html">
+          <strong>ZPL II thermal label printing</strong>
+          <span>Generating verified 203 dpi and 300 dpi ZPL II streams from the browser or command-line CSV batches.</span>
+          <em>Read ZPL guide</em>
+        </a>
+      </div>
     </section>
   </main>
 
@@ -419,6 +500,14 @@
             <li><a href="index.html#prices">Pricing</a></li>
             <li><a href="index.html#faq">FAQ</a></li>
             <li><a href="/designer/">Browser designer</a></li>
+          </ul>
+        </div>
+        <div class="foot-block">
+          <h2>Guides</h2>
+          <ul>
+            <li><a href="vs-bartender.html">Batchmark vs BarTender</a></li>
+            <li><a href="gs1-barcode-generator.html">GS1 barcode generator</a></li>
+            <li><a href="zpl-label-printing.html">ZPL II thermal printing</a></li>
           </ul>
         </div>
         <div class="foot-block">

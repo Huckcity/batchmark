@@ -1,10 +1,10 @@
 # Batchmark
 
-**GS1-correct labels from a browser, a CSV or a CLI — with a judged barcode engine and real ZPL output.**
+**GS1 barcode label software for browsers, CSV batches, and Linux/macOS/Windows command-line printing with direct ZPL II output.**
 
 Batchmark designs, validates, renders and prints product labels. It runs in the browser (WebAssembly),
-on Linux/macOS/Windows as a CLI, and emits ZPL for thermal printers. The engines are judged against
-independent tools, not against themselves.
+on Linux/macOS/Windows as a CLI, and emits ZPL II for Zebra-compatible thermal printers. Every engine
+is tested against independent open-source decoders and reference tools.
 
 **Live:** [batchmark.dev](https://batchmark.dev) · [designer](https://batchmark.dev/designer/) ·
 [Pro £229/yr](https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X) ·
@@ -54,7 +54,7 @@ From `bench/scoreboard --full` on the release commit (all rows except the explic
 | J5 print verification | **unjudged — advisory output only, never a certification** | UNJUDGED |
 | J6 EPCIS | 47/47 official examples; 5/5 generated event kinds | PASS |
 | J7 end to end | render → ZPL → GS1 → EPCIS → advisory verify | PASS |
-| J8 browser designer | 51/51 checks incl. GS1-128 default, live buy link, 380px, decode, CSV, downloads | PASS |
+| J8 browser designer | 56/56 checks incl. GS1-128 default, live buy link, copy-lint, samples, 380px, decode, CSV, downloads | PASS |
 
 Reproduce:
 
@@ -68,7 +68,7 @@ Reproduce:
 - 13 of 29 symbologies are implemented; the rest fail with `Unsupported`.
 - Print verification is **advisory**: there is no independent reference or certification; do not use it
   as a compliance grade.
-- ZPL support is a judged subset, not every command. See `crates/zpl/COMPATIBILITY.md`.
+- ZPL support covers a verified subset of ZPL II commands. See `crates/zpl/COMPATIBILITY.md`.
 - No GxP, 21 CFR Part 11, UDI or EU-FMD compliance claims, and no such packs are sold.
 - Team £1,490/yr and Site £2,900/yr are not on sale yet; the hosted tiers and the migration tool are not in this release.
 

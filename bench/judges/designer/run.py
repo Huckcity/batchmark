@@ -526,8 +526,18 @@ def run(args):
             site_texts = []
             site_html = []
             site_pages_html = []
-            for page_name in ("index.html", "terms.html", "privacy.html", "refunds.html"):
+            site_overflow_380 = []
+            for page_name in (
+                "index.html",
+                "vs-bartender.html",
+                "gs1-barcode-generator.html",
+                "zpl-label-printing.html",
+                "terms.html",
+                "privacy.html",
+                "refunds.html",
+            ):
                 site_page = context.new_page()
+                site_page.set_viewport_size({"width": 380, "height": 900})
                 site_page.goto(
                     (ROOT / "site" / page_name).as_uri(),
                     wait_until="domcontentloaded",
@@ -537,6 +547,9 @@ def run(args):
                 site_texts.append(site_page.inner_text("body"))
                 site_html.append(rendered_html)
                 site_pages_html.append((page_name, rendered_html))
+                ov = overflow_px(site_page)
+                if ov > 1:
+                    site_overflow_380.append(f"{page_name}:{ov}px")
                 site_page.close()
             site_joined = "\n".join(site_texts)
             site_joined_html = "\n".join(site_html)
@@ -566,6 +579,11 @@ def run(args):
                 "site-no-unpublished-wording",
                 site_unpublished is None,
                 site_unpublished.group(0) if site_unpublished else "none",
+            )
+            check(
+                "site-no-overflow-380",
+                not site_overflow_380,
+                site_overflow_380 or f"0px across {len(site_pages_html)} pages",
             )
             site_lint_ok, site_lint_detail = run_copy_lint_html(site_pages_html)
             check("site-copy-lint", site_lint_ok, site_lint_detail)
@@ -780,6 +798,17 @@ def run(args):
                         "csv-row-barcode",
                         any("09501101530027" in text for _, text in row_results),
                         row_results,
+                    )
+                    page.click("#load-sample-csv")
+                    page.wait_for_function(
+                        "() => document.querySelector('#csv-file').textContent.includes('sample-batch.csv')",
+                        timeout=10000,
+                    )
+                    check(
+                        "csv-sample-button",
+                        page.locator("#csv-rows tr").count() == 3
+                        and page.input_value("#gtin") == "09501101530003",
+                        page.inner_text("#csv-meta"),
                     )
                 except Exception as error:
                     check("csv-import", False, repr(error))

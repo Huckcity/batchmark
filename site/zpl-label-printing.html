@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZPL II Label Printing Software — Zebra Thermal Output &amp; CSV Batch</title>
+  <meta name="description" content="Generate verified ZPL II label streams for Zebra and compatible thermal printers from your browser or Linux, macOS, and Windows CLI. 500/500 test templates decoded.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="canonical" href="https://batchmark.dev/zpl-label-printing">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://batchmark.dev/zpl-label-printing">
+  <meta property="og:title" content="ZPL II Label Printing Software — Zebra Thermal Output &amp; CSV Batch">
+  <meta property="og:description" content="Design GS1 labels and emit verified ZPL II for 203 dpi and 300 dpi Zebra thermal printers from a browser or cross-platform CLI.">
+  <meta property="og:image" content="https://batchmark.dev/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181c20'/%3E%3Cg fill='%23f5f2ea'%3E%3Crect x='5' y='7' width='3' height='18'/%3E%3Crect x='11' y='7' width='2' height='18'/%3E%3Crect x='16' y='7' width='4' height='18'/%3E%3Crect x='23' y='7' width='2' height='18'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="site-head-inner">
+      <a class="brand" href="./index.html" aria-label="Batchmark home">
+        <svg class="brand-mark" viewBox="0 0 34 20" aria-hidden="true" focusable="false">
+          <rect x="0" y="0" width="3" height="20"></rect>
+          <rect x="5" y="0" width="2" height="20"></rect>
+          <rect x="10" y="0" width="4" height="20"></rect>
+          <rect x="17" y="0" width="2" height="20"></rect>
+          <rect x="22" y="0" width="3" height="20"></rect>
+          <rect x="28" y="0" width="2" height="20"></rect>
+        </svg>
+        <span class="brand-word">Batchmark</span>
+        <span class="brand-slash" aria-hidden="true">/</span>
+        <span class="brand-sub">GS1 labels</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#capability">Capabilities</a>
+        <a href="index.html#prices">Pricing</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#designer">Designer</a>
+      </nav>
+      <a class="head-cta" href="/designer/">Open designer</a>
+    </div>
+    <div class="head-rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    <section class="guide-hero">
+      <p class="eyebrow">ZPL II thermal printing</p>
+      <h1>Generate verified ZPL II labels for Zebra-compatible thermal printers</h1>
+      <p class="lede">Batchmark emits ZPL II directly from the same label document used for your PNG preview and SVG artwork. Every label can be tested at 203 dpi or 300 dpi in your browser, or produced in CSV batches from Linux, macOS, and Windows command-line tools.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/designer/">Export a ZPL II label in the browser</a>
+        <a class="btn" href="https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X" rel="noopener">Buy Pro for CSV batches — £229/yr</a>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Verified ZPL II output</h2>
+      <p>Across 500 ZPL II test label templates compared against reference renders, all 500 decoded cleanly with 98.2% mean pixel agreement and zero unsupported commands. Output supports linear barcodes, QR symbols (<code>^BQ</code>), Data Matrix, text blocks, shapes, rotation, and stored graphics (<code>^GF</code>).</p>
+      <pre class="code-block"><code># Validate a GS1 element string and render a single ZPL II label (Free)
+batchmark gs1-check --data '(01)09501101530003(10)LOT-2406-A(17)270331'
+batchmark zpl-emit --doc label.json --out label.zpl
+
+# Render an entire CSV batch using an offline Pro licence key (£229/yr)
+batchmark batch --doc label.json --csv shipment-rows.csv --outdir out/ --licence key.txt</code></pre>
+    </section>
+
+    <section class="guide-section">
+      <h2>Supported label sizes and resolutions</h2>
+      <div class="two-col-cards">
+        <div class="info-card">
+          <h3>Stock presets and custom dimensions</h3>
+          <ul>
+            <li>Standard presets include 70 × 45 mm, 50 × 30 mm, 100 × 50 mm, and 4 × 6 inch shipping stock.</li>
+            <li>Custom dimensions from 20 × 15 mm up to 300 × 300 mm in portrait or landscape orientation.</li>
+            <li>Automatic quiet-zone sizing and human-readable text fitting so barcodes stay scannable at the chosen resolution.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3>203 dpi and 300 dpi thermal heads</h3>
+          <ul>
+            <li>Preview exact dot geometry at 203 dpi (8 dpmm) or 300 dpi (12 dpmm) before printing stock.</li>
+            <li>Works with Zebra Link-OS and ZPL II compatible industrial and desktop thermal printers.</li>
+            <li>Always run a test label on your physical printer model before starting a full production run.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Start with the browser designer or download the CLI</h2>
+      <p>Use the free browser tool to test your stock size and download a ZPL II file now, or upgrade to Pro (£229/yr) for automated CSV batch printing and all 13 verified barcode formats across up to 5 printers.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/designer/">Open the free designer</a>
+        <a class="btn" href="index.html#prices">Compare Free and Pro</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="brand" href="./index.html" aria-label="Batchmark home">
+            <svg class="brand-mark" viewBox="0 0 34 20" aria-hidden="true" focusable="false">
+              <rect x="0" y="0" width="3" height="20"></rect>
+              <rect x="5" y="0" width="2" height="20"></rect>
+              <rect x="10" y="0" width="4" height="20"></rect>
+              <rect x="17" y="0" width="2" height="20"></rect>
+              <rect x="22" y="0" width="3" height="20"></rect>
+              <rect x="28" y="0" width="2" height="20"></rect>
+            </svg>
+            <span class="brand-word">Batchmark</span>
+            <span class="brand-slash" aria-hidden="true">/</span>
+            <span class="brand-sub">GS1 labels</span>
+          </a>
+          <p>GS1 label design, validation and ZPL II thermal printer output. A product of ALGD LTD.</p>
+        </div>
+        <div class="foot-block">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="index.html#capability">Capabilities</a></li>
+            <li><a href="index.html#prices">Pricing</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+            <li><a href="/designer/">Browser designer</a></li>
+          </ul>
+        </div>
+        <div class="foot-block">
+          <h2>Guides</h2>
+          <ul>
+            <li><a href="vs-bartender.html">Batchmark vs BarTender</a></li>
+            <li><a href="gs1-barcode-generator.html">GS1 barcode generator</a></li>
+            <li><a href="zpl-label-printing.html" aria-current="page">ZPL II thermal printing</a></li>
+          </ul>
+        </div>
+        <div class="foot-block">
+          <h2>Legal &amp; contact</h2>
+          <ul>
+            <li><a href="terms.html">Terms of service</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="refunds.html">Refunds</a></li>
+            <li><a href="mailto:support@batchmark.dev">support@batchmark.dev</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>© 2026 ALGD LTD · Company number NI744090</p>
+        <p>Batchmark is a product of ALGD LTD · Static site with zero analytics, cookies, or third-party fonts</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

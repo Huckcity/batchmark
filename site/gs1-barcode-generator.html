@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GS1 Barcode Generator &amp; Validator — GS1-128, QR, Data Matrix</title>
+  <meta name="description" content="Generate and validate GS1-128, GS1 QR, and GS1 Data Matrix labels in your browser. Checks all 469 official GS1 application identifiers with PNG, SVG, and ZPL II export.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="canonical" href="https://batchmark.dev/gs1-barcode-generator">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://batchmark.dev/gs1-barcode-generator">
+  <meta property="og:title" content="GS1 Barcode Generator &amp; Validator — GS1-128, QR, Data Matrix">
+  <meta property="og:description" content="Create GS1-128, GS1 QR, and GS1 Data Matrix barcodes locally in your browser. Validates all 469 official application identifiers before you print.">
+  <meta property="og:image" content="https://batchmark.dev/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181c20'/%3E%3Cg fill='%23f5f2ea'%3E%3Crect x='5' y='7' width='3' height='18'/%3E%3Crect x='11' y='7' width='2' height='18'/%3E%3Crect x='16' y='7' width='4' height='18'/%3E%3Crect x='23' y='7' width='2' height='18'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="site-head-inner">
+      <a class="brand" href="./index.html" aria-label="Batchmark home">
+        <svg class="brand-mark" viewBox="0 0 34 20" aria-hidden="true" focusable="false">
+          <rect x="0" y="0" width="3" height="20"></rect>
+          <rect x="5" y="0" width="2" height="20"></rect>
+          <rect x="10" y="0" width="4" height="20"></rect>
+          <rect x="17" y="0" width="2" height="20"></rect>
+          <rect x="22" y="0" width="3" height="20"></rect>
+          <rect x="28" y="0" width="2" height="20"></rect>
+        </svg>
+        <span class="brand-word">Batchmark</span>
+        <span class="brand-slash" aria-hidden="true">/</span>
+        <span class="brand-sub">GS1 labels</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html#capability">Capabilities</a>
+        <a href="index.html#prices">Pricing</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#designer">Designer</a>
+      </nav>
+      <a class="head-cta" href="/designer/">Open designer</a>
+    </div>
+    <div class="head-rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    <section class="guide-hero">
+      <p class="eyebrow">GS1 barcode generator</p>
+      <h1>Generate and validate GS1-128, GS1 QR, and GS1 Data Matrix labels</h1>
+      <p class="lede">Retailers and logistics depots require properly structured GS1 element strings with valid check digits and FNC1 group separators. Batchmark builds the full label in your browser, validates your input against all 469 official GS1 application identifiers, and exports PNG, SVG, or ZPL II without uploading your data.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/designer/">Open the GS1 barcode designer</a>
+        <a class="btn" href="index.html#prices">View Pro batch pricing (£229/yr)</a>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Common GS1 application identifiers checked automatically</h2>
+      <p>Batchmark validates fixed-length fields, variable-length fields, check digits, and calendar dates across all 469 official GS1 application identifiers. In reference testing, all 2,212 valid and invalid cases matched the GS1 Barcode Syntax Engine with 0 false accepts.</p>
+
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Application Identifier</th>
+              <th>Field</th>
+              <th>Format &amp; check</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>(01)</code></td>
+              <td>GTIN-14 trade item number</td>
+              <td>Exactly 14 digits with Modulo-10 check digit verification.</td>
+            </tr>
+            <tr>
+              <td><code>(10)</code></td>
+              <td>Batch or lot number</td>
+              <td>Up to 20 alphanumeric characters; inserts an FNC1 separator when followed by another field.</td>
+            </tr>
+            <tr>
+              <td><code>(17)</code></td>
+              <td>Expiry or best-before date</td>
+              <td>Six digits in <code>YYMMDD</code> format, verified against calendar rules (including <code>00</code> day where permitted).</td>
+            </tr>
+            <tr>
+              <td><code>(00)</code> &amp; <code>(21)</code></td>
+              <td>SSCC pallet ID and serial number</td>
+              <td>18-digit SSCC with check digit, plus variable-length serial numbers validated against GS1 syntax rules.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Why plain Code 128 fails GS1 retail scans</h2>
+      <p>A standard Code 128 symbol containing the characters <code>(01)09501101530003</code> encodes literal parentheses and lacks the leading FNC1 function character that tells a warehouse scanner to parse GS1 fields. Batchmark defaults to GS1-128 (emitting the proper <code>]C1</code> symbology identifier and FNC1 separators), and encodes GS1 mode for QR (<code>]Q3</code>) and Data Matrix (<code>]d2</code>). If you switch to plain Code 128 while GS1 fields are present, the designer displays a clear warning.</p>
+    </section>
+
+    <section class="guide-section">
+      <h2>Free single labels in the browser, or Pro for CSV batch runs</h2>
+      <div class="two-col-cards">
+        <div class="info-card">
+          <h3>Free browser designer (£0)</h3>
+          <ul>
+            <li>Supports GS1-128, Code 128, GS1 QR, and GS1 Data Matrix.</li>
+            <li>Validates element strings across all 469 official GS1 application identifiers.</li>
+            <li>Includes sample labels and local CSV row preview in browser memory.</li>
+            <li>Exports PNG, SVG, and ZPL II locally without creating an account.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3>Batchmark Pro (£229/yr)</h3>
+          <ul>
+            <li>Unlocks all 13 verified barcode formats including ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, Code 39, Code 93, ITF, and Codabar.</li>
+            <li>Generates full CSV batches from the Linux, macOS, or Windows command line.</li>
+            <li>Covers up to 5 thermal printers with an offline licence key delivered after Stripe checkout.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/designer/">Open the free designer</a>
+        <a class="btn" href="https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X" rel="noopener">Buy Pro — £229/yr</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="brand" href="./index.html" aria-label="Batchmark home">
+            <svg class="brand-mark" viewBox="0 0 34 20" aria-hidden="true" focusable="false">
+              <rect x="0" y="0" width="3" height="20"></rect>
+              <rect x="5" y="0" width="2" height="20"></rect>
+              <rect x="10" y="0" width="4" height="20"></rect>
+              <rect x="17" y="0" width="2" height="20"></rect>
+              <rect x="22" y="0" width="3" height="20"></rect>
+              <rect x="28" y="0" width="2" height="20"></rect>
+            </svg>
+            <span class="brand-word">Batchmark</span>
+            <span class="brand-slash" aria-hidden="true">/</span>
+            <span class="brand-sub">GS1 labels</span>
+          </a>
+          <p>GS1 label design, validation and ZPL II thermal printer output. A product of ALGD LTD.</p>
+        </div>
+        <div class="foot-block">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="index.html#capability">Capabilities</a></li>
+            <li><a href="index.html#prices">Pricing</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+            <li><a href="/designer/">Browser designer</a></li>
+          </ul>
+        </div>
+        <div class="foot-block">
+          <h2>Guides</h2>
+          <ul>
+            <li><a href="vs-bartender.html">Batchmark vs BarTender</a></li>
+            <li><a href="gs1-barcode-generator.html" aria-current="page">GS1 barcode generator</a></li>
+            <li><a href="zpl-label-printing.html">ZPL II thermal printing</a></li>
+          </ul>
+        </div>
+        <div class="foot-block">
+          <h2>Legal &amp; contact</h2>
+          <ul>
+            <li><a href="terms.html">Terms of service</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="refunds.html">Refunds</a></li>
+            <li><a href="mailto:support@batchmark.dev">support@batchmark.dev</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>© 2026 ALGD LTD · Company number NI744090</p>
+        <p>Batchmark is a product of ALGD LTD · Static site with zero analytics, cookies, or third-party fonts</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

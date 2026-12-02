@@ -1,6 +1,6 @@
 # Scoreboard
 
-Latest run: **2026-12-02T22:15:35Z**
+Latest run: **2026-12-02T22:28:51Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Latest run: **2026-12-02T22:15:35Z**
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
 | J6 | Traceability / EPCIS | examples 47/47 (full); generated 5/5 kinds (5 events); failures 0 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
-| J8 | Designer (browser/WASM) | 54/54 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 54 checks: GS1 default, orientation, live buy link, copy-lint, no milestone copy, decode, CSV, 380px |
+| J8 | Designer (browser/WASM) | 56/56 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 56 checks: GS1 default, orientation, live buy link, copy-lint, samples, no milestone copy, decode, CSV, 380px |
 
 ## Details
 
@@ -1291,7 +1291,7 @@ Latest run: **2026-12-02T22:15:35Z**
       "name": "site-no-milestone-names",
       "pass": true
     },
-    "... 29 more"
+    "... 31 more"
   ],
   "console_errors": [],
   "mode": "full",
@@ -1326,3 +1326,4 @@ Latest run: **2026-12-02T22:15:35Z**
 | 2026-12-02T20:37:18Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T20:57:28Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T22:15:35Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
+| 2026-12-02T22:28:51Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |

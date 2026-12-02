@@ -72,7 +72,11 @@
             </svg>
             <p class="empty-title">Blank stock</p>
             <p class="empty-copy">Choose a label size, then enter a product name and GTIN. The preview updates as you type.</p>
-            <button type="button" class="paper-btn" id="load-example">Load an example label</button>
+            <div class="empty-samples">
+              <button type="button" class="paper-btn" id="load-example">Food pack · GS1-128</button>
+              <button type="button" class="paper-btn paper-btn-secondary" id="load-case">Shipping case · 100×50</button>
+              <button type="button" class="paper-btn paper-btn-secondary" id="load-matrix">Small pack · Data Matrix</button>
+            </div>
           </div>
 
           <div class="paper-error" id="error-state" hidden>
@@ -295,6 +299,13 @@
           </table>
         </div>
         <p class="hint batch-hint" id="batch-hint">Select any row to preview it on the label. Imported CSV files stay in your browser memory.</p>
+        <div class="batch-actions">
+          <button type="button" class="text-btn" id="load-sample-csv">Load a 3-row sample CSV</button>
+        </div>
+        <aside class="pro-callout" aria-label="Batchmark Pro">
+          <p><strong>Need automated CSV batch printing?</strong> The browser designer exports one label at a time. Batchmark Pro (£229/yr) unlocks command-line CSV batch output across all 13 barcode formats with an offline licence key.</p>
+          <a href="/#prices">Compare Free and Pro</a>
+        </aside>
       </section>
     </form>
   </main>

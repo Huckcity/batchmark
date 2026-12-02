@@ -1112,6 +1112,13 @@ els.preset.addEventListener("change", () => {
     els.width.focus();
     return;
   }
+  const { wMm, hMm } = currentSize();
+  if (wMm !== hMm) {
+    state.orientation = wMm > hMm ? "Landscape" : "Portrait";
+    paintOrientation();
+  }
+  setPaperRatio(wMm, hMm);
+  if (!hasContent()) showEmpty();
   scheduleRender();
 });
 
@@ -1143,15 +1150,74 @@ $("download-png").addEventListener("click", () => download("png"));
 $("download-svg").addEventListener("click", () => download("svg"));
 $("download-zpl").addEventListener("click", () => download("zpl"));
 
-$("load-example").addEventListener("click", () => {
-  els.product.value = "Cold Brew Concentrate";
-  els.gtin.value = "09501101530003";
-  els.lot.value = "LOT-2406-A";
-  els.expiry.value = "2027-03-31";
+function applyPresetLabel({ preset, width, height, symbology, product, gtin, lot, expiry }) {
+  els.preset.value = preset;
+  els.width.value = String(width);
+  els.height.value = String(height);
+  state.orientation = width >= height ? "Landscape" : "Portrait";
+  paintOrientation();
+  setPaperRatio(width, height);
+  const radio = document.querySelector(`input[name="symbology"][value="${symbology}"]`);
+  if (radio) radio.checked = true;
+  els.product.value = product;
+  els.gtin.value = gtin;
+  els.lot.value = lot;
+  els.expiry.value = expiry;
   els.copies.value = "1";
+  updateSymbologyWarning();
   syncGs1FromFields();
   updateGtinHint();
   scheduleRender();
+}
+
+$("load-example").addEventListener("click", () => {
+  applyPresetLabel({
+    preset: "70x45",
+    width: 70,
+    height: 45,
+    symbology: "gs1-128",
+    product: "Cold Brew Concentrate",
+    gtin: "09501101530003",
+    lot: "LOT-2406-A",
+    expiry: "2027-03-31",
+  });
+});
+
+$("load-case").addEventListener("click", () => {
+  applyPresetLabel({
+    preset: "100x50",
+    width: 100,
+    height: 50,
+    symbology: "gs1-128",
+    product: "Oat Milk Barista Case 12x1L",
+    gtin: "09501101530010",
+    lot: "CASE-408",
+    expiry: "2027-09-30",
+  });
+});
+
+$("load-matrix").addEventListener("click", () => {
+  applyPresetLabel({
+    preset: "50x30",
+    width: 50,
+    height: 30,
+    symbology: "data-matrix",
+    product: "Sea Salt Caramels 90g",
+    gtin: "09501101530027",
+    lot: "B2612",
+    expiry: "2027-06-15",
+  });
+});
+
+$("load-sample-csv").addEventListener("click", () => {
+  const sample = [
+    "product,gtin,lot,expiry",
+    "Cold Brew Concentrate,09501101530003,LOT-2406-A,2027-03-31",
+    "Oat Milk Barista Case 12x1L,09501101530010,CASE-408,2027-09-30",
+    "Sea Salt Caramels 90g,09501101530027,B2612,2027-06-15",
+  ].join("\n");
+  importCsv(sample, "sample-batch.csv");
+  applyRow(0);
 });
 
 const dropzone = $("csv-drop");
