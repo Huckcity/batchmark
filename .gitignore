@@ -10,3 +10,4 @@ corpus/gs1/
 dist/
 *.log
 .DS_Store
+__pycache__/
