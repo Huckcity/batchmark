@@ -1,81 +1,76 @@
 # Status
 
-**Updated:** 2026-12-02 (checkpoint 3 complete)
-**Milestone:** M1 — spine built, walking skeleton scored end to end; wave 1 not started
+**Updated:** 2026-12-02 (checkpoint 4 — wave 1 merged)
+**Milestone:** M1 in progress — spine done, W1/W2/W3 merged; designer, API and release not started
 **Repo:** `~/switchboard/streams/sy0izg/repos/batchmark` (public target: `Huckcity/batchmark`)
 
 ## What works
 
-- **Workspace:** `crates/{contracts,symbology,gs1,labeldoc,zpl,verify,trace,cli}`; contracts
-  `SCHEMA_VERSION = 2` (added raster bar height/shape rect and EPCIS event-time offset fields).
-  `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`
-  all clean.
-- **CLI** (`target/release/batchmark`): `render`, `layout`, `encode`, `zpl-emit`, `zpl-render`,
-  `gs1-check`, `trace`, `verify`, `version`.
-- **Walking skeleton:** `examples/demo-label.json` → layout → PNG (barcode decodes `LOT123` with
-  ZXing-C++ and zbar) → ZPL emit → our interpreter (decodes) → GS1 check → EPCIS 2.0 JSON
-  (official schema valid) → advisory verification.
-- **Judges**, all local and scripted under `bench/judges/`:
-  - J1 symbology: ZXing-C++ 2.2.1 + zbar 0.23.95 decoders, zint 2.15.0 reference encoder.
-  - J2 GS1: official GS1 Barcode Syntax Engine built from source (`bench/tools/`) as reference.
-  - J3 labeldoc: layout geometry + decoders on output.
-  - J4 ZPL: cached Labelary renders of a 40-template corpus (`corpus/`), decode + pixel agreement.
-  - J5 verification: **UNJUDGED**, advisory only.
-  - J6 trace: GS1 EPCIS 2.0 JSON schemas + `jsonschema`.
-  - J7 end to end.
-- **Corpus:** `corpus/fetch.sh` rebuilds 40 ZPL templates, 40 Labelary goldens (terms:
-  commercial use allowed, 3 rps / 5,000 req/day), EPCIS schemas and the GS1 syntax dictionary.
-  `corpus/` and `bench/tools/` are gitignored.
-- **Scoreboard:** `bench/scoreboard` runs every judge and writes `docs/SCOREBOARD.md` plus
+- **Workspace:** 8 crates, contracts frozen at `SCHEMA_VERSION 2`; fmt, clippy `-D warnings` and
+  tests clean across the workspace (16 test binaries).
+- **Symbologies (13):** Code 128, GS1-128, Code 39, Code 93, ITF, ITF-14, EAN-13, EAN-8, UPC-A,
+  UPC-E, Codabar, QR (byte mode, v1–10, ECC L/M/Q/H), Data Matrix ECC200 (ASCII, single-block).
+  MSI is implemented and verified against zint but excluded from `SUPPORTED` because no
+  independent decoder exists for J1.
+- **GS1:** AI table generated from the official syntax dictionary (541 AIs, 469 scored), full
+  component/linter validation for check digit, dates (calendar-accurate), yes/no, hh/mi/ss/hhmi,
+  nonzero/no-zero-prefix/zero, hyphen; 72 AIs excluded pending linters (ISO lists, IBAN, coupon,
+  percent-encoding, GCP-position checks).
+- **Labeldoc:** groups, text, barcodes, shapes, tables, repeats, embedded/file PNG images,
+  rotation (90/180/270), raster/PNG and SVG export.
+- **ZPL:** supported subset (`^XA ^XZ ^PW ^LL ^FO ^BY ^BC ^B3 ^BE ^FD ^FS ^A0 ^GB ^PQ`);
+  `^BQ` and other commands are diagnostics.
+- **Traceability:** SSCC/SGTIN allocation, aggregation, EPCIS 2.0 ObjectEvent JSON.
+- **Judges:** J1 65/65 in-spec with degraded parity vs zint; J2 2,212 cases over 469 AIs against
+  the reference engine; J3 fixtures with tables/repeats/images/rotations; J4 500 cached Labelary
+  renders; J6 official EPCIS schemas; J7 end to end. J5 remains unjudged by design.
+- **Scoreboard:** `bench/scoreboard --sample|--full`; unknown args error; details pruned; history in
   `docs/scoreboard/history.jsonl`.
-- **CI:** `.github/workflows/ci.yml` (fmt, clippy `-D warnings`, tests on Linux/macOS/Windows).
+- **Corpus:** `corpus/fetch.sh` rebuilds 500 ZPL templates + 500 Labelary renders, EPCIS schemas,
+  GS1 dictionary. `tools/gen_aitable.py` regenerates the AI table.
 
-Toolchain note: no root was used. Judge tools were extracted from x86_64 RPMs into
-`bench/tools/root` (zint, zbar, libdmtx, GraphicsMagick), zbar is driven through
-`bench/bin/zbarraw` (raw Y800 API) because GraphicsMagick's PNG delegate is absent, and the GS1
-engine is built from source. Python: `zxing-cpp`, `jsonschema`, Pillow, requests (user site).
-
-## Numbers — scoreboard run `2026-12-02T18:48:03Z`
+## Numbers — scoreboard run `2026-12-02T19:24:40Z` (full)
 
 | Judge | Result | Status |
 |---|---|---|
-| J1 symbology | in-spec 5/5; degraded decode 100% ours vs 100% zint | PASS |
-| J2 GS1 | expected 20/20; reference agreement 20/20; false accepts 0 | PASS |
-| J3 labeldoc | 203 dpi ok; 300 dpi ok (geometry within page, decode) | PASS |
-| J4 ZPL | decode agreement 35/40; mean pixel 96.3%; 5 templates use `^BQ` (unsupported) | **FAIL — M2 target** |
+| J1 symbology | in-spec 65/65; degraded 100% ours vs 100% zint; worst delta 0.0pp | PASS |
+| J2 GS1 | AIs 469/469; valid 493/493; invalid 1,719/1,719; 0 false accepts; agreement 2,212/2,212 | PASS |
+| J3 labeldoc | demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 | PASS |
+| J4 ZPL | decode agreement 450/500; mean pixel 96.4%; 50 templates use `^BQ` | **FAIL — wave 2** |
 | J5 verification | advisory only | UNJUDGED |
-| J6 EPCIS | official schema valid; 1 event | PASS |
-| J7 end to end | render, ZPL round trip, GS1, EPCIS, advisory verify all ok | PASS |
+| J6 EPCIS | schema valid; 1 event | PASS |
+| J7 end to end | all five steps ok | PASS |
 
-These are the only numbers allowed in README/product copy until a later full run replaces them.
-J4 is red on purpose: that is wave-2 work, not spine work.
+Only these numbers may be quoted until a later full run replaces them.
 
-## Next three actions
+## Next three actions (wave 2)
 
-1. Wave 1 (after go-ahead): W1 breadth to 29 symbologies under J1's split target (in-spec 100%,
-   degraded parity with zint); W2 full GS1 AI table from the syntax dictionary; W3 labeldoc depth
-   (tables, repeats, images, rotation, PDF/SVG).
-2. Orchestrator: merge each worktree, rerun `bench/scoreboard` on main, keep only no-regression
-   merges; then wave 2 (W4 ZPL, W8 API/billing).
-3. M1 release: free browser designer (W7), CLI binaries, product page, Ed25519 licence keys,
-   Stripe sandbox proof.
+1. W4: ZPL depth — `^BQ`/QR, fonts, images, `^GF`, full 500-template agreement to ≥98%, then the
+   M2 target.
+2. W8: hosted API, accounts, Ed25519 licence keys and the Pro tier in the Stripe sandbox.
+3. W7: browser/WASM designer and the free tier for the M1 release; then tag M1.
 
-## Open merges
+## Open merges / worktrees
 
-None. No worktrees exist yet.
+None. Wave-1 worktrees (`wt-w1`, `wt-w2`, `wt-w3`) are merged and can be removed.
 
 ## Resume instructions
 
 Read `docs/CHARTER.md` and this file. `cargo check && cargo test --workspace`, then
-`./corpus/fetch.sh` if `corpus/` is missing, then `./bench/scoreboard`. Continue at
-"Next three actions". Do not re-plan the pick. Do not start workstreams before the go-ahead.
+`./corpus/fetch.sh` if `corpus/` is missing, then `./bench/scoreboard --full`. Continue at
+"Next three actions". Do not re-plan the pick.
 
 ## Adam owes (batched — not planned around)
 
 - Domain purchase: `batchmark.dev` (RDAP 404 on 2026-12-02; name provisional).
 - Live Stripe objects and prices for Pro £229 / Team £1,490 / Site £2,900 (sandbox first).
 - Code-signing certificates for Windows and macOS Tauri builds.
-- **ISO/IEC standards documents** (paid; listed for Adam — the plan does not depend on buying
-  them; implementation uses public algorithms and our own tests).
-- **Legal review** of the product name/trademark and symbology patent status (needs a person;
-  batched here, not a build dependency before M1 marketing).
+- ISO/IEC standards documents (paid; listed, not a build dependency).
+- Legal review of the product name/trademark and symbology patent status (needs a person).
+
+## Wave-1 corrections applied
+
+- Judges grew: J1 5→65 cases (13 symbologies), J2 20→2,212 cases (469 AIs), J4 40→500 templates.
+- `bench/scoreboard` has `--sample`/`--full`; unknown arguments are an error.
+- `NOTICE.md` records the Code 128 table provenance (python-barcode, MIT) and every tool used.
+- Sub-agents worked after the task-role switch; W1/W2/W3 ran in parallel worktrees.

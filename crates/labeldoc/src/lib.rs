@@ -256,9 +256,7 @@ impl Builder<'_> {
     fn shape(&mut self, node: &batchmark_contracts::label::ShapeNode, at: Point) {
         let (width, height) = match &node.shape {
             Shape::Rect { size, .. } => (size.width.dots(self.dpi).0, size.height.dots(self.dpi).0),
-            Shape::Ellipse { size } => {
-                (size.width.dots(self.dpi).0, size.height.dots(self.dpi).0)
-            }
+            Shape::Ellipse { size } => (size.width.dots(self.dpi).0, size.height.dots(self.dpi).0),
             Shape::Line { to } => (to.x.dots(self.dpi).0, to.y.dots(self.dpi).0),
         };
         self.items.push(LaidOutItem::Shape(ShapePlacement {
@@ -294,7 +292,8 @@ impl Builder<'_> {
         let Some(source) = self.load_image(&node.source) else {
             return;
         };
-        let Some(bitmap) = image::prepare(&source, frame_width, frame_height, node.fit, node.dither)
+        let Some(bitmap) =
+            image::prepare(&source, frame_width, frame_height, node.fit, node.dither)
         else {
             self.diagnostics.push(Diagnostic::warning(
                 "labeldoc.image.scale",
@@ -422,8 +421,9 @@ impl Builder<'_> {
         if let Some(border) = &node.style.border {
             let thickness = border.width.dots(self.dpi).0.max(1);
             for index in 0..=total_rows {
-                let y = origin_y + (row_height.saturating_mul(index as i32))
-                    .min(table_height.saturating_sub(thickness));
+                let y = origin_y
+                    + (row_height.saturating_mul(index as i32))
+                        .min(table_height.saturating_sub(thickness));
                 self.fill_rect(origin_x, y, frame_width, thickness, border.color);
             }
             let mut x = origin_x;
@@ -441,7 +441,9 @@ impl Builder<'_> {
         let mut x = origin_x;
         for (column_index, column) in node.columns.iter().enumerate() {
             let column_width = widths[column_index];
-            let inner_width = column_width.saturating_sub(padding.saturating_mul(2)).max(0);
+            let inner_width = column_width
+                .saturating_sub(padding.saturating_mul(2))
+                .max(0);
             let text_x = x + padding;
             let header_top = origin_y;
             self.emit_cell(CellText {
@@ -458,8 +460,7 @@ impl Builder<'_> {
                 self.emit_cell(CellText {
                     text: cell,
                     x: text_x,
-                    y: origin_y
-                        .saturating_add(row_height.saturating_mul(row_index as i32 + 1)),
+                    y: origin_y.saturating_add(row_height.saturating_mul(row_index as i32 + 1)),
                     width: inner_width,
                     row_height,
                     align: column.align,
@@ -546,7 +547,8 @@ impl Builder<'_> {
             };
             let before = self.items.len();
             self.walk(node.child, child_origin, depth + 1)?;
-            cursor = cursor + items_span(&self.items[before..], node.direction, self.dpi) + node.gap;
+            cursor =
+                cursor + items_span(&self.items[before..], node.direction, self.dpi) + node.gap;
         }
         Ok(())
     }
@@ -602,7 +604,11 @@ fn parse_rows(text: &str) -> Vec<Vec<String>> {
     text.split(['\n', ';'])
         .map(str::trim)
         .filter(|line| !line.is_empty())
-        .map(|line| line.split('|').map(|cell| cell.trim().to_string()).collect())
+        .map(|line| {
+            line.split('|')
+                .map(|cell| cell.trim().to_string())
+                .collect()
+        })
         .collect()
 }
 
@@ -773,20 +779,41 @@ fn draw_symbol(raster: &mut Raster, placement: &SymbolPlacement) {
     if linear && grid.height == 1 {
         for x in 0..grid.width as i32 {
             if grid.get(x as u16, 0) {
-                fill_rect(raster, origin_x + x * module, origin_y, module, bar_height, 0);
+                fill_rect(
+                    raster,
+                    origin_x + x * module,
+                    origin_y,
+                    module,
+                    bar_height,
+                    0,
+                );
             }
         }
     } else if linear && grid.width == 1 {
         for y in 0..grid.height as i32 {
             if grid.get(0, y as u16) {
-                fill_rect(raster, origin_x, origin_y + y * module, bar_height, module, 0);
+                fill_rect(
+                    raster,
+                    origin_x,
+                    origin_y + y * module,
+                    bar_height,
+                    module,
+                    0,
+                );
             }
         }
     } else {
         for y in 0..grid.height as i32 {
             for x in 0..grid.width as i32 {
                 if grid.get(x as u16, y as u16) {
-                    fill_rect(raster, origin_x + x * module, origin_y + y * module, module, module, 0);
+                    fill_rect(
+                        raster,
+                        origin_x + x * module,
+                        origin_y + y * module,
+                        module,
+                        module,
+                        0,
+                    );
                 }
             }
         }
@@ -982,7 +1009,10 @@ fn svg_shape(placement: &ShapePlacement, dpi: Dpi) -> String {
     };
     let (stroke, stroke_width) = match &placement.stroke {
         Some(stroke) => (
-            format!("rgb({},{},{})", stroke.color.r, stroke.color.g, stroke.color.b),
+            format!(
+                "rgb({},{},{})",
+                stroke.color.r, stroke.color.g, stroke.color.b
+            ),
             stroke.width.dots(dpi).0.max(1),
         ),
         None => ("none".to_string(), 0),
@@ -1112,7 +1142,10 @@ mod tests {
     use super::*;
     use batchmark_contracts::label::{Color, Group, TableColumn, TableStyle};
 
-    fn label_document(nodes: Vec<Node>, variables: Vec<batchmark_contracts::label::Variable>) -> Document {
+    fn label_document(
+        nodes: Vec<Node>,
+        variables: Vec<batchmark_contracts::label::Variable>,
+    ) -> Document {
         Document {
             schema: batchmark_contracts::SCHEMA_VERSION,
             id: "test".into(),
@@ -1132,16 +1165,19 @@ mod tests {
     }
 
     fn text_node(id: NodeId, text: &str, x: Microns, y: Microns) -> Node {
-        let mut node = Node::new(id, NodeKind::Text(TextNode {
-            text: Expr(text.into()),
-            style: TextStyle::default(),
-            align: Align::Left,
-            vertical_align: Default::default(),
-            wrap: Default::default(),
-            overflow: Default::default(),
-            max_lines: None,
-            frame: None,
-        }));
+        let mut node = Node::new(
+            id,
+            NodeKind::Text(TextNode {
+                text: Expr(text.into()),
+                style: TextStyle::default(),
+                align: Align::Left,
+                vertical_align: Default::default(),
+                wrap: Default::default(),
+                overflow: Default::default(),
+                max_lines: None,
+                frame: None,
+            }),
+        );
         node.transform.translate = Point { x, y };
         node
     }
@@ -1187,7 +1223,10 @@ mod tests {
         assert!(origins[0].0 < origins[1].0 && origins[1].0 < origins[2].0);
         let first = origins[1].0 - origins[0].0;
         let second = origins[2].0 - origins[1].0;
-        assert!((first - second).abs() <= 1, "uneven repeat steps: {first} vs {second}");
+        assert!(
+            (first - second).abs() <= 1,
+            "uneven repeat steps: {first} vs {second}"
+        );
     }
 
     #[test]

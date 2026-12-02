@@ -45,54 +45,63 @@ pub fn prepare(
     let frame_height_f = frame_height as f64;
 
     // Destination rectangle inside the frame, plus the source window it samples (in source pixels).
-    let (offset_x, offset_y, width, height, sample_x, sample_y, sample_width, sample_height) = match fit
-    {
-        ImageFit::Stretch => (
-            0,
-            0,
-            frame_width,
-            frame_height,
-            0.0,
-            0.0,
-            source_width,
-            source_height,
-        ),
-        ImageFit::Contain => {
-            let scale = (frame_width_f / source_width).min(frame_height_f / source_height);
-            let width = (source_width * scale).round().max(1.0).min(frame_width_f);
-            let height = (source_height * scale).round().max(1.0).min(frame_height_f);
-            (
-                ((frame_width_f - width) / 2.0).round() as i32,
-                ((frame_height_f - height) / 2.0).round() as i32,
-                width as i32,
-                height as i32,
-                0.0,
-                0.0,
-                source_width,
-                source_height,
-            )
-        }
-        ImageFit::Cover => {
-            let scale = (frame_width_f / source_width).max(frame_height_f / source_height);
-            let visible_width = (frame_width_f / scale).min(source_width);
-            let visible_height = (frame_height_f / scale).min(source_height);
-            (
+    let (offset_x, offset_y, width, height, sample_x, sample_y, sample_width, sample_height) =
+        match fit {
+            ImageFit::Stretch => (
                 0,
                 0,
                 frame_width,
                 frame_height,
-                (source_width - visible_width) / 2.0,
-                (source_height - visible_height) / 2.0,
-                visible_width,
-                visible_height,
-            )
-        }
-        ImageFit::None => {
-            let width = source.width.min(frame_width as u32);
-            let height = source.height.min(frame_height as u32);
-            (0, 0, width as i32, height as i32, 0.0, 0.0, width as f64, height as f64)
-        }
-    };
+                0.0,
+                0.0,
+                source_width,
+                source_height,
+            ),
+            ImageFit::Contain => {
+                let scale = (frame_width_f / source_width).min(frame_height_f / source_height);
+                let width = (source_width * scale).round().max(1.0).min(frame_width_f);
+                let height = (source_height * scale).round().max(1.0).min(frame_height_f);
+                (
+                    ((frame_width_f - width) / 2.0).round() as i32,
+                    ((frame_height_f - height) / 2.0).round() as i32,
+                    width as i32,
+                    height as i32,
+                    0.0,
+                    0.0,
+                    source_width,
+                    source_height,
+                )
+            }
+            ImageFit::Cover => {
+                let scale = (frame_width_f / source_width).max(frame_height_f / source_height);
+                let visible_width = (frame_width_f / scale).min(source_width);
+                let visible_height = (frame_height_f / scale).min(source_height);
+                (
+                    0,
+                    0,
+                    frame_width,
+                    frame_height,
+                    (source_width - visible_width) / 2.0,
+                    (source_height - visible_height) / 2.0,
+                    visible_width,
+                    visible_height,
+                )
+            }
+            ImageFit::None => {
+                let width = source.width.min(frame_width as u32);
+                let height = source.height.min(frame_height as u32);
+                (
+                    0,
+                    0,
+                    width as i32,
+                    height as i32,
+                    0.0,
+                    0.0,
+                    width as f64,
+                    height as f64,
+                )
+            }
+        };
 
     let pixels = width as u64 * height as u64;
     if width <= 0 || height <= 0 || pixels > 16_000_000 {
@@ -171,16 +180,16 @@ mod tests {
     #[test]
     fn threshold_marks_dark_pixels_black() {
         let source = raster(2, 1, vec![0, 255]);
-        let prepared = prepare(&source, 2, 1, ImageFit::Stretch, Dither::Threshold)
-            .expect("prepared");
+        let prepared =
+            prepare(&source, 2, 1, ImageFit::Stretch, Dither::Threshold).expect("prepared");
         assert_eq!(prepared.bits, vec![true, false]);
     }
 
     #[test]
     fn contain_preserves_aspect_and_centres() {
         let source = raster(4, 2, vec![0; 8]);
-        let prepared = prepare(&source, 8, 8, ImageFit::Contain, Dither::Threshold)
-            .expect("prepared");
+        let prepared =
+            prepare(&source, 8, 8, ImageFit::Contain, Dither::Threshold).expect("prepared");
         assert_eq!((prepared.width, prepared.height), (8, 4));
         assert_eq!((prepared.offset_x, prepared.offset_y), (0, 2));
         assert!(prepared.bits.iter().all(|bit| *bit));
@@ -190,9 +199,12 @@ mod tests {
     fn floyd_steinberg_diffuses_a_mid_grey() {
         // A uniform 50% grey field must dither to a mix of black and white, not one flat tone.
         let source = raster(8, 8, vec![128; 64]);
-        let prepared = prepare(&source, 8, 8, ImageFit::Stretch, Dither::FloydSteinberg)
-            .expect("prepared");
+        let prepared =
+            prepare(&source, 8, 8, ImageFit::Stretch, Dither::FloydSteinberg).expect("prepared");
         let dark = prepared.bits.iter().filter(|bit| **bit).count();
-        assert!(dark > 0 && dark < 64, "unexpected dither pattern: {dark}/64");
+        assert!(
+            dark > 0 && dark < 64,
+            "unexpected dither pattern: {dark}/64"
+        );
     }
 }

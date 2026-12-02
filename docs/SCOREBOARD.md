@@ -1,13 +1,13 @@
 # Scoreboard
 
-Latest run: **2026-12-02T19:11:34Z**
+Latest run: **2026-12-02T19:24:40Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
-| J1 | Symbology engine | in-spec 5/5; degraded ours 100% vs zint 100% | PASS | 100% in-spec; degraded parity with zint ±2pp |
-| J2 | GS1 data layer | expected 20/20; reference agreement 20/20; false accepts 0 | PASS | 100% expected; 0 false accepts |
+| J1 | Symbology engine | in-spec 65/65; degraded ours 100% vs zint 100%; worst parity delta 0.0pp | PASS | 100% in-spec; degraded parity with zint ±2pp |
+| J2 | GS1 data layer | AIs 469/469; valid 493/493; invalid 1719/1719; false accepts 0; reference agreement 2212/2212 | PASS | 100% expected; 0 false accepts |
 | J3 | Label document + layout | demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 | PASS | no geometry issues; 100% decode |
-| J4 | ZPL II suite | decode agreement 450/500; mean pixel 96.1%; unsupported templates 50 (M2 target not met) | FAIL | ≥98% decode agreement; ≥98% pixel (M2) |
+| J4 | ZPL II suite | decode agreement 450/500; mean pixel 96.4%; unsupported templates 50 (M2 target not met) | FAIL | ≥98% decode agreement; ≥98% pixel (M2) |
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
 | J6 | Traceability / EPCIS | schema valid; events 1 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
@@ -21,45 +21,373 @@ Latest run: **2026-12-02T19:11:34Z**
   "cases": [
     {
       "data": "LOT123",
-      "degraded_ours": "3/3",
-      "degraded_zint": "3/3",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
       "in_spec": true,
       "symbology": "code128"
     },
     {
       "data": "ABC-12345",
-      "degraded_ours": "3/3",
-      "degraded_zint": "3/3",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
       "in_spec": true,
       "symbology": "code128"
     },
     {
       "data": "0012345678901234",
-      "degraded_ours": "3/3",
-      "degraded_zint": "3/3",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
       "in_spec": true,
       "symbology": "code128"
     },
     {
-      "data": "9781861972712",
-      "degraded_ours": "3/3",
-      "degraded_zint": "3/3",
+      "data": "Shipment-2026-12-02",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
       "in_spec": true,
-      "symbology": "ean-13"
+      "symbology": "code128"
     },
     {
-      "data": "4006381333931",
-      "degraded_ours": "3/3",
-      "degraded_zint": "3/3",
+      "data": "A1B2C3D4",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
       "in_spec": true,
-      "symbology": "ean-13"
-    }
+      "symbology": "code128"
+    },
+    {
+      "data": "[01]12345678901231",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "gs1-128"
+    },
+    {
+      "data": "[01]01234567890128",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "gs1-128"
+    },
+    {
+      "data": "[01]12345678901231[10]ABC123",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "gs1-128"
+    },
+    {
+      "data": "[01]12345678901231[21]SERIAL9",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "gs1-128"
+    },
+    {
+      "data": "[01]12345678901231[17]261231",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "gs1-128"
+    },
+    {
+      "data": "LOT123",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code39"
+    },
+    {
+      "data": "ABC-12345",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code39"
+    },
+    {
+      "data": "CODE39",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code39"
+    },
+    {
+      "data": "1234567890",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code39"
+    },
+    {
+      "data": "A-1.2/3+4",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code39"
+    },
+    {
+      "data": "LOT123",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code93"
+    },
+    {
+      "data": "ABC-12345",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code93"
+    },
+    {
+      "data": "CODE93",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code93"
+    },
+    {
+      "data": "1234567890",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code93"
+    },
+    {
+      "data": "A1B2C3",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "code93"
+    },
+    {
+      "data": "12345678",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "itf"
+    },
+    {
+      "data": "123456789012",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "itf"
+    },
+    {
+      "data": "00000000",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "itf"
+    },
+    {
+      "data": "9876543210",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "itf"
+    },
+    {
+      "data": "1234567890",
+      "degraded_ours": 3,
+      "degraded_total": 3,
+      "degraded_zint": 3,
+      "in_spec": true,
+      "symbology": "itf"
+    },
+    "... 40 more"
   ],
   "degraded_ours_rate": 1.0,
   "degraded_zint_rate": 1.0,
-  "in_spec_ours": 5,
-  "in_spec_total": 5,
-  "parity_within_2pp": true
+  "errors": [],
+  "in_spec_ours": 65,
+  "in_spec_total": 65,
+  "mode": "full",
+  "parity_within_2pp": true,
+  "supported": [
+    "code128",
+    "gs1-128",
+    "code39",
+    "code93",
+    "itf",
+    "itf-14",
+    "ean-13",
+    "ean-8",
+    "upc-a",
+    "upc-e",
+    "codabar",
+    "qr",
+    "data-matrix"
+  ],
+  "symbologies": [
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "code128"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "gs1-128"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "code39"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "code93"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "itf"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "itf-14"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "ean-13"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "ean-8"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "upc-a"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "upc-e"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "codabar"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "qr"
+    },
+    {
+      "degraded_ours": "15/15",
+      "degraded_ours_rate": 1.0,
+      "degraded_zint": "15/15",
+      "degraded_zint_rate": 1.0,
+      "in_spec": "5/5",
+      "in_spec_rate": 1.0,
+      "parity_delta_pp": 0.0,
+      "parity_ok": true,
+      "symbology": "data-matrix"
+    }
+  ]
 }
 ```
 
@@ -67,132 +395,84 @@ Latest run: **2026-12-02T19:11:34Z**
 
 ```json
 {
-  "cases": [
-    {
-      "data": "(01)09501101530003",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(01)09501101530003(10)LOT123",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(01)09501101530003(17)270630",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(01)09501101530003(11)261130(10)BATCH7",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(00)106141411234567897",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(01)09501101530003(30)12",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(01)09501101530003(21)SER123",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(8003)0950110153000312",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(01)09501101530003(400)ORDER-42",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(99)123",
-      "expected": true,
-      "ours": true,
-      "reference": true
-    },
-    {
-      "data": "(49)123",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(01)09501101530004",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(01)0950110153000",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(01)0950110153000A",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(01)09501101530003(17)271332",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(10)",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(01)09501101530003(10)ABCDEFGHIJKLMNOPQRSTU",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(00)106141411234567898",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(01)09501101530003(17)261232",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    },
-    {
-      "data": "(410)0950110153000",
-      "expected": false,
-      "ours": false,
-      "reference": false
-    }
+  "advisory_only": [
+    "00",
+    "01",
+    "02",
+    "03",
+    "253",
+    "255",
+    "401",
+    "402",
+    "410",
+    "411",
+    "412",
+    "413",
+    "414",
+    "415",
+    "416",
+    "417",
+    "7023",
+    "8003",
+    "8004",
+    "8010",
+    "8017",
+    "8018"
   ],
-  "expected_hits": 20,
+  "ais_covered": 469,
+  "ais_supported": 469,
+  "canonical_mismatches": 0,
+  "corpus": {
+    "cases": 2212,
+    "generated": "2026-12-02T19:15:44Z",
+    "path": "corpus/gs1/cases.json"
+  },
+  "digital_link_checked": 23,
+  "digital_link_mismatches": 0,
+  "digital_link_samples": [],
+  "excluded": [
+    "3910",
+    "3911",
+    "3912",
+    "3913",
+    "3914",
+    "3915",
+    "3916",
+    "3917",
+    "3918",
+    "3919",
+    "3930",
+    "3931",
+    "3932",
+    "3933",
+    "3934",
+    "3935",
+    "3936",
+    "3937",
+    "3938",
+    "3939",
+    "421",
+    "422",
+    "423",
+    "424",
+    "425",
+    "... 47 more"
+  ],
+  "excluded_count": 72,
+  "false_accept_samples": [],
   "false_accepts": 0,
-  "reference_agreement": 20,
-  "total": 20
+  "invalid_rejected": 1719,
+  "invalid_total": 1719,
+  "miss_count": 0,
+  "misses": [],
+  "mode": "full",
+  "reference_agreement": 2212,
+  "reference_total": 2212,
+  "skipped": [],
+  "stale_reference": 0,
+  "uncovered": [],
+  "valid_accepted": 493,
+  "valid_total": 493
 }
 ```
 
@@ -428,7 +708,7 @@ Latest run: **2026-12-02T19:11:34Z**
 ```json
 {
   "agreement": 450,
-  "mean_pixel_agreement": 0.9608,
+  "mean_pixel_agreement": 0.9636,
   "processed": 500,
   "rows": [
     {
@@ -439,7 +719,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01000"
       ],
-      "pixel": 0.9887,
+      "pixel": 0.9888,
       "template": "label-000.zpl"
     },
     {
@@ -450,7 +730,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01001"
       ],
-      "pixel": 0.9843,
+      "pixel": 0.9872,
       "template": "label-001.zpl"
     },
     {
@@ -461,7 +741,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01002"
       ],
-      "pixel": 0.9526,
+      "pixel": 0.9558,
       "template": "label-002.zpl"
     },
     {
@@ -472,7 +752,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01003"
       ],
-      "pixel": 0.9889,
+      "pixel": 0.9917,
       "template": "label-003.zpl"
     },
     {
@@ -483,7 +763,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01004"
       ],
-      "pixel": 0.9579,
+      "pixel": 0.9604,
       "template": "label-004.zpl"
     },
     {
@@ -494,7 +774,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01005"
       ],
-      "pixel": 0.952,
+      "pixel": 0.9556,
       "template": "label-005.zpl"
     },
     {
@@ -505,7 +785,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01006"
       ],
-      "pixel": 0.9744,
+      "pixel": 0.9766,
       "template": "label-006.zpl"
     },
     {
@@ -516,7 +796,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01007"
       ],
-      "pixel": 0.9657,
+      "pixel": 0.9618,
       "template": "label-007.zpl"
     },
     {
@@ -527,7 +807,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01008"
       ],
-      "pixel": 0.9042,
+      "pixel": 0.912,
       "template": "label-008.zpl"
     },
     {
@@ -539,7 +819,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01009"
       ],
-      "pixel": 0.9626,
+      "pixel": 0.9627,
       "template": "label-009.zpl"
     },
     {
@@ -550,7 +830,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01010"
       ],
-      "pixel": 0.9691,
+      "pixel": 0.9706,
       "template": "label-010.zpl"
     },
     {
@@ -561,7 +841,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01011"
       ],
-      "pixel": 0.9664,
+      "pixel": 0.9706,
       "template": "label-011.zpl"
     },
     {
@@ -572,7 +852,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01012"
       ],
-      "pixel": 0.9832,
+      "pixel": 0.9833,
       "template": "label-012.zpl"
     },
     {
@@ -583,7 +863,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01013"
       ],
-      "pixel": 0.9754,
+      "pixel": 0.9792,
       "template": "label-013.zpl"
     },
     {
@@ -594,7 +874,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01014"
       ],
-      "pixel": 0.9292,
+      "pixel": 0.9358,
       "template": "label-014.zpl"
     },
     {
@@ -605,7 +885,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01015"
       ],
-      "pixel": 0.9828,
+      "pixel": 0.986,
       "template": "label-015.zpl"
     },
     {
@@ -616,7 +896,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01016"
       ],
-      "pixel": 0.947,
+      "pixel": 0.954,
       "template": "label-016.zpl"
     },
     {
@@ -627,7 +907,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01017"
       ],
-      "pixel": 0.9413,
+      "pixel": 0.9395,
       "template": "label-017.zpl"
     },
     {
@@ -638,7 +918,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01018"
       ],
-      "pixel": 0.9887,
+      "pixel": 0.991,
       "template": "label-018.zpl"
     },
     {
@@ -650,7 +930,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01019"
       ],
-      "pixel": 0.9528,
+      "pixel": 0.9536,
       "template": "label-019.zpl"
     },
     {
@@ -661,7 +941,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01020"
       ],
-      "pixel": 0.951,
+      "pixel": 0.954,
       "template": "label-020.zpl"
     },
     {
@@ -672,7 +952,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01021"
       ],
-      "pixel": 0.988,
+      "pixel": 0.9901,
       "template": "label-021.zpl"
     },
     {
@@ -683,7 +963,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01022"
       ],
-      "pixel": 0.9563,
+      "pixel": 0.9572,
       "template": "label-022.zpl"
     },
     {
@@ -694,7 +974,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01023"
       ],
-      "pixel": 0.9542,
+      "pixel": 0.9579,
       "template": "label-023.zpl"
     },
     {
@@ -705,7 +985,7 @@ Latest run: **2026-12-02T19:11:34Z**
       "ours": [
         "LOT01024"
       ],
-      "pixel": 0.9803,
+      "pixel": 0.9824,
       "template": "label-024.zpl"
     },
     "... 475 more"
@@ -779,3 +1059,5 @@ Latest run: **2026-12-02T19:11:34Z**
 | 2026-12-02T18:48:03Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
 | 2026-12-02T19:10:49Z | FAIL | FAIL | PASS | FAIL | UNJUDGED | PASS | PASS |
 | 2026-12-02T19:11:34Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
+| 2026-12-02T19:15:57Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
+| 2026-12-02T19:24:40Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
