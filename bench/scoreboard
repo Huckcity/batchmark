@@ -42,6 +42,18 @@ def run_judge(directory, mode):
     return json.loads(lines[-1])
 
 
+def prune(value, limit=25):
+    if isinstance(value, list):
+        if len(value) > limit:
+            return [prune(item, limit) for item in value[:limit]] + [
+                f"... {len(value) - limit} more"
+            ]
+        return [prune(item, limit) for item in value]
+    if isinstance(value, dict):
+        return {key: prune(item, limit) for key, item in value.items()}
+    return value
+
+
 def status(value):
     if value is None:
         return "UNJUDGED"
@@ -107,7 +119,7 @@ def main():
         lines.append(f"### {row['id']} — {row['component']}")
         lines.append("")
         lines.append("```json")
-        lines.append(json.dumps(row["details"], indent=2, sort_keys=True))
+        lines.append(json.dumps(prune(row["details"]), indent=2, sort_keys=True))
         lines.append("```")
         lines.append("")
     lines.append("## History")

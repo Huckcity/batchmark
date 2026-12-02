@@ -10,13 +10,17 @@ import lib
 
 ZPL = lib.ROOT / "corpus" / "zpl"
 GOLD = lib.ROOT / "corpus" / "labelary"
+SAMPLE = 10
 
 
 def main():
+    sample = "--sample" in sys.argv
     templates = sorted(ZPL.glob("*.zpl"))
     if not templates:
         lib.emit("J4", "no corpus; run corpus/fetch.sh", False, {})
         return
+    if sample:
+        templates = templates[:SAMPLE]
     tmp = Path(tempfile.mkdtemp(prefix="j4-"))
     agree = 0
     processed = 0
@@ -27,6 +31,11 @@ def main():
         golden = GOLD / (template.stem + ".png")
         if not golden.exists():
             continue
+        try:
+            index = int(template.stem.split("-")[1])
+        except (IndexError, ValueError):
+            index = 0
+        height_in = "3" if index % 2 else "2"
         ours = tmp / (template.stem + ".png")
         result = lib.run(
             [
@@ -39,7 +48,7 @@ def main():
                 "--width-in",
                 "4",
                 "--height-in",
-                "3" if template.stem in {f"label-{i:02d}" for i in range(1, 40, 2)} else "2",
+                height_in,
             ]
         )
         if result.returncode != 0:
@@ -67,7 +76,7 @@ def main():
     target_met = agreement >= 0.98 and mean_pixel >= 0.98
     lib.emit(
         "J4",
-        f"decode agreement {agree}/{processed}; mean pixel {mean_pixel:.1%}; unsupported templates {unsupported} (M2 target not met)",
+        f"decode agreement {agree}/{processed}; mean pixel {mean_pixel:.1%}; unsupported templates {unsupported} (M2 target {'met' if target_met else 'not met'})",
         target_met,
         {
             "agreement": agree,
