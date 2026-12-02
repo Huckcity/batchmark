@@ -8,6 +8,7 @@ members = [
     "crates/zpl",
     "crates/verify",
     "crates/trace",
+    "crates/licence",
     "crates/cli",
 ]
 
