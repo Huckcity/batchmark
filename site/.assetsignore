@@ -1,0 +1,8 @@
+.wrangler
+.wrangler/**
+screenshots
+screenshots/**
+identity.md
+sandbox-links.json
+wrangler.jsonc
+.assetsignore

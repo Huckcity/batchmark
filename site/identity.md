@@ -1,129 +1,108 @@
 # Batchmark — site identity
 
 ```identity
-accent: "#d8f36a acid proofing lime — checks, one action, the emphasised half of a display line"
-ink: "#0d0f13 press black; #080a0d footer deep; #14171d panel; #ece9e0 text"
-paper: "#f4f0e4 warm label stock; #191813 paper ink; #625d50 paper secondary"
-type: "Iowan Old Style / Palatino / Georgia serif for display and italics; Avenir Next / Segoe UI / system sans for body; ui-monospace for every string a printer or GS1 parser reads"
-motif: "the press proof: registration marks around a 70 × 45 mm label on warm stock, a perforated tear-off edge, and a CHECK DIGIT OK rubber stamp"
-voice: "print-room plain; name the failure, then the check; quote judged numbers exactly; say what is advisory, unavailable or unpublished before the buyer asks"
+accent: "#175c3a print-room verification green — primary actions, active states, and the CHECK DIGIT OK rubber stamp"
+ink: "#16191d thermal carbon black; #4a5058 secondary ink; #5a6069 technical meta; #181c20 platen bed and footer"
+paper: "#f5f2ea warm unbleached label backing; #ffffff crisp thermal label surface; #ede9df kraft bench inset; #fcfaf3 proof ticket"
+type: "Avenir Next / Segoe UI / system sans (upright only) for headings and body; ui-monospace for GTINs, AIs, ZPL, dimensions, prices and micro-labels"
+motif: "the thermal platen proof: a dark platen bed with registration crosshairs and tick ruler holding a 70 × 45 mm GS1-128 proof ticket with a perforated tear-off edge and green CHECK DIGIT OK stamp"
+voice: "calm print-room plain; complete sentences in the buyer's words; no set-up-and-twist punchlines or two-style payoff headings; verified numbers as proof under the value statement; limitations stated plainly alongside capabilities"
 ```
 
-This is the identity of the M1 product site, derived from the designer at `apps/designer/web`. Read it before changing a token, a headline or a price block. The palette, type stack and proof-docket motif are the product's; a later session that drifts to neutral SaaS surfaces is off-identity even if every test still passes.
+This is the identity of the live Batchmark product site (`site/`) and browser designer (`apps/designer/web`). Read it before changing a token, a headline, a layout rule, or a price block.
 
 ## Buyer's world
 
-The buyer runs a small manufacturer, a food producer or a 3PL shipping into retail. Their day is label stock, thermal printers, GTINs from a GS1 membership, lot codes written on a batch sheet, and a retailer's scanner that does not care that the PDF looked fine. Their artefacts are the printed label, the printer's ZPL stream, the batch ticket and the case mark. The site borrows those artefacts, not startup furniture.
+The buyer runs a small manufacturer, a food producer, or a 3PL warehouse shipping into retail. Their day is thermal label stock, Zebra printers, GTINs from a GS1 member organisation, lot numbers, best-before dates, and retail goods-in scanners. Their artefacts are the printed label, the ZPL II stream, the batch CSV, and the shipping docket.
 
-The job is concrete: **the label the buyer scans, checked before it prints.** It is not "label management" or "workflow automation". The page names the failures — a retyped check digit, a printer stream nobody proofed, a lot number that moved — and then shows the judged check for each.
+The site and designer share a daylight print-room palette rather than a dark developer dashboard. In an operations office or packing room, technical specification sheets and thermal labels are read on bright paper stock; dark rubber platens are where the physical label rests for proofing.
 
 ## Palette and type
 
-The palette is the designer's, unchanged: press black for the page, warm stock for anything that represents a printed artefact, and one acid lime that belongs to proofing ink. Lime is never decoration. It marks the one action on a page (the Pro sandbox button), the check state in the proof, and exactly one emphasised phrase per display heading. Body text is warm off-white, secondary text is `#a0a7b4`, tertiary microtype is `#8a93a3`; all three are measured against every surface they sit on (see Evidence).
+The palette is shared between `site/` and `apps/designer/web`:
 
-The three families have jobs:
+- **Warm label backing (`#f5f2ea`) and crisp white surfaces (`#ffffff`)** form the page and control panels, separated by 1px drafting rules (`#d6d1c5`) and high-contrast control borders (`#7d786c`).
+- **Thermal platen (`#181c20`)** is reserved for the proof stage holding the printed label and for the site footer.
+- **Print-room verification green (`#175c3a`, hover `#10452b`, tint `#e6f1eb`)** is the single accent. It marks primary buttons, active selections, valid GS1 states, and the hero proof stamp. Status is always carried in words alongside colour.
+- **Semantic states in the designer:** warning amber (`#7c4a03` on `#fdf3dc`) for non-GS1 Code 128 notices, and vermilion (`#9e2420` on `#fdeceb`) for invalid GTINs or render errors.
 
-- **Serif** (Iowan Old Style / Palatino / Georgia) carries the voice: headlines, plan names, prices, the legal `h1`/`h2`. The italic is reserved for the second half of a headline, the part that names the consequence — *checked before it prints*, *not a meeting*, *and what is not*. This is the designer's `h1 em` treatment carried onto the site.
-- **Sans** (Avenir Next / Segoe UI / system) carries anything read at length: the lede, failure copy, FAQ answers, legal body. It never appears as a display face.
-- **Monospace** (ui-monospace / Menlo / Consolas) carries every machine string: GTIN element strings, ZPL, AI numbers, stock sizes, file paths, price qualifiers, section labels and microtype. If a printer or a GS1 parser would read it, it is mono.
+Two typefaces only:
 
-Scale on the web: h1 `clamp(46px, 6.6vw, 86px)` / 0.95 / −0.038em; section h2 `clamp(34px, 4.4vw, 54px)` / 1.02 / −0.032em; plan price `clamp(38px, 3.6vw, 46px)`; body 16px / 1.6; legal body 14.5px / 1.75; mono labels 8.5–11px with 0.08–0.2em tracking. Corners are 2px at most; cards are rules and panels, not rounded boxes with soft shadows. The only shadow is the proof docket's, because paper on a press bed casts one.
+- **Sans** (`Avenir Next` / `Segoe UI` / system sans) carries all headings and body copy. Headings are upright bold in a single typographic style — never italicised or colour-split on the second half.
+- **Monospace** (`ui-monospace` / `Menlo` / `Consolas`) carries every machine string and technical figure: GTINs, GS1 element strings, AIs, ZPL commands, label dimensions, DPI, prices (`tabular-nums`), and micro-labels.
 
-## The signature detail: the proof docket
+Layout rules:
 
-Nothing else on a software landing page is a printed label proof taped to a press bed. The hero carries one:
+- **No `max-width: NNch` measure caps** on paragraphs, leads, or headings. Line width is controlled purely by the page container (`1180px` on the site, `1460px` in the designer) and CSS grid columns.
+- Corners are sharp `2px`; borders are crisp rules rather than soft rounded cards.
 
-```
-┌──────────────────────────────────┐  registration marks sit on the dark stage,
-│ BATCHMARK / PROOF 01   70 × 45 MM│  not on the label
-│ Cold Brew Concentrate   [stamp]  │
-│ 330 ml · LOT-2406-A · BBE …      │
-│ |||||||||||||||||||||||||||||||  │  GS1-128, generated by the engine's tables
-│ (01)09501101530003 (10)… (17)…   │
-│ GTIN-14 OK   AI 01·10·17   300 DPI│
-└▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽▽┘  perforated tear-off edge
-```
+## The signature detail: the thermal platen proof
 
-The paper is warm stock, rotated 1.1° because a proof on a bench is never perfectly square. The bar pattern is real: it encodes `(01)09501101530003(10)LOT-2406-A(17)270331` using the same Code 128 pattern table and GS1-128 FNC1 structure as `crates/symbology`. The `CHECK DIGIT OK` stamp is the inspector's mark. The docket appears once, in the hero, and is not repeated as a card pattern; repeating it would turn a signature into wallpaper.
+The hero features a dark thermal platen bed (`#181c20`) with a tick ruler, corner registration crosshairs, and a crisp `70 × 45 mm` GS1-128 proof ticket (`#fcfaf3`) with a perforated tear-off edge and a green `CHECK DIGIT OK` rubber stamp. The bar pattern is generated from the same Code 128 / GS1-128 tables shipped in the engine and encodes `(01)09501101530003(10)LOT-2406-A(17)270331`.
 
-Reduced motion is respected; the page has no animation beyond 120ms hover transitions. The docket is not decoration that hides the claim: the same check appears as live text in the failure section and the capability table.
+The proof docket appears once on the landing page, and the same dark platen frames the live rendered PNG label inside `/designer/`.
 
-## Voice — do / don't, from the strings on the page
+## Voice — no set-up-and-twist punchlines
+
+Write plain, complete sentences in the buyer's words: what the product does, who it is for, what it costs, and where its scope ends. State limitations and non-availability directly as ordinary facts. Never expose internal build apparatus (repository paths such as `docs/SCOREBOARD.md`, judge IDs such as `J1`–`J6`, milestone labels such as `M1`–`M4`, or "scoreboard run" phrasing) in buyer-facing copy.
+
+Banned copy shapes:
+
+- "X, not Y" (`stops a line, not a meeting`, `label software, not a compliance service`)
+- "not X but Y", "X — not Y", "rather than"
+- "isn't X. It's Y."
+- "No X. Just Y." and clipped negative fragments (`No print meter.`, `No checkout yet.`, `No regulated pharma.`, `Not yet.`)
+- Two-beat punchline fragments (`One annual price. No print meter.`, `Open the designer. Nothing to install.`)
+- Headings whose second half switches to italic or the accent colour as a payoff (`The label your buyer scans, *checked before it prints*.`, `Label *designer*`, `What is judged, *and what is not*.`)
+
+### Do / don't pairs from real Batchmark strings
 
 | # | We say | We don't say |
 |---|---|---|
-| 1 | "The label your buyer scans, checked before it prints." | "Streamline your labelling workflow." |
-| 2 | "A 14-digit number off a spreadsheet." | "Data entry errors can be costly." |
-| 3 | "Buy Pro — sandbox." | "Get started" / "Start your free trial." |
-| 4 | "Stripe test link: no card is charged and no subscription starts." | "Secure checkout." |
-| 5 | "Team is M3, Site is M4. No checkout yet." | "Coming soon — join the waitlist!" |
-| 6 | "Print verification is advisory. Not a certificate." | "ISO-certified verification." |
-| 7 | "Not for GxP, 21 CFR Part 11, UDI or EU-FMD." | "Compliance-ready." |
-| 8 | "13 encode and decode, judged." | "All barcode formats supported." |
-| 9 | "Nothing uploaded. No account." | "Bank-grade security." |
-| 10 | "There is no checkout to fake." | "Contact sales for a quote." |
-
-The rules that fall out of the table: name the failure before the feature; quote the scoreboard number instead of an adjective; put the limitation in the same block as the claim; never call a sandbox link a live checkout; never use a certification word the product does not hold.
+| 1 | "GS1 barcode labels validated before you print" | "The label your buyer scans, *checked before it prints*." |
+| 2 | "Stop label errors before stock reaches the packing line" | "A wrong label stops a line, *not a meeting*." |
+| 3 | "What Batchmark supports and where its scope ends" | "What is judged, *and what is not*." |
+| 4 | "Annual licensing per plan" | "One annual price. *No print meter.*" |
+| 5 | "Try the label designer in your browser" | "Open the designer. *Nothing to install.*" |
+| 6 | "Label designer" | "Label *designer*" |
+| 7 | "Team is currently unavailable to purchase." | "Not on sale yet. No checkout yet." |
+| 8 | "Batchmark is designed for general manufacturing, food production and logistics. It is unvalidated for GxP, 21 CFR Part 11, UDI, or EU-FMD compliance." | "No regulated pharma." |
+| 9 | "Measured on the current release against independent barcode decoders, the GS1 Barcode Syntax Engine, reference ZPL renders and the official EPCIS 2.0 specification." | "published scoreboard run · 2026-12-02 · full output in `docs/SCOREBOARD.md`" |
+| 10 | "Batchmark is label software. It is not a compliance service." | "Batchmark is label software, not a compliance service." |
+| 11 | "The browser designer runs locally on your computer without an account or file upload." | "No account, no upload, no queue." |
+| 12 | "Batchmark provides advisory symbol quality measurements for quick checks during label setup." | "No. It measures symbol quality on an advisory basis... behind the J5 metrics." |
 
 ## Other rules
 
-- **Lime is functional.** One primary action per screen, the checked state, the emphasised display fragment. Nothing is communicated by colour alone: every status has a word ("Advisory only", "Available at M3", "No checkout yet").
-- **Paper is reserved for artefacts.** The proof docket and the legal seller/controller block. Do not turn every section into a paper card.
-- **No third-party assets.** System fonts only, no analytics, no cookies on this site, no stock photography, no icon library, no emoji.
-- **No invented proof.** There are no customer logos, testimonials, badges or review counts. The only numbers are the 2026-12-02 scoreboard numbers, and J5 is always advisory. Team and Site are always labelled M3/M4.
-- **No deploy.** This site is an unpublished M1 asset. The designer link points at the repo path and says so.
+- **No third-party assets.** System fonts only, zero analytics, zero cookies on the static site, no stock photography, no icon library, no emoji.
+- **No invented proof.** Zero customer logos, testimonials, badges, or review counts. Every number quoted on the page comes directly from `docs/SCOREBOARD.md` (13 barcode formats, 65/65 standard decode, 100% degraded parity, 469 AIs, 2,212/2,212 GS1 cases, 1,719 invalid rejected, 0 false accepts, 500/500 ZPL decode, 98.2% mean pixel match, 47/47 EPCIS examples, 5/5 event kinds). Print quality verification is always described as advisory only.
+- **Copy-lint gate.** Every page in `site/` and the designer (`apps/designer/web`) must pass `~/.agents/skills/tools/copy-lint.sh --file <rendered html>` and manual copy review; J8 enforces this in `bench/judges/designer/run.py`.
 
-## What this pass deliberately left alone
+## Evidence — verified on live design
 
-The prices and every factual claim (Free £0, Pro £229, Team £1,490, Site £2,900; 13 symbologies; 469 AIs; 500/500 ZPL; 47/47 EPCIS; advisory J5). The seller block, governing law, liability cap, refunds, retention and sub-processors. The Pro payment link and its sandbox disclosure. Nothing was added to make a claim stronger, and no legal sentence was softened.
+Contrast ratios computed directly from the CSS palette tokens:
 
-## Evidence — measured 2026-12-02, worktree `wt-w9`, branch `w9-site`
-
-Screenshots, full-page, headless Chrome (1280 and 380 viewports):
-
-| file | what it shows |
+| Pair | Ratio |
 |---|---|
-| `screenshots/desktop.png` | landing at 1280 × 900; 1280 × 5532 page |
-| `screenshots/mobile-380.png` | landing at 380 × 760; 380 × 9199 page |
+| Primary ink `#16191d` on warm ground `#f5f2ea` | 15.76:1 |
+| Primary ink `#16191d` on white surface `#ffffff` | 17.63:1 |
+| Secondary ink `#4a5058` on warm ground `#f5f2ea` | 7.28:1 |
+| Secondary ink `#4a5058` on inset `#ede9df` | 6.72:1 |
+| Tertiary meta `#5a6069` on warm ground `#f5f2ea` | 5.67:1 |
+| Tertiary meta `#5a6069` on inset `#ede9df` | 5.23:1 |
+| Verification green `#175c3a` on white `#ffffff` | 7.99:1 |
+| White `#ffffff` on verification green `#175c3a` | 7.99:1 |
+| Platen text `#f0ede6` on platen `#181c20` | 14.65:1 |
+| Platen muted `#b5bcc6` on platen `#181c20` | 8.95:1 |
+| Ticket ink `#16191d` on ticket `#fcfaf3` | 16.88:1 |
+| Ticket stamp `#175c3a` on ticket `#fcfaf3` | 7.65:1 |
+| Warning `#7c4a03` on warning wash `#fdf3dc` | 6.71:1 |
+| Error `#9e2420` on error wash `#fdeceb` | 6.74:1 |
+| Control border `#7d786c` on white `#ffffff` | 4.40:1 |
+| **Measured minimum across all text pairs** | **5.23:1** |
 
-Layout measurement from the rendered DOM (not estimated):
+Live checkout and pricing:
 
-```
-viewport 1280   document.scrollWidth 1280   body.scrollWidth 1280   overflowing elements 0
-viewport  380   document.scrollWidth  380   body.scrollWidth  380   overflowing elements 0
-viewport  768   document.scrollWidth  768   body.scrollWidth  768   overflowing elements 0
-viewport 1024   document.scrollWidth 1024   body.scrollWidth 1024   overflowing elements 0
-terms/privacy/refunds at 380, 768, 1024, 1280: scrollWidth == viewport, 0 overflowing elements
-```
-
-Contrast, computed from the colours actually rendered (foreground over the nearest opaque/composited background), all text-bearing nodes:
-
-| pair | ratio |
-|---|---|
-| body text `#ece9e0` on press `#0d0f13` | 15.80:1 |
-| secondary `#a0a7b4` on press | 7.93:1 |
-| microtype `#8a93a3` on press | 6.20:1 |
-| text on panel `#ece9e0` on `#14171d` | 14.78:1 |
-| secondary on panel | 7.42:1 |
-| microtype on panel | 5.80:1 |
-| lime `#d8f36a` on press | 15.48:1 |
-| paper ink `#191813` on stock `#f4f0e4` | 15.60:1 |
-| paper secondary `#625d50` on stock | 5.76:1 |
-| button label `#151906` on lime | 14.44:1 |
-| **measured minimum across the page** | **5.76:1** (`proof-meta`, `entity-label`) |
-
-All text-bearing pairs clear 4.5:1; zero failures. The minimum is the paper secondary used for the label meta and the legal block label.
-
-Price and checkout, read from the live DOM and the Stripe page:
-
-```
-prices on page: £0  £229  £1,490  £2,900
-buy links: 1  "Buy Pro — sandbox"
-            https://buy.stripe.com/test_fZu9AV0LD97ebtg2Yg9Zm1s
-Stripe checkout title: ALGD Tests
-Stripe checkout text:  "Subscribe to Batchmark Pro (sandbox) £229.00 per year"
-```
-
-The `/test_` payment-link prefix and the checkout's own "Sandbox" / "(sandbox)" labels confirm the link is a Stripe test link, not a live charge. Product `prod_VjnIVtLD3kKWcC`, price `price_1UiJhlRCupACf0ZEujLQPx2t`, both recorded in `sandbox-links.json`.
-
-Console errors on the landing page: none. The designer link `../apps/designer/web/index.html` resolves 200 when the repo is served from its root; it is not published.
+- Prices on page: `£0` (Free), `£229` (Pro), `£1,490` (Team — not on sale yet), `£2,900` (Site — not on sale yet).
+- Live Stripe buy link for Pro: `https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X`.
+- Live URLs: `https://batchmark.dev/` and `https://batchmark.dev/designer/`.

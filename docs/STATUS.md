@@ -16,7 +16,7 @@
 - **Release machinery:** `.github/workflows/release.yml` for five targets; `bench/setup.sh`;
   scoreboard preflight; `NOTICE.md`; README with judged numbers.
 
-## Numbers — scoreboard run `2026-12-02T20:22:48Z` (full)
+## Numbers — scoreboard run `2026-12-02T22:15:35Z` (full)
 
 | Judge | Result | Status |
 |---|---|---|
@@ -27,7 +27,7 @@
 | J5 verification | advisory only | UNJUDGED |
 | J6 EPCIS | 47/47 examples; 5/5 kinds | PASS |
 | J7 end to end | all five steps ok | PASS |
-| J8 designer | 51/51 checks (GS1 default, warning, sticky, orientation, 380px, live buy link, 4 decodes, CSV, downloads) | PASS |
+| J8 designer | 54/54 checks (GS1 default, warning, sticky, orientation, 380px, live buy link, copy-lint, 4 decodes, CSV, downloads) | PASS |
 
 Only these numbers may be quoted. J5 never appears in paid claims.
 

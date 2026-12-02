@@ -1,6 +1,6 @@
 # Scoreboard
 
-Latest run: **2026-12-02T20:57:28Z**
+Latest run: **2026-12-02T22:15:35Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Latest run: **2026-12-02T20:57:28Z**
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
 | J6 | Traceability / EPCIS | examples 47/47 (full); generated 5/5 kinds (5 events); failures 0 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
-| J8 | Designer (browser/WASM) | 51/51 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 51 checks: GS1 default, orientation, live buy link, no milestone copy, decode, CSV, 380px |
+| J8 | Designer (browser/WASM) | 54/54 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 54 checks: GS1 default, orientation, live buy link, copy-lint, no milestone copy, decode, CSV, 380px |
 
 ## Details
 
@@ -1167,7 +1167,7 @@ Latest run: **2026-12-02T20:57:28Z**
   },
   "checks": [
     {
-      "detail": "Batchmark Designer \u2014 press proof",
+      "detail": "Batchmark Designer \u2014 GS1 label composer",
       "name": "page-title",
       "pass": true
     },
@@ -1227,7 +1227,7 @@ Latest run: **2026-12-02T20:57:28Z**
       "pass": true
     },
     {
-      "detail": "{'position': 'sticky', 'stageTop': 377.375, 'controlsTop': 377.375, 'scrollY': 0}",
+      "detail": "{'position': 'sticky', 'stageTop': 280.953125, 'controlsTop': 280.953125, 'scrollY': 0}",
       "name": "preview-sticky-top-aligned",
       "pass": true
     },
@@ -1247,7 +1247,7 @@ Latest run: **2026-12-02T20:57:28Z**
       "pass": true
     },
     {
-      "detail": "CODE 128 IS NOT GS1. This proof carries a plain GTIN without (01)/(10)/(17) element data, so a scanner will not read it as a GS1 barcode. Choose GS1-128 for a GS1-correct label.",
+      "detail": "Code 128 does not encode GS1 data. This preview carries a plain GTIN without (01), (10), or (17) application identifiers, so retail scanners will not read it as a GS1 barcode. Select GS1-128 for a GS1 label.",
       "name": "code128-warning-visible",
       "pass": true
     },
@@ -1291,7 +1291,7 @@ Latest run: **2026-12-02T20:57:28Z**
       "name": "site-no-milestone-names",
       "pass": true
     },
-    "... 26 more"
+    "... 29 more"
   ],
   "console_errors": [],
   "mode": "full",
@@ -1325,3 +1325,4 @@ Latest run: **2026-12-02T20:57:28Z**
 | 2026-12-02T20:35:35Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T20:37:18Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T20:57:28Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
+| 2026-12-02T22:15:35Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |

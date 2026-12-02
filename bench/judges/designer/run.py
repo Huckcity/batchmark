@@ -19,6 +19,7 @@ import re
 import functools
 import http.server
 import json
+import subprocess
 import sys
 import tempfile
 import threading
@@ -45,6 +46,33 @@ GS1_TEXT = "".join(
     character for character in f"01{GTIN}10{LOT}17{GS1_EXPIRY}" if character.isalnum()
 )
 BANNED_UI = ["m1 free tier", "m1 designer", "contract schema", "compiled to wasm", "labeldoc"]
+COPY_LINT = Path.home() / ".agents" / "skills" / "tools" / "copy-lint.sh"
+
+
+def run_copy_lint_html(pages_html):
+    """Run estate copy-lint.sh --file on each rendered HTML document."""
+    if not COPY_LINT.exists():
+        return False, f"copy-lint.sh not found at {COPY_LINT}"
+    failures = []
+    with tempfile.TemporaryDirectory() as tmpdir:
+        for name, html in pages_html:
+            target = Path(tmpdir) / name
+            target.write_text(html, encoding="utf-8")
+            result = subprocess.run(
+                ["bash", str(COPY_LINT), "--file", str(target)],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode != 0:
+                summary = " | ".join(
+                    line.strip()
+                    for line in (result.stdout + "\n" + result.stderr).splitlines()
+                    if line.strip()
+                )
+                failures.append(f"{name}: {summary}")
+    if failures:
+        return False, "; ".join(failures)
+    return True, f"clean ({len(pages_html)} pages)"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -497,6 +525,7 @@ def run(args):
             )
             site_texts = []
             site_html = []
+            site_pages_html = []
             for page_name in ("index.html", "terms.html", "privacy.html", "refunds.html"):
                 site_page = context.new_page()
                 site_page.goto(
@@ -504,8 +533,10 @@ def run(args):
                     wait_until="domcontentloaded",
                     timeout=20000,
                 )
+                rendered_html = site_page.content()
                 site_texts.append(site_page.inner_text("body"))
-                site_html.append(site_page.content())
+                site_html.append(rendered_html)
+                site_pages_html.append((page_name, rendered_html))
                 site_page.close()
             site_joined = "\n".join(site_texts)
             site_joined_html = "\n".join(site_html)
@@ -536,6 +567,12 @@ def run(args):
                 site_unpublished is None,
                 site_unpublished.group(0) if site_unpublished else "none",
             )
+            site_lint_ok, site_lint_detail = run_copy_lint_html(site_pages_html)
+            check("site-copy-lint", site_lint_ok, site_lint_detail)
+            designer_lint_ok, designer_lint_detail = run_copy_lint_html(
+                [("designer.html", page.content())]
+            )
+            check("designer-copy-lint", designer_lint_ok, designer_lint_detail)
 
             set_viewport(page, 380, 900)
             page.evaluate("window.scrollTo(0, 0)")

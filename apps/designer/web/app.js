@@ -314,7 +314,7 @@ function buildDocument() {
       errors.push(`Symbol check failed: ${error}`);
     }
   } else {
-    notes.push("No barcode payload yet — add a GTIN or a GS1 element string.");
+    notes.push("Enter a GTIN or GS1 element string to generate a barcode.");
   }
 
   const twoDimensional = symbology === "qr" || symbology === "data-matrix";
@@ -409,7 +409,7 @@ function buildDocument() {
     const actualModulePx = Math.max(1, Math.floor((moduleMicrons * dpi) / 25400));
     const barcodeWidthMm = (totalModules * actualModulePx * 25.4) / dpi;
     if (barcodeWidthMm > wMm - margin * 2 + 0.1) {
-      notes.push("Barcode is wider than the stock at this density; shorten the data or the label.");
+      notes.push("The barcode is wider than the label stock at this resolution. Use a wider label or shorter data.");
     }
     const hriSize = compact ? 1.9 : 2.15;
     const quietTopMm = (quiet * actualModulePx * 25.4) / dpi;
@@ -430,7 +430,7 @@ function buildDocument() {
       symbology === "gs1-128" ? state.gs1Text || payload : gtin || payload;
     const fittedHri = fitText(hriText, hriSize, barcodeWidthMm, dpi, 1.15);
     if (hriY + fittedHri.sizeMm > hMm - 0.4) {
-      notes.push("The stock is too short for the barcode and its readable line; increase the height.");
+      notes.push("The label height is too short for the barcode and human-readable text. Increase the height.");
     }
 
     barcodeBlock = {
@@ -536,7 +536,7 @@ function showEmpty() {
     URL.revokeObjectURL(state.objectUrl);
     state.objectUrl = "";
   }
-  setDiagnostics("idle", state.engineReady ? "Engine ready · blank stock" : "Warming up the raster engine");
+  setDiagnostics("idle", state.engineReady ? "Ready · blank stock" : "Starting the label renderer");
   setDownloads(false);
 }
 
@@ -553,7 +553,7 @@ function showRenderError(error) {
   els.empty.hidden = true;
   els.errorState.hidden = false;
   setPaperRatio(currentSize().wMm, currentSize().hMm);
-  els.errorCopy.textContent = String(error?.message || error || "Unknown renderer error.");
+  els.errorCopy.textContent = String(error?.message || error || "Unknown rendering error.");
   els.meta.textContent = "no proof";
   setDiagnostics("error", "Render failed", [String(error?.message || error || "Unknown error")]);
   setDownloads(false);
@@ -579,7 +579,7 @@ function diagnosticsFor(layout, notes) {
     return { kind: "warning", title: `Rendered with ${allWarnings.length} note${allWarnings.length === 1 ? "" : "s"}`, notes: allWarnings };
   }
   const items = layout.pages?.[0]?.items?.length ?? 0;
-  return { kind: "ok", title: `Render OK · ${items} placed item${items === 1 ? "" : "s"}`, notes: [] };
+  return { kind: "ok", title: `Ready · ${items} placed item${items === 1 ? "" : "s"}`, notes: [] };
 }
 
 function scheduleRender() {
@@ -663,7 +663,7 @@ function gs1Placeholder(text) {
 function renderGs1Panel(result, text) {
   els.gs1Panel.replaceChildren();
   if (!text) {
-    gs1Placeholder("Fill GTIN, lot or expiry to compose an element string, or type one above.");
+    gs1Placeholder("Enter a GTIN, lot number, or expiry date to build an element string, or type one directly above.");
     setGs1Status("empty", "No data");
     return;
   }
@@ -715,7 +715,7 @@ function renderGs1Panel(result, text) {
     canonical.append(code);
     els.gs1Panel.append(canonical);
   } else if (!elements.length && !issues.length) {
-    gs1Placeholder("The engine returned no elements for this string.");
+    gs1Placeholder("No GS1 elements were found in this string.");
   }
 
   els.gs1Panel.dataset.state = result.ok ? "valid" : "invalid";
@@ -739,7 +739,7 @@ function refreshGs1() {
   state.gs1Text = text;
   if (!text) {
     state.gs1 = null;
-    gs1Placeholder("Fill GTIN, lot or expiry to compose an element string, or type one above.");
+    gs1Placeholder("Enter a GTIN, lot number, or expiry date to build an element string, or type one directly above.");
     setGs1Status("empty", "No data");
     return;
   }
@@ -762,7 +762,7 @@ function syncGs1FromFields() {
   const text = composeGs1();
   els.gs1Input.value = text;
   state.manualGs1 = false;
-  els.gs1Mode.textContent = "derived from fields";
+  els.gs1Mode.textContent = "from fields";
   refreshGs1();
 }
 
@@ -772,20 +772,20 @@ function updateGtinHint() {
   els.gtinHint.classList.remove("is-ok", "is-error");
   if (!gtin) {
     els.gtin.setAttribute("aria-invalid", "false");
-    els.gtinHint.textContent = "14 digits. The check digit is verified by the GS1 engine.";
+    els.gtinHint.textContent = "Enter 14 digits to verify the GS1 check digit.";
     return;
   }
   try {
     const result = JSON.parse(gs1_check(`(01)${gtin}`));
     if (result.ok) {
       els.gtin.setAttribute("aria-invalid", "false");
-      els.gtinHint.textContent = "GTIN-14 · length and check digit OK";
+      els.gtinHint.textContent = "GTIN-14 check digit is valid.";
       els.gtinHint.classList.add("is-ok");
       return;
     }
     const first = result.issues?.[0];
     els.gtin.setAttribute("aria-invalid", "true");
-    els.gtinHint.textContent = first ? first.message : "GTIN is not valid.";
+    els.gtinHint.textContent = first ? first.message : "This GTIN is invalid.";
     els.gtinHint.classList.add("is-error");
   } catch (error) {
     els.gtin.setAttribute("aria-invalid", "true");
@@ -916,7 +916,7 @@ function loadCsv(file) {
   if (!file) return;
   clearCsvError();
   if (file.size > 2_000_000) {
-    csvError("That file is larger than 2 MB. Import a smaller batch.");
+    csvError("This file is larger than 2 MB. Choose a smaller CSV batch.");
     return;
   }
   file
@@ -928,7 +928,7 @@ function loadCsv(file) {
 function importCsv(text, fileName) {
   const parsed = parseCsv(text);
   if (!parsed.length) {
-    csvError("The CSV is empty.");
+    csvError("The selected CSV file is empty.");
     return;
   }
   const headers = parsed[0].map(normalizeHeader);
@@ -937,7 +937,7 @@ function importCsv(text, fileName) {
     column[field] = headers.findIndex((header) => aliases.includes(header));
   }
   if (column.gtin < 0) {
-    csvError("No GTIN column found. Expected headers like product, gtin, lot, expiry.");
+    csvError("No GTIN column was found. Include column headers such as product, gtin, lot, and expiry.");
     return;
   }
 
@@ -959,7 +959,7 @@ function importCsv(text, fileName) {
   }
 
   if (!rows.length) {
-    csvError("No usable rows. Every row needs a GTIN.");
+    csvError("No valid rows were found. Each row requires a GTIN value.");
     return;
   }
 
@@ -1067,7 +1067,7 @@ async function boot() {
     els.empty.hidden = true;
     els.errorState.hidden = false;
     els.errorCopy.textContent = String(error?.message || error);
-    setDiagnostics("error", "Engine failed to load", [String(error?.message || error)]);
+    setDiagnostics("error", "The label engine failed to load", [String(error?.message || error)]);
     setDownloads(false);
   }
 }
@@ -1121,7 +1121,7 @@ for (const button of document.querySelectorAll("[data-orientation]")) {
 
 els.gs1Input.addEventListener("input", () => {
   state.manualGs1 = true;
-  els.gs1Mode.textContent = "manual string";
+  els.gs1Mode.textContent = "manual input";
   refreshGs1();
   scheduleRender();
 });
