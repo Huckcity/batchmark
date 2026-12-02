@@ -1073,6 +1073,22 @@ fn dm_ascii(data: &[u8]) -> Vec<u8> {
     codewords
 }
 
+/// GS1 Data Matrix: FNC1 (codeword 232) starts the symbol and separates variable-length
+/// element fields. The 0x1D group separators produced by the GS1 layer map to that codeword.
+fn gs1_dm_codewords(data: &[u8]) -> Vec<u8> {
+    let mut codewords = Vec::with_capacity(data.len() + 1);
+    codewords.push(232);
+    let mut first = true;
+    for field in data.split(|byte| *byte == 0x1d) {
+        if !first {
+            codewords.push(232);
+        }
+        codewords.extend(dm_ascii(field));
+        first = false;
+    }
+    codewords
+}
+
 /// Pad to capacity with the 253-state randomising algorithm.
 fn dm_pad(codewords: &mut Vec<u8>, capacity: usize) {
     if codewords.len() >= capacity {
@@ -1297,7 +1313,11 @@ fn data_matrix(request: &EncodeRequest<'_>) -> Result<Symbol> {
     if data.is_empty() {
         return Err(Error::InvalidInput("empty Data Matrix payload".into()));
     }
-    let mut codewords = dm_ascii(data);
+    let mut codewords = if request.options.gs1 {
+        gs1_dm_codewords(data)
+    } else {
+        dm_ascii(data)
+    };
     let spec = DM_SYMBOLS
         .iter()
         .copied()
@@ -1450,11 +1470,11 @@ fn qr_data_capacity(version: usize, ecc: EccLevel) -> usize {
     group1_blocks as usize * group1_data as usize + group2_blocks as usize * group2_data as usize
 }
 
-fn qr_choose_version(bytes: usize, ecc: EccLevel) -> Result<(usize, usize)> {
+fn qr_choose_version(bytes: usize, ecc: EccLevel, extra_bits: usize) -> Result<(usize, usize)> {
     for version in 1..=10 {
         let capacity = qr_data_capacity(version, ecc);
         let count_bits = if version <= 9 { 8 } else { 16 };
-        if 4 + count_bits + 8 * bytes <= capacity * 8 {
+        if extra_bits + 4 + count_bits + 8 * bytes <= capacity * 8 {
             return Ok((version, capacity));
         }
     }
@@ -1876,16 +1896,19 @@ fn qr_penalty(modules: &[bool], size: usize) -> u32 {
     penalty
 }
 
-fn qr(request: &EncodeRequest<'_>) -> Result<Symbol> {
-    let data = request.data;
-    if data.is_empty() {
-        return Err(Error::InvalidInput("empty QR payload".into()));
-    }
-    let ecc = request.options.ecc.unwrap_or(EccLevel::Low);
-    let (version, capacity) = qr_choose_version(data.len(), ecc)?;
+/// Build the QR data codewords for a byte-mode payload (versions 1-10).
+///
+/// With `gs1`, the payload is preceded by the FNC1-in-first-position mode indicator (0101)
+/// and still uses byte mode; 0x1D bytes in `data` stay in the byte stream and are read as
+/// GS1 field separators by conforming decoders.
+fn qr_data_codewords(data: &[u8], ecc: EccLevel, gs1: bool) -> Result<(usize, Vec<u8>)> {
+    let (version, capacity) = qr_choose_version(data.len(), ecc, if gs1 { 4 } else { 0 })?;
     let count_bits = if version <= 9 { 8 } else { 16 };
 
     let mut bits = Vec::with_capacity(capacity * 8);
+    if gs1 {
+        push_bits(&mut bits, 0b0101, 4); // FNC1 in first position
+    }
     push_bits(&mut bits, 0b0100, 4); // byte mode
     push_bits(&mut bits, data.len() as u32, count_bits);
     for &byte in data {
@@ -1909,6 +1932,16 @@ fn qr(request: &EncodeRequest<'_>) -> Result<Symbol> {
         }
         data_codewords.push(byte);
     }
+    Ok((version, data_codewords))
+}
+
+fn qr(request: &EncodeRequest<'_>) -> Result<Symbol> {
+    let data = request.data;
+    if data.is_empty() {
+        return Err(Error::InvalidInput("empty QR payload".into()));
+    }
+    let ecc = request.options.ecc.unwrap_or(EccLevel::Low);
+    let (version, data_codewords) = qr_data_codewords(data, ecc, request.options.gs1)?;
 
     let codewords = qr_interleaved_codewords(version, ecc, &data_codewords);
     let size = 21 + 4 * (version - 1);
@@ -1982,6 +2015,74 @@ mod tests {
         (0..grid.width as usize)
             .map(|x| if grid.get(x as u16, 0) { '1' } else { '0' })
             .collect()
+    }
+
+    fn grid_fingerprint(grid: &ModuleGrid) -> String {
+        let mut bits = String::with_capacity(grid.width as usize * grid.height as usize);
+        for y in 0..grid.height as usize {
+            for x in 0..grid.width as usize {
+                bits.push(if grid.get(x as u16, y as u16) { '1' } else { '0' });
+            }
+        }
+        bits
+    }
+
+    #[test]
+    fn non_gs1_qr_and_data_matrix_are_byte_identical() {
+        let qr = request(Symbology::Qr, b"PLAIN-123");
+        assert_eq!(
+            grid_fingerprint(&qr.grid),
+            "111111101011101111111100000100011001000001101110101101001011101101110101100101011101101110101001001011101100000100111101000001111111101010101111111000000000001100000000111100101111110011101101000001001100011000000100100111000001011101011011011010111010101001110100111100100000000001111001111011111111100011101011000100000100110000001110101110100100101111000101110101001001000110101110101100101101100100000101110010010001111111101000010100000"
+        );
+        let dm = request(Symbology::DataMatrix, b"PLAIN-123");
+        assert_eq!(
+            grid_fingerprint(&dm.grid),
+            "1010101010101010101000110101100101010010101101001110000110001111100100111011111010011011011001110010110010000011110110001000101101110011100111110010111010100010101010011001010000011011111111111111"
+        );
+    }
+
+    #[test]
+    fn gs1_qr_uses_fnc1_first_position_mode() {
+        let data = b"010950110153000310LOT-77A\x1d17270131";
+        let (version, codewords) = qr_data_codewords(data, EccLevel::Low, true).expect("qr");
+        assert_eq!(codewords[0] >> 4, 0b0101, "FNC1 first position");
+        assert_eq!(codewords[0] & 0x0f, 0b0100, "byte mode follows FNC1");
+        let symbol = encode_with(
+            Symbology::Qr,
+            data,
+            EncodeOptions {
+                gs1: true,
+                ..EncodeOptions::default()
+            },
+        )
+        .expect("encode");
+        assert_eq!(symbol.payload, data);
+        assert_eq!(symbol.symbology, Symbology::Qr);
+        assert_eq!(symbol.grid.width, 21 + 4 * (version as u16 - 1));
+    }
+
+    #[test]
+    fn gs1_data_matrix_starts_with_fnc1_and_separates_fields() {
+        let data = b"010950110153000310LOT-77A\x1d17270131";
+        let codewords = gs1_dm_codewords(data);
+        assert_eq!(codewords[0], 232, "FNC1 in first position");
+        assert_eq!(codewords[1], 131, "01 digit pair after FNC1");
+        assert_eq!(
+            codewords.iter().filter(|codeword| **codeword == 232).count(),
+            2,
+            "leading FNC1 plus the variable-length separator"
+        );
+        let symbol = encode_with(
+            Symbology::DataMatrix,
+            data,
+            EncodeOptions {
+                gs1: true,
+                ..EncodeOptions::default()
+            },
+        )
+        .expect("encode");
+        assert_eq!(symbol.payload, data);
+        assert_eq!(symbol.symbology, Symbology::DataMatrix);
     }
 
     #[test]

@@ -27,13 +27,12 @@
         <span class="brand-slash" aria-hidden="true">/</span>
         <span class="brand-sub">Designer</span>
       </a>
-      <p class="offline-chip"><span class="offline-dot" aria-hidden="true"></span>Local only · nothing uploaded</p>
     </div>
 
     <div class="masthead-title">
-      <p class="eyebrow">M1 free tier <span aria-hidden="true">·</span> press proof 01</p>
+      <p class="eyebrow">GS1-correct labels from your browser</p>
       <h1>Label <em>designer</em></h1>
-      <p class="lede">Set the stock, compose the data, check the GS1 string, and export a print-ready label. The raster engine runs in this tab — no account, no upload, no queue.</p>
+      <p class="lede">Build a print-ready label from the GTIN, lot and expiry you already have, with a GS1 barcode that carries the same data. It all runs in this tab — no account, no upload, no queue.</p>
     </div>
   </header>
 
@@ -197,21 +196,21 @@
           <legend class="sr-only">Barcode symbology</legend>
           <div class="radio-grid">
             <label class="sym-card">
-              <input type="radio" name="symbology" value="code128" checked>
+              <input type="radio" name="symbology" value="code128">
               <span class="sym-icon" aria-hidden="true">
                 <svg viewBox="0 0 26 18" focusable="false"><g fill="currentColor"><rect x="1" y="1" width="3" height="16"/><rect x="6" y="1" width="1.5" height="16"/><rect x="9" y="1" width="2.5" height="16"/><rect x="13" y="1" width="1.5" height="16"/><rect x="16" y="1" width="3.5" height="16"/><rect x="21" y="1" width="1.5" height="16"/><rect x="24" y="1" width="1" height="16"/></g></svg>
               </span>
               <span class="sym-name">Code 128</span>
-              <span class="sym-note">Linear · GTIN</span>
+              <span class="sym-note">Linear · plain data</span>
             </label>
 
             <label class="sym-card">
-              <input type="radio" name="symbology" value="gs1-128">
+              <input type="radio" name="symbology" value="gs1-128" checked>
               <span class="sym-icon" aria-hidden="true">
                 <svg viewBox="0 0 26 18" focusable="false"><g fill="currentColor"><rect x="1" y="1" width="2" height="16"/><rect x="5" y="1" width="3" height="16"/><rect x="10" y="1" width="1.5" height="16"/><rect x="13" y="1" width="2" height="16"/><rect x="17" y="1" width="3.5" height="16"/><rect x="22" y="1" width="1.5" height="16"/><rect x="24.5" y="1" width="1" height="16"/></g></svg>
               </span>
               <span class="sym-name">GS1-128</span>
-              <span class="sym-note">Linear · element string</span>
+              <span class="sym-note">Linear · (01)(10)(17)</span>
             </label>
 
             <label class="sym-card">
@@ -220,7 +219,7 @@
                 <svg viewBox="0 0 26 18" focusable="false"><g fill="currentColor"><path d="M2 2h6v6H2zM18 2h6v6h-6zM2 10h6v6H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="3.5" width="3" height="3"/><rect x="19.5" y="3.5" width="3" height="3"/><rect x="3.5" y="11.5" width="3" height="3"/><rect x="10.5" y="2" width="1.5" height="1.5"/><rect x="13" y="5" width="2.5" height="1.5"/><rect x="10.5" y="8" width="1.5" height="2"/><rect x="13.5" y="10" width="2" height="2"/><rect x="10.5" y="13.5" width="3" height="1.5"/><rect x="15.5" y="13.5" width="1.5" height="3"/><rect x="19.5" y="10.5" width="2" height="1.5"/><rect x="23" y="13" width="1.5" height="3"/></g></svg>
               </span>
               <span class="sym-name">QR</span>
-              <span class="sym-note">Matrix · GS1 text</span>
+              <span class="sym-note">Matrix · GS1 data</span>
             </label>
 
             <label class="sym-card">
@@ -229,9 +228,12 @@
                 <svg viewBox="0 0 26 18" focusable="false"><g fill="currentColor"><path d="M2 2h8v8H2zM16 2h8v8h-8zM2 12h8v5H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="4" height="4"/><rect x="18" y="4" width="4" height="4"/><rect x="4" y="13.5" width="4" height="2"/><rect x="12" y="2.5" width="2" height="2"/><rect x="12" y="7" width="1.5" height="3"/><rect x="16" y="12" width="3" height="2"/><rect x="21" y="12" width="2.5" height="2.5"/><rect x="12.5" y="13" width="2" height="4"/></g></svg>
               </span>
               <span class="sym-name">Data Matrix</span>
-              <span class="sym-note">Matrix · compact</span>
+              <span class="sym-note">Matrix · GS1 data</span>
             </label>
           </div>
+          <p class="sym-warning" id="sym-warning" role="status" hidden>
+            <strong>Code 128 is not GS1.</strong> This proof carries a plain GTIN without (01)/(10)/(17) element data, so a scanner will not read it as a GS1 barcode. Choose GS1-128 for a GS1-correct label.
+          </p>
         </fieldset>
       </section>
 
@@ -287,14 +289,14 @@
             <tbody id="csv-rows"></tbody>
           </table>
         </div>
-        <p class="hint">Choose a row to load it into the proof. Imports stay in memory.</p>
+        <p class="hint batch-hint" id="batch-hint">Choose a row to load it into the proof. Imports stay in memory.</p>
       </section>
     </form>
   </main>
 
   <footer class="footer">
-    <p>Batchmark <span aria-hidden="true">/</span> M1 designer <span aria-hidden="true">·</span> <span id="engine-version">engine loading</span></p>
-    <p class="footer-note">labeldoc · symbology · gs1 · zpl — compiled to wasm</p>
+    <p>Batchmark <span aria-hidden="true">/</span> Label designer</p>
+    <p class="footer-note">Runs entirely in this tab · nothing uploaded.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

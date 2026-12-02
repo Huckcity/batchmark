@@ -181,30 +181,6 @@ a {
   color: var(--muted);
 }
 
-.offline-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 7px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.offline-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(216, 243, 106, 0.12);
-}
-
 .masthead-title {
   margin-top: clamp(28px, 5vw, 54px);
   max-width: 900px;
@@ -266,6 +242,7 @@ a {
 .stage {
   grid-column: 2;
   grid-row: 1;
+  align-self: start;
   position: sticky;
   top: 22px;
   min-width: 0;
@@ -279,6 +256,7 @@ a {
 /* ------------------------------------------------------------------ panels */
 
 .panel {
+  width: 100%;
   padding: 18px 18px 20px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -362,6 +340,12 @@ fieldset.field legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  align-items: start;
+  margin: 0 0 14px;
+}
+
+.duo .field {
+  margin-bottom: 0;
 }
 
 input,
@@ -376,7 +360,8 @@ input[type="date"],
 select {
   width: 100%;
   min-width: 0;
-  padding: 10px 12px;
+  height: 40px;
+  padding: 0 12px;
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -443,6 +428,10 @@ select {
 
 .hint.is-error {
   color: var(--danger);
+}
+
+.batch-hint {
+  margin: 12px 0 0;
 }
 
 /* ------------------------------------------------------------- orientation */
@@ -588,6 +577,24 @@ select {
   font-size: 9px;
   letter-spacing: 0.02em;
   line-height: 1.35;
+}
+
+.sym-warning {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-left: 2px solid var(--warn);
+  background: rgba(242, 191, 103, 0.1);
+  color: #f0d7ac;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.sym-warning strong {
+  color: var(--warn);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* --------------------------------------------------------------- GS1 panel */
@@ -1375,6 +1382,7 @@ select {
 @media (max-width: 720px) {
   .controls {
     display: flex;
+    align-items: stretch;
   }
 
   .masthead {
@@ -1406,11 +1414,6 @@ select {
 
   .masthead-top {
     gap: 12px;
-  }
-
-  .offline-chip {
-    font-size: 9px;
-    padding: 6px 9px;
   }
 
   .brand-word {
@@ -1510,6 +1513,7 @@ select {
   .duo {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+    margin-bottom: 0;
   }
 
   .duo .field {
@@ -1525,7 +1529,7 @@ select {
   input[type="date"],
   select {
     font-size: 16px;
-    padding: 9px 10px;
+    padding: 0 10px;
   }
 
   .footer {
