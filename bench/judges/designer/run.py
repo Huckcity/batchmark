@@ -15,6 +15,7 @@ other judges.
 
 import argparse
 import base64
+import re
 import functools
 import http.server
 import json
@@ -285,6 +286,9 @@ def run(args):
             page.fill("#lot", LOT)
             page.fill("#expiry", EXPIRY)
             wait_for_new_render(page, previous)
+            page.wait_for_function(
+                "document.querySelector('#preview').naturalWidth > 0", timeout=15000
+            )
             check(
                 "preview-renders",
                 page.is_visible("#preview")
@@ -296,6 +300,20 @@ def run(args):
                 "300 dpi" in page.inner_text("#preview-meta")
                 and "70 × 45 mm" in page.inner_text("#preview-meta"),
                 page.inner_text("#preview-meta"),
+            )
+            active_orientation = page.get_attribute(".seg-btn.is-active", "data-orientation")
+            meta_match = re.search(
+                r"(\d+(?:\.\d+)?) × (\d+(?:\.\d+)?) mm", page.inner_text("#preview-meta")
+            )
+            orientation_default_ok = (
+                active_orientation == "Landscape"
+                and meta_match is not None
+                and float(meta_match.group(1)) > float(meta_match.group(2))
+            )
+            check(
+                "orientation-default-matches-stock",
+                orientation_default_ok,
+                f"{active_orientation} · {page.inner_text('#preview-meta')}",
             )
             check(
                 "no-overflow-desktop-filled",
@@ -471,6 +489,37 @@ def run(args):
             desktop_text = body_text(page)
             banned = [phrase for phrase in BANNED_UI if phrase in desktop_text]
             check("copy-no-internal-strings", not banned, banned)
+            milestone = re.search(r"\bM[0-9]\b", desktop_text)
+            check(
+                "copy-no-milestone-names",
+                milestone is None,
+                milestone.group(0) if milestone else "none",
+            )
+            site_texts = []
+            site_html = []
+            for page_name in ("index.html", "terms.html", "privacy.html", "refunds.html"):
+                site_page = context.new_page()
+                site_page.goto(
+                    (ROOT / "site" / page_name).as_uri(),
+                    wait_until="domcontentloaded",
+                    timeout=20000,
+                )
+                site_texts.append(site_page.inner_text("body"))
+                site_html.append(site_page.content())
+                site_page.close()
+            site_joined = "\n".join(site_texts)
+            site_joined_html = "\n".join(site_html)
+            site_milestone = re.search(r"\bM[0-9]\b", site_joined)
+            check(
+                "site-no-milestone-names",
+                site_milestone is None,
+                site_milestone.group(0) if site_milestone else "none",
+            )
+            check(
+                "site-sandbox-buy-link",
+                "buy.stripe.com/test_" in site_joined_html,
+                "sandbox link present",
+            )
 
             set_viewport(page, 380, 900)
             page.evaluate("window.scrollTo(0, 0)")
@@ -697,7 +746,7 @@ def run(args):
                     timeout=6000,
                 )
                 previous = preview_src(page)
-                page.click("#orient-landscape")
+                page.click("#orient-portrait")
                 page.wait_for_function(
                     "() => document.querySelector('#preview-meta').textContent.includes('45 × 70 mm')",
                     timeout=10000,
@@ -705,11 +754,23 @@ def run(args):
                 wait_for_new_render(page, previous)
                 check(
                     "orientation-swap",
-                    "45 × 70 mm" in page.inner_text("#preview-meta"),
+                    "45 × 70 mm" in page.inner_text("#preview-meta")
+                    and page.get_attribute(".seg-btn.is-active", "data-orientation") == "Portrait",
                     page.inner_text("#preview-meta"),
                 )
-                page.click("#orient-portrait")
-                page.wait_for_timeout(300)
+                previous = preview_src(page)
+                page.click("#orient-landscape")
+                page.wait_for_function(
+                    "() => document.querySelector('#preview-meta').textContent.includes('70 × 45 mm')",
+                    timeout=10000,
+                )
+                wait_for_new_render(page, previous)
+                check(
+                    "orientation-restores",
+                    "70 × 45 mm" in page.inner_text("#preview-meta")
+                    and page.get_attribute(".seg-btn.is-active", "data-orientation") == "Landscape",
+                    page.inner_text("#preview-meta"),
+                )
 
                 page.fill("#gtin", "NOT-A-GTIN-\u2603\u2603\u2603")
                 page.wait_for_function(

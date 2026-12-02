@@ -27,7 +27,7 @@
 | J5 verification | advisory only | UNJUDGED |
 | J6 EPCIS | 47/47 examples; 5/5 kinds | PASS |
 | J7 end to end | all five steps ok | PASS |
-| J8 designer | 45/45 checks (GS1 default, warning, sticky, 380px, 4 decodes, CSV, downloads) | PASS |
+| J8 designer | 50/50 checks (GS1 default, warning, sticky, orientation, 380px, 4 decodes, CSV, downloads) | PASS |
 
 Only these numbers may be quoted. J5 never appears in paid claims.
 
@@ -38,6 +38,8 @@ independent sandbox purchase (`cs_test_a0SNZ…`), key verification in the real 
 batches, tamper rejection, and cancellation of the test subscription.
 
 ## Next actions
+
+No further work until Adam answers. Then:
 
 1. Await Adam: publish approval, domain, live Stripe objects, signing certificates, legal review.
 2. On approval: push repo, tag `v0.1.0` (release workflow), deploy designer + site to Pages, replace

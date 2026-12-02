@@ -13,7 +13,7 @@ Updated 2026-12-02 (checkpoint 4). Wave 1 is merged on `main`. Wave 2 is next.
 | **W4** ZPL | `crates/zpl`, `bench/judges/zpl/` | `^BQ`, graphics, fonts, compatibility table | **merged** | J4 500/500; 98.2% pixel |
 | **W5** Verification | `crates/verify`, `bench/judges/verify/` | Advisory metrics only | unjudged | J5 UNJUDGED |
 | **W6** Traceability | `crates/trace`, `bench/judges/trace/` | All five EPCIS event kinds; official examples | **merged** | J6 47/47 examples; 5/5 kinds |
-| **W7** Designer | `apps/designer`, `bench/judges/designer/` | GS1-128 default, GS1 QR/DM, sticky preview, 380px, 45 checks | **merged** | J8 45/45 checks |
+| **W7** Designer | `apps/designer`, `bench/judges/designer/` | GS1-128 default, GS1 QR/DM, sticky preview, orientation, 380px, milestone-copy checks | **merged** | J8 50/50 checks |
 | **W8** Service/billing | `services/licence`, `crates/licence`, `crates/cli` | BMK1 keys, batch gate, claim Worker; sandbox purchase proven | **merged** | gate: paid key renders; tamper rejected |
 | **W9** Site/migration | `site/` (migration later in `crates/migrate`) | Product site, pricing, legal pages (unpublished) | **site merged** | overflow 0 at 380/1280; contrast ≥5.76:1 |
 

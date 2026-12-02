@@ -1,6 +1,6 @@
 # Scoreboard
 
-Latest run: **2026-12-02T20:22:48Z**
+Latest run: **2026-12-02T20:37:18Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Latest run: **2026-12-02T20:22:48Z**
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
 | J6 | Traceability / EPCIS | examples 47/47 (full); generated 5/5 kinds (5 events); failures 0 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
-| J8 | Designer (browser/WASM) | 45/45 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 45 checks: GS1 default, decode, CSV, downloads, 380px, no overflow |
+| J8 | Designer (browser/WASM) | 50/50 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 50 checks: GS1 default, orientation, milestone copy, decode, CSV, 380px |
 
 ## Details
 
@@ -1202,6 +1202,11 @@ Latest run: **2026-12-02T20:22:48Z**
       "pass": true
     },
     {
+      "detail": "Landscape \u00b7 70 \u00d7 45 mm \u00b7 300 dpi \u00b7 826 \u00d7 531 px",
+      "name": "orientation-default-matches-stock",
+      "pass": true
+    },
+    {
       "detail": "0px",
       "name": "no-overflow-desktop-filled",
       "pass": true
@@ -1277,21 +1282,16 @@ Latest run: **2026-12-02T20:22:48Z**
       "pass": true
     },
     {
-      "detail": "{'viewport': 380, 'cards': 5, 'failures': [], 'sample': {'width': 356, 'left': 12, 'right': 12}}",
-      "name": "mobile-cards-full-width",
+      "detail": "none",
+      "name": "copy-no-milestone-names",
       "pass": true
     },
     {
-      "detail": "{'gap': 12.0}",
-      "name": "mobile-batch-no-overlap",
+      "detail": "none",
+      "name": "site-no-milestone-names",
       "pass": true
     },
-    {
-      "detail": "0px at 380px",
-      "name": "no-overflow-380",
-      "pass": true
-    },
-    "... 20 more"
+    "... 25 more"
   ],
   "console_errors": [],
   "mode": "full",
@@ -1322,3 +1322,5 @@ Latest run: **2026-12-02T20:22:48Z**
 | 2026-12-02T19:57:44Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T20:21:56Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T20:22:48Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
+| 2026-12-02T20:35:35Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
+| 2026-12-02T20:37:18Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |

@@ -48,7 +48,7 @@ From `bench/scoreboard --full` on the release commit (all rows except the explic
 | J5 print verification | **unjudged — advisory output only, never a certification** | UNJUDGED |
 | J6 EPCIS | 47/47 official examples; 5/5 generated event kinds | PASS |
 | J7 end to end | render → ZPL → GS1 → EPCIS → advisory verify | PASS |
-| J8 browser designer | 45/45 checks incl. GS1-128 default, 380px, decode, CSV, downloads | PASS |
+| J8 browser designer | 50/50 checks incl. GS1-128 default, 380px, decode, CSV, downloads | PASS |
 
 Reproduce:
 

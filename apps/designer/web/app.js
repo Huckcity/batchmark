@@ -20,7 +20,7 @@ const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "
 
 const state = {
   engineReady: false,
-  orientation: "Portrait",
+  orientation: "Landscape",
   manualGs1: false,
   gs1Text: "",
   gs1: null,
@@ -99,9 +99,7 @@ function gs1Expiry(value) {
 function currentSize() {
   const width = clamp(els.width.value, 20, 300, 70);
   const height = clamp(els.height.value, 15, 300, 45);
-  return state.orientation === "Landscape"
-    ? { wMm: height, hMm: width, stockW: width, stockH: height }
-    : { wMm: width, hMm: height, stockW: width, stockH: height };
+  return { wMm: width, hMm: height, stockW: width, stockH: height };
 }
 
 function currentSymbology() {
@@ -1032,13 +1030,25 @@ function clearCsv() {
 
 // --------------------------------------------------------------------- wiring
 
-function setOrientation(orientation) {
-  state.orientation = orientation;
+function paintOrientation() {
   for (const button of document.querySelectorAll("[data-orientation]")) {
-    const active = button.dataset.orientation === orientation;
+    const active = button.dataset.orientation === state.orientation;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   }
+}
+
+function setOrientation(orientation) {
+  state.orientation = orientation;
+  const width = clamp(els.width.value, 20, 300, 70);
+  const height = clamp(els.height.value, 15, 300, 45);
+  const wantsLandscape = orientation === "Landscape";
+  if (width !== height && width > height !== wantsLandscape) {
+    els.width.value = String(height);
+    els.height.value = String(width);
+    els.preset.value = "custom";
+  }
+  paintOrientation();
   scheduleRender();
 }
 
@@ -1069,6 +1079,12 @@ for (const input of [els.product, els.gtin, els.lot, els.expiry, els.copies]) {
 for (const input of [els.width, els.height]) {
   input.addEventListener("input", () => {
     els.preset.value = "custom";
+    const width = clamp(els.width.value, 20, 300, 70);
+    const height = clamp(els.height.value, 15, 300, 45);
+    if (width !== height) {
+      state.orientation = width > height ? "Landscape" : "Portrait";
+      paintOrientation();
+    }
     const { wMm, hMm } = currentSize();
     setPaperRatio(wMm, hMm);
     if (!hasContent()) showEmpty();
