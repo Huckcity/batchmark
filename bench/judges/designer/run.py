@@ -526,6 +526,16 @@ def run(args):
                 site_sandbox is None,
                 site_sandbox.group(0) if site_sandbox else "none",
             )
+            site_unpublished = re.search(
+                r"not published|not yet published|preview candidate|local preview",
+                site_joined,
+                re.I,
+            )
+            check(
+                "site-no-unpublished-wording",
+                site_unpublished is None,
+                site_unpublished.group(0) if site_unpublished else "none",
+            )
 
             set_viewport(page, 380, 900)
             page.evaluate("window.scrollTo(0, 0)")
