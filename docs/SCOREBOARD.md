@@ -1,6 +1,6 @@
 # Scoreboard
 
-Latest run: **2026-12-02T19:57:44Z**
+Latest run: **2026-12-02T20:22:48Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Latest run: **2026-12-02T19:57:44Z**
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
 | J6 | Traceability / EPCIS | examples 47/47 (full); generated 5/5 kinds (5 events); failures 0 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
-| J8 | Designer (browser/WASM) | 30/30 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 30 checks: decode, CSV, downloads, 380px, no overflow |
+| J8 | Designer (browser/WASM) | 45/45 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 45 checks: GS1 default, decode, CSV, downloads, 380px, no overflow |
 
 ## Details
 
@@ -1125,28 +1125,44 @@ Latest run: **2026-12-02T19:57:44Z**
 {
   "barcodes": {
     "code128": [
-      [
-        "Code 128",
-        "09501101530003"
-      ]
+      {
+        "bytes": "09501101530003",
+        "format": "Code 128",
+        "symbology": "]C0",
+        "text": "09501101530003"
+      }
     ],
     "data_matrix": [
-      [
-        "Data Matrix",
-        "010950110153000310LOT-77A<GS>17270131"
-      ]
+      {
+        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "format": "Data Matrix",
+        "symbology": "]d2",
+        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+      }
+    ],
+    "default": [
+      {
+        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "format": "Code 128",
+        "symbology": "]C1",
+        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+      }
     ],
     "gs1_128": [
-      [
-        "Code 128",
-        "(01)09501101530003(10)LOT-77A(17)270131"
-      ]
+      {
+        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "format": "Code 128",
+        "symbology": "]C1",
+        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+      }
     ],
     "qr": [
-      [
-        "QR Code",
-        "010950110153000310LOT-77A<GS>17270131"
-      ]
+      {
+        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "format": "QR Code",
+        "symbology": "]Q3",
+        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+      }
     ]
   },
   "checks": [
@@ -1191,8 +1207,53 @@ Latest run: **2026-12-02T19:57:44Z**
       "pass": true
     },
     {
-      "detail": "[('Code 128', '09501101530003')]",
+      "detail": "gs1-128",
+      "name": "default-symbology-gs1-128",
+      "pass": true
+    },
+    {
+      "detail": "GS1-128 is GS1 by definition",
+      "name": "default-warning-hidden",
+      "pass": true
+    },
+    {
+      "detail": "[{'format': 'Code 128', 'text': '(01)09501101530003(10)LOT-77A(17)270131', 'bytes': '010950110153000310LOT-77A\\x1d17270131', 'symbology': ']C1'}]",
+      "name": "default-gs1-payload",
+      "pass": true
+    },
+    {
+      "detail": "{'position': 'sticky', 'stageTop': 377.375, 'controlsTop': 377.375, 'scrollY': 0}",
+      "name": "preview-sticky-top-aligned",
+      "pass": true
+    },
+    {
+      "detail": "{'width': 40, 'height': 40, 'expiry': 40, 'copies': 40}",
+      "name": "input-heights-equal",
+      "pass": true
+    },
+    {
+      "detail": "{'widthHeight': 0.0, 'expiryCopies': 0.0}",
+      "name": "input-baselines-aligned",
+      "pass": true
+    },
+    {
+      "detail": "{'gap': 12.0}",
+      "name": "batch-dropzone-no-overlap",
+      "pass": true
+    },
+    {
+      "detail": "CODE 128 IS NOT GS1. This proof carries a plain GTIN without (01)/(10)/(17) element data, so a scanner will not read it as a GS1 barcode. Choose GS1-128 for a GS1-correct label.",
+      "name": "code128-warning-visible",
+      "pass": true
+    },
+    {
+      "detail": "[{'format': 'Code 128', 'text': '09501101530003', 'bytes': '09501101530003', 'symbology': ']C0'}]",
       "name": "code128-decode",
+      "pass": true
+    },
+    {
+      "detail": "GS1-128 selected",
+      "name": "code128-warning-clears",
       "pass": true
     },
     {
@@ -1211,75 +1272,31 @@ Latest run: **2026-12-02T19:57:44Z**
       "pass": true
     },
     {
+      "detail": "[]",
+      "name": "copy-no-internal-strings",
+      "pass": true
+    },
+    {
+      "detail": "{'viewport': 380, 'cards': 5, 'failures': [], 'sample': {'width': 356, 'left': 12, 'right': 12}}",
+      "name": "mobile-cards-full-width",
+      "pass": true
+    },
+    {
+      "detail": "{'gap': 12.0}",
+      "name": "mobile-batch-no-overlap",
+      "pass": true
+    },
+    {
       "detail": "0px at 380px",
       "name": "no-overflow-380",
       "pass": true
     },
-    {
-      "detail": "826",
-      "name": "mobile-preview-visible",
-      "pass": true
-    },
-    {
-      "detail": "[('Code 128', '(01)09501101530003(10)LOT-77A(17)270131')]",
-      "name": "gs1-128-decode",
-      "pass": true
-    },
-    {
-      "detail": "[('QR Code', '010950110153000310LOT-77A<GS>17270131')]",
-      "name": "qr-decode",
-      "pass": true
-    },
-    {
-      "detail": "[('Data Matrix', '010950110153000310LOT-77A<GS>17270131')]",
-      "name": "data-matrix-decode",
-      "pass": true
-    },
-    {
-      "detail": "[('QR Code', '010950110153000310LOT-77A<GS>17270131')]",
-      "name": "qr-carries-lot",
-      "pass": true
-    },
-    {
-      "detail": "{'name': 'batchmark-09501101530003.png', 'bytes': 27893}",
-      "name": "download-png",
-      "pass": true
-    },
-    {
-      "detail": "[('Code 128', '09501101530003')]",
-      "name": "download-png-decodes",
-      "pass": true
-    },
-    {
-      "detail": "{'name': 'batchmark-09501101530003.svg', 'bytes': 3522}",
-      "name": "download-svg",
-      "pass": true
-    },
-    {
-      "detail": "{'name': 'batchmark-09501101530003.zpl', 'bytes': 341}",
-      "name": "download-zpl",
-      "pass": true
-    },
-    {
-      "detail": "3 rows",
-      "name": "csv-import",
-      "pass": true
-    },
-    {
-      "detail": "{'product': 'Decaf, Whole Bean', 'gtin': '09501101530027', 'lot': 'LOT-002'}",
-      "name": "csv-row-preview",
-      "pass": true
-    },
-    {
-      "detail": "[('Code 128', '09501101530027')]",
-      "name": "csv-row-barcode",
-      "pass": true
-    },
-    "... 5 more"
+    "... 20 more"
   ],
   "console_errors": [],
   "mode": "full",
   "screenshots": {
+    "default_preview": "apps/designer/screenshots/preview-default.png",
     "desktop": "apps/designer/screenshots/desktop.png",
     "download_png": "apps/designer/screenshots/download.png",
     "empty_desktop": "apps/designer/screenshots/empty-desktop.png",
@@ -1303,3 +1320,5 @@ Latest run: **2026-12-02T19:57:44Z**
 | 2026-12-02T19:24:40Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
 | 2026-12-02T19:38:54Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
 | 2026-12-02T19:57:44Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
+| 2026-12-02T20:21:56Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
+| 2026-12-02T20:22:48Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |

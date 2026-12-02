@@ -20,7 +20,7 @@ JUDGES = [
     ("J5", "verify", "Verification (advisory)", "UNJUDGED — no independent reference"),
     ("J6", "trace", "Traceability / EPCIS", "official schema valid"),
     ("J7", "end2end", "End to end", "all steps pass"),
-    ("J8", "designer", "Designer (browser/WASM)", "30 checks: decode, CSV, downloads, 380px, no overflow"),
+    ("J8", "designer", "Designer (browser/WASM)", "45 checks: GS1 default, decode, CSV, downloads, 380px, no overflow"),
 ]
 
 

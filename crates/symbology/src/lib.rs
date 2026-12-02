@@ -2021,7 +2021,11 @@ mod tests {
         let mut bits = String::with_capacity(grid.width as usize * grid.height as usize);
         for y in 0..grid.height as usize {
             for x in 0..grid.width as usize {
-                bits.push(if grid.get(x as u16, y as u16) { '1' } else { '0' });
+                bits.push(if grid.get(x as u16, y as u16) {
+                    '1'
+                } else {
+                    '0'
+                });
             }
         }
         bits
@@ -2068,7 +2072,10 @@ mod tests {
         assert_eq!(codewords[0], 232, "FNC1 in first position");
         assert_eq!(codewords[1], 131, "01 digit pair after FNC1");
         assert_eq!(
-            codewords.iter().filter(|codeword| **codeword == 232).count(),
+            codewords
+                .iter()
+                .filter(|codeword| **codeword == 232)
+                .count(),
             2,
             "leading FNC1 plus the variable-length separator"
         );
