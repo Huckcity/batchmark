@@ -16,6 +16,12 @@ ok() { printf '   ok: %s\n' "$*"; }
 
 mkdir -p "$TOOLS" "$ROOTFS" "$BIN" "$RPMS" "$ROOT/corpus"
 
+say "0/6 CLI (release build)"
+if [ ! -x "$ROOT/target/release/batchmark" ]; then
+  ( cd "$ROOT" && CARGO_BUILD_JOBS=4 cargo build --release )
+fi
+ok "target/release/batchmark"
+
 say "1/6 judge binaries (x86-64 RPMs, no root)"
 if [ ! -x "$ROOTFS/usr/bin/zint" ] || [ ! -x "$ROOTFS/usr/bin/zbarimg" ]; then
   if ! command -v dnf >/dev/null 2>&1; then
