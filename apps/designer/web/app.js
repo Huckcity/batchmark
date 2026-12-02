@@ -1,6 +1,5 @@
 import init, {
   emit_zpl,
-  engine_version,
   gs1_check,
   layout_json,
   render_png,
@@ -49,6 +48,7 @@ const els = {
   gs1Panel: $("gs1-panel"),
   gs1Mode: $("gs1-mode"),
   gtinHint: $("gtin-hint"),
+  symWarning: $("sym-warning"),
   preview: $("preview"),
   paper: $("paper"),
   empty: $("empty-state"),
@@ -105,7 +105,7 @@ function currentSize() {
 }
 
 function currentSymbology() {
-  return document.querySelector('input[name="symbology"]:checked')?.value || "code128";
+  return document.querySelector('input[name="symbology"]:checked')?.value || "gs1-128";
 }
 
 function selectedDpi() {
@@ -132,11 +132,15 @@ function composeGs1() {
   return parts.join("");
 }
 
+function gs1Canonical() {
+  return state.gs1?.canonical || "";
+}
+
 function barcodePayload(symbology) {
   const gtin = clean(els.gtin.value).replace(/\s+/g, "");
   if (symbology === "code128") return gtin;
-  if (symbology === "gs1-128") return state.gs1Text;
-  return state.gs1?.canonical || state.gs1Text || gtin;
+  if (symbology === "gs1-128") return gs1Canonical();
+  return gs1Canonical() || gtin;
 }
 
 // ------------------------------------------------------------- label document
@@ -244,6 +248,9 @@ function buildDocument() {
   const product = clean(els.product.value, "PRODUCT NAME");
   const symbology = currentSymbology();
   const payload = barcodePayload(symbology);
+  const gs1Encoded =
+    symbology === "gs1-128" ||
+    ((symbology === "qr" || symbology === "data-matrix") && Boolean(gs1Canonical()));
   const notes = [];
   const errors = [];
 
@@ -299,7 +306,7 @@ function buildDocument() {
   let symbol = null;
   if (payload) {
     try {
-      const info = JSON.parse(symbol_info(symbology, payload, symbology === "gs1-128"));
+      const info = JSON.parse(symbol_info(symbology, payload, gs1Encoded));
       if (info.ok) {
         symbol = info;
       } else {
@@ -362,7 +369,7 @@ function buildDocument() {
         Barcode: {
           symbology: symbology === "qr" ? "Qr" : "DataMatrix",
           data: payload,
-          gs1: false,
+          gs1: gs1Encoded,
           ecc: null,
           module_size: moduleMicrons,
           height: mm(symbolMm),
@@ -481,7 +488,7 @@ function buildDocument() {
     root: rootId,
     nodes,
     variables: [],
-    metadata: { designer: "m1-free" },
+    metadata: { designer: "label-designer" },
   };
 
   return { doc: documentJson, notes, errors, wMm, hMm, dpi };
@@ -721,7 +728,14 @@ function renderGs1Panel(result, text) {
   }
 }
 
+function updateSymbologyWarning() {
+  const gtin = clean(els.gtin.value).replace(/\s+/g, "");
+  const hasGs1Data = Boolean(gtin || clean(els.gs1Input.value));
+  els.symWarning.hidden = !(currentSymbology() === "code128" && hasGs1Data);
+}
+
 function refreshGs1() {
+  updateSymbologyWarning();
   if (!state.engineReady) return;
   const text = clean(els.gs1Input.value);
   state.gs1Text = text;
@@ -1033,7 +1047,6 @@ async function boot() {
     await init();
     state.engineReady = true;
     document.body.dataset.engine = "ready";
-    $("engine-version").textContent = engine_version();
     updateGtinHint();
     syncGs1FromFields();
     showEmpty();
@@ -1104,7 +1117,10 @@ $("gs1-sync").addEventListener("click", () => {
 });
 
 for (const radio of document.querySelectorAll('input[name="symbology"]')) {
-  radio.addEventListener("change", scheduleRender);
+  radio.addEventListener("change", () => {
+    updateSymbologyWarning();
+    scheduleRender();
+  });
 }
 
 $("download-png").addEventListener("click", () => download("png"));
