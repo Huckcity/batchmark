@@ -46,6 +46,7 @@ dependencies = [
  "batchmark-contracts",
  "batchmark-symbology",
  "png",
+ "serde_json",
 ]
 
 [[package]]
