@@ -1,5 +1,6 @@
 //! Batchmark CLI: the walking skeleton's single entry point.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
@@ -10,8 +11,12 @@ use batchmark_contracts::symbology::Symbology;
 use batchmark_contracts::trace::Batch;
 use batchmark_contracts::units::{Dpi, Microns};
 use batchmark_contracts::{Error, Gs1Engine, Result, TraceEngine, Verifier};
+use batchmark_licence::Claims;
 use serde::de::DeserializeOwned;
 use serde_json::json;
+
+/// Shown whenever batch rendering is refused for want of a licence.
+const LICENCE_UPGRADE: &str = "Batch rendering needs a Batchmark Pro licence. Buy one at https://batchmark.dev/pricing, then pass --licence <file> or set BATCHMARK_LICENCE.";
 
 fn main() -> std::process::ExitCode {
     match run() {
@@ -34,6 +39,8 @@ fn run() -> Result<()> {
         "gs1-check" => cmd_gs1_check(&args),
         "trace" => cmd_trace(&args),
         "verify" => cmd_verify(&args),
+        "batch" => cmd_batch(&args),
+        "licence" => cmd_licence(&args),
         "" | "version" => {
             println!(
                 "{}",
@@ -294,4 +301,238 @@ fn cmd_verify(args: &[String]) -> Result<()> {
         serde_json::to_string(&report).map_err(|error| Error::Internal(error.to_string()))?
     );
     Ok(())
+}
+
+fn cmd_batch(args: &[String]) -> Result<()> {
+    let claims = require_licence(args)?;
+    let document: Document = read_json(flag(args, "--doc")?)?;
+    let csv_path = flag(args, "--csv")?;
+    let outdir = flag(args, "--outdir")?;
+    let dpi = Dpi(parse_dpi(args, document.label.dpi.0)?);
+
+    let bytes = fs::read(csv_path).map_err(io_error)?;
+    let mut rows = parse_csv(&bytes)?;
+    if rows.is_empty() {
+        return Err(Error::InvalidInput("the CSV is empty".into()));
+    }
+    let header: Vec<String> = rows
+        .remove(0)
+        .iter()
+        .map(|name| name.trim().to_string())
+        .collect();
+    if header.iter().any(String::is_empty) {
+        return Err(Error::InvalidInput(
+            "the CSV header has an empty column name".into(),
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    for name in &header {
+        if !seen.insert(name) {
+            return Err(Error::InvalidInput(format!(
+                "the CSV header repeats the column {name:?}"
+            )));
+        }
+    }
+    if rows.is_empty() {
+        return Err(Error::InvalidInput(
+            "the CSV has a header but no data rows".into(),
+        ));
+    }
+
+    fs::create_dir_all(outdir).map_err(io_error)?;
+    let mut files = Vec::with_capacity(rows.len());
+    for (index, row) in rows.iter().enumerate() {
+        if row.len() != header.len() {
+            return Err(Error::InvalidInput(format!(
+                "CSV row {} has {} fields but the header has {}",
+                index + 1,
+                row.len(),
+                header.len()
+            )));
+        }
+        let mut label = document.clone();
+        for (name, value) in header.iter().zip(row) {
+            label.metadata.insert(format!("var.{name}"), value.clone());
+        }
+        let raster = batchmark_labeldoc::render_one(&label, &render_options(dpi))?;
+        let file = format!("{:04}.png", index + 1);
+        let path = Path::new(outdir).join(&file);
+        fs::write(&path, batchmark_labeldoc::pngio::encode(&raster)?).map_err(io_error)?;
+        files.push(path.to_string_lossy().into_owned());
+    }
+
+    println!(
+        "{}",
+        json!({
+            "ok": true,
+            "outdir": outdir,
+            "labels": files.len(),
+            "files": files,
+            "tier": claims.tier,
+            "email": claims.email
+        })
+    );
+    Ok(())
+}
+
+/// Resolve the licence from `--licence <file>` or `$BATCHMARK_LICENCE` and refuse batch work
+/// without one. Single-label rendering and encoding stay free.
+fn require_licence(args: &[String]) -> Result<Claims> {
+    let key = match optional(args, "--licence") {
+        Some(path) => Some(fs::read_to_string(path).map_err(io_error)?),
+        None => std::env::var("BATCHMARK_LICENCE")
+            .ok()
+            .filter(|key| !key.trim().is_empty()),
+    };
+    let Some(key) = key else {
+        return Err(Error::InvalidInput(LICENCE_UPGRADE.into()));
+    };
+    batchmark_licence::verify(&key)
+        .map_err(|error| Error::InvalidInput(format!("{error} {LICENCE_UPGRADE}")))
+}
+
+/// Minimal RFC 4180 reader: quoted fields, doubled quotes, CRLF or LF records, one optional BOM.
+fn parse_csv(bytes: &[u8]) -> Result<Vec<Vec<String>>> {
+    let text = std::str::from_utf8(bytes)
+        .map_err(|_| Error::InvalidInput("the CSV is not UTF-8".into()))?;
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let mut records: Vec<Vec<String>> = Vec::new();
+    let mut record: Vec<String> = Vec::new();
+    let mut field = String::new();
+    let mut quoted = false;
+    let mut field_started = false;
+    let mut chars = text.chars().peekable();
+    while let Some(character) = chars.next() {
+        if quoted {
+            if character == '"' {
+                if chars.peek() == Some(&'"') {
+                    chars.next();
+                    field.push('"');
+                } else {
+                    quoted = false;
+                }
+            } else {
+                field.push(character);
+            }
+            continue;
+        }
+        match character {
+            '"' if !field_started => {
+                quoted = true;
+                field_started = true;
+            }
+            ',' => {
+                record.push(std::mem::take(&mut field));
+                field_started = false;
+            }
+            '\r' => {
+                if chars.peek() == Some(&'\n') {
+                    chars.next();
+                }
+                record.push(std::mem::take(&mut field));
+                records.push(std::mem::take(&mut record));
+                field_started = false;
+            }
+            '\n' => {
+                record.push(std::mem::take(&mut field));
+                records.push(std::mem::take(&mut record));
+                field_started = false;
+            }
+            other => {
+                field.push(other);
+                field_started = true;
+            }
+        }
+    }
+    if quoted {
+        return Err(Error::InvalidInput(
+            "the CSV has an unterminated quoted field".into(),
+        ));
+    }
+    if field_started || !record.is_empty() {
+        record.push(field);
+        records.push(record);
+    }
+    records.retain(|record| !(record.len() == 1 && record[0].is_empty()));
+    Ok(records)
+}
+
+fn cmd_licence(args: &[String]) -> Result<()> {
+    match args.get(1).map(String::as_str).unwrap_or("") {
+        "check" => cmd_licence_check(&args[1..]),
+        "" => Err(Error::InvalidInput(
+            "usage: batchmark licence check --file <key>".into(),
+        )),
+        other => Err(Error::InvalidInput(format!(
+            "unknown licence command {other:?}"
+        ))),
+    }
+}
+
+fn cmd_licence_check(args: &[String]) -> Result<()> {
+    let path = flag(args, "--file")?;
+    let key = fs::read_to_string(path).map_err(io_error)?;
+    let claims =
+        batchmark_licence::verify(&key).map_err(|error| Error::InvalidInput(error.to_string()))?;
+    println!(
+        "{}",
+        json!({
+            "ok": true,
+            "tier": claims.tier,
+            "email": claims.email,
+            "session": claims.session,
+            "issued_at": batchmark_licence::format_unix(claims.iat),
+            "expires_at": claims.exp.map(batchmark_licence::format_unix)
+        })
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_csv;
+
+    #[test]
+    fn parses_quoted_fields_and_both_line_endings() {
+        let rows =
+            parse_csv(b"lot,note\r\nLOT1,\"hello, world\"\r\nLOT2,\"a \"\"quoted\"\" value\"\n")
+                .expect("valid CSV");
+        assert_eq!(
+            rows,
+            vec![
+                vec!["lot".to_string(), "note".to_string()],
+                vec!["LOT1".to_string(), "hello, world".to_string()],
+                vec!["LOT2".to_string(), "a \"quoted\" value".to_string()],
+            ]
+        );
+    }
+
+    #[test]
+    fn parses_a_final_row_without_a_newline() {
+        let rows = parse_csv(b"lot,note\nLOT1,").expect("valid CSV");
+        assert_eq!(
+            rows,
+            vec![
+                vec!["lot".to_string(), "note".to_string()],
+                vec!["LOT1".to_string(), String::new()],
+            ]
+        );
+    }
+
+    #[test]
+    fn keeps_empty_fields() {
+        let rows = parse_csv(b"lot,expiry\nLOT1,\n").expect("valid CSV");
+        assert_eq!(rows[1], vec!["LOT1".to_string(), String::new()]);
+    }
+
+    #[test]
+    fn rejects_an_unterminated_quote() {
+        assert!(parse_csv(b"lot\n\"LOT1").is_err());
+    }
+
+    #[test]
+    fn strips_a_utf8_bom() {
+        let rows = parse_csv(b"\xef\xbb\xbflot\nLOT1\n").expect("valid CSV");
+        assert_eq!(rows[0], vec!["lot".to_string()]);
+    }
 }

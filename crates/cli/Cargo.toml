@@ -17,5 +17,6 @@ batchmark-labeldoc.workspace = true
 batchmark-zpl.workspace = true
 batchmark-verify.workspace = true
 batchmark-trace.workspace = true
+batchmark-licence = { path = "../licence" }
 serde.workspace = true
 serde_json.workspace = true

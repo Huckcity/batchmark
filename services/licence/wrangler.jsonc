@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "batchmark-licence",
+  "main": "src/index.js",
+  "compatibility_date": "2025-10-11",
+  "kv_namespaces": [
+    {
+      "binding": "LICENCES",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
