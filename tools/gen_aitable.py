@@ -80,13 +80,13 @@ def parse_component(token):
     kind = KINDS[head[0]]
     if ".." in head:
         low, high = head[1:].split("..")
+        # "X..20" means one or more characters; an optional component keeps its own minimum
+        # so that a partial component can be rejected when it is present.
         minimum = int(low) if low else 1
         maximum = int(high)
     else:
         minimum = int(head[1:])
         maximum = minimum
-    if optional:
-        minimum = 0
     return {
         "kind": kind,
         "min": minimum,
@@ -179,7 +179,8 @@ def main():
             covered += 1
         component_rust = ", ".join(
             f"ComponentSpec {{ kind: {component['kind']}, min: {component['min']}, "
-            f"max: {component['max']}, linters: {linter_mask(component['linters'])[0]} }}"
+            f"max: {component['max']}, optional: {str(component['optional']).lower()}, "
+            f"linters: {linter_mask(component['linters'])[0]} }}"
             for component in row["components"]
         )
         rust_rows.append(

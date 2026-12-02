@@ -31,8 +31,11 @@ pub const L_HYPHEN: u32 = 1 << 18;
 pub struct ComponentSpec {
     /// 0 = numeric (N/Y), 1 = alphanumeric (X/Z).
     pub kind: u8,
+    /// Minimum length when the component is present.
     pub min: u8,
     pub max: u8,
+    /// Optional components may be omitted; when present they still need `min` characters.
+    pub optional: bool,
     pub linters: u32,
 }
 
@@ -45,7 +48,11 @@ pub struct AiSpec {
 
 impl AiSpec {
     pub fn min_len(&self) -> usize {
-        self.components.iter().map(|c| c.min as usize).sum()
+        self.components
+            .iter()
+            .filter(|component| !component.optional)
+            .map(|component| component.min as usize)
+            .sum()
     }
 
     pub fn max_len(&self) -> usize {
@@ -55,7 +62,9 @@ impl AiSpec {
     /// True when any component is variable-length, so an FNC1 separator is needed when this
     /// element is followed by another.
     pub fn variable(&self) -> bool {
-        self.components.iter().any(|c| c.min != c.max)
+        self.components
+            .iter()
+            .any(|component| component.optional || component.min != component.max)
     }
 }
 
@@ -169,7 +178,7 @@ fn parse_raw(input: &str) -> Result<Vec<(String, String)>> {
         let fixed_total = spec
             .components
             .iter()
-            .all(|component| component.min == component.max);
+            .all(|component| !component.optional && component.min == component.max);
         let value = if fixed_total {
             let length = spec.max_len();
             if index + length > bytes.len() {
@@ -218,6 +227,14 @@ pub fn validate(message: &Gs1Message) -> ValidationReport {
             continue;
         };
         let value = element.value.as_str();
+        if value.is_empty() {
+            issues.push(issue(
+                "gs1.length",
+                &format!("AI ({ai}) has no value"),
+                Some(&element.ai),
+            ));
+            continue;
+        }
         if value.len() < spec.min_len() || value.len() > spec.max_len() {
             issues.push(issue(
                 "gs1.length",
@@ -245,9 +262,14 @@ fn validate_components(spec: &AiSpec, value: &str) -> Vec<(&'static str, String)
     for (index, component) in spec.components.iter().enumerate() {
         let rest_min: usize = spec.components[index + 1..]
             .iter()
+            .filter(|next| !next.optional)
             .map(|next| next.min as usize)
             .sum();
         let remaining = bytes.len().saturating_sub(at);
+        if remaining == 0 && component.optional {
+            // Omitted trailing optional component: nothing to lint.
+            continue;
+        }
         let take = if component.min == component.max {
             component.min as usize
         } else {
@@ -255,7 +277,7 @@ fn validate_components(spec: &AiSpec, value: &str) -> Vec<(&'static str, String)
                 .saturating_sub(rest_min)
                 .min(component.max as usize)
         };
-        if take < component.min as usize || at + take > bytes.len() {
+        if at + take > bytes.len() {
             problems.push(("gs1.component", format!("component {index} is too short")));
             return problems;
         }
@@ -368,11 +390,24 @@ fn date_ok(value: &str, width: usize, allow_zero_day: bool, long_year: bool) -> 
     if value.len() != width || !value.bytes().all(|b| b.is_ascii_digit()) {
         return false;
     }
-    let (month_index, day_index) = if long_year { (4, 6) } else { (2, 4) };
+    // GS1 two-digit years are 20YY; four-digit dates carry the year verbatim.
+    let (year_width, month_index) = if long_year { (4, 4) } else { (2, 2) };
+    let year: u32 = value[..year_width].parse().unwrap_or(0);
+    let year = if long_year { year } else { 2000 + year };
     let month: u32 = value[month_index..month_index + 2].parse().unwrap_or(0);
-    let day: u32 = value[day_index..day_index + 2].parse().unwrap_or(0);
-    let day_ok = (1..=31).contains(&day) || (allow_zero_day && day == 0);
-    (1..=12).contains(&month) && day_ok
+    let day: u32 = value[month_index + 2..month_index + 4].parse().unwrap_or(0);
+    let days_in_month = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap_year(year) => 29,
+        2 => 28,
+        _ => return false,
+    };
+    day <= days_in_month && (day > 0 || allow_zero_day)
+}
+
+fn leap_year(year: u32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 pub fn to_element_string(message: &Gs1Message) -> Result<String> {
@@ -449,6 +484,41 @@ mod tests {
         let report = validate(&parsed);
         assert!(!report.ok());
         assert_eq!(report.errors().next().unwrap().code, "gs1.date");
+    }
+
+    #[test]
+    fn calendar_days_are_checked() {
+        let ok = parse("(01)09501101530003(11)240229").expect("parse");
+        assert!(validate(&ok).ok(), "{:?}", validate(&ok).issues);
+        for bad in [
+            "(01)09501101530003(11)240230",
+            "(01)09501101530003(11)240431",
+        ] {
+            let parsed = parse(bad).expect("parse");
+            assert!(!validate(&parsed).ok(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn empty_value_is_rejected() {
+        let parsed = parse("(01)09501101530003(10)").expect("parse");
+        let report = validate(&parsed);
+        assert!(!report.ok());
+        assert_eq!(report.errors().next().unwrap().code, "gs1.length");
+    }
+
+    #[test]
+    fn omitted_optional_component_is_valid() {
+        for data in [
+            "(01)09501101530003(8003)09501101530003",
+            "(7007)261130",
+            "(7011)261130",
+            "(8008)26113012",
+        ] {
+            let parsed = parse(data).expect("parse");
+            let report = validate(&parsed);
+            assert!(report.ok(), "{data}: {:?}", report.issues);
+        }
     }
 
     #[test]
