@@ -27,6 +27,7 @@ dependencies = [
  "batchmark-contracts",
  "batchmark-gs1",
  "batchmark-labeldoc",
+ "batchmark-licence",
  "batchmark-symbology",
  "batchmark-trace",
  "batchmark-verify",
