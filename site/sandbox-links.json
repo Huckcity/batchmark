@@ -1,0 +1,19 @@
+{
+  "product": "batchmark",
+  "site": "site/index.html",
+  "mode": "test",
+  "note": "M1 sandbox checkout. The site is unpublished; this payment link runs in Stripe test mode and takes no money.",
+  "stripe_account": "acct_1UKdiKRCupACf0ZE",
+  "product_id": "prod_VjnIVtLD3kKWcC",
+  "price_id": "price_1UiJhlRCupACf0ZEujLQPx2t",
+  "amount": 22900,
+  "currency": "gbp",
+  "interval": "year",
+  "tier": "Pro",
+  "payment_link": "https://buy.stripe.com/test_fZu9AV0LD97ebtg2Yg9Zm1s",
+  "button_label": "Buy Pro — sandbox",
+  "not_on_sale": {
+    "Team": "Available at M3",
+    "Site": "Available at M4"
+  }
+}
