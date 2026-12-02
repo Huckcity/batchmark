@@ -1,33 +1,42 @@
 # Pick: Batchmark — product identification, labels and batch traceability
 
-Status: **picked 2026-12-02**. This file is the demand, price, judge and duplicate record required
-before any engine code (big-build §0 items 1–4, huge-build §1). Figures in `Demand` are one
-AdCopilot `get_keyword_metrics` pull for customer `4413055045`, taken 2026-12-02; unlabelled
-"CPC" values are as returned by that account (USD-denominated). Everything priced below carries
-a source URL; anything without one is marked **unknown**.
+Status: **picked 2026-12-02; amended after checkpoint-1 review.** This file is the demand,
+price, judge and duplicate record required before any engine code (big-build §0 items 1–4,
+huge-build §1). Figures in `Demand` are one AdCopilot `get_keyword_metrics` pull for customer
+`4413055045`, taken 2026-12-02; unlabelled "CPC" values are as returned by that account
+(USD-denominated). Everything priced below carries a source URL; anything without one is marked
+**unknown**.
 
 ## 1. The pick in four sentences
 
 Batchmark is a self-hosted-or-hosted **product identification platform**: label design, a judged
-barcode/GS1 engine, ZPL-class printer-language emulation, print verification (ISO/IEC 15415/15416
-grading), and serialisation/traceability (SSCC/SGTIN, aggregation, EPCIS 2.0). It takes on the
-label-management tier that Loftware (Spectrum), TEKLYNX (SENTINEL/CENTRAL) and TraceLink sell by
-quote, and the per-seat design tools BarTender, NiceLabel and CODESOFT sell at $299–$2,035, by
-running anywhere (browser, Linux, macOS, CI/API) instead of Windows-only print stations.
-Buyers are SMB and mid-market manufacturers, food producers, 3PLs and medical-device/pharma
-suppliers who must print compliant labels and prove batch traceability.
+barcode/GS1 engine, ZPL-class printer-language emulation, print verification, and
+serialisation/traceability (SSCC/SGTIN, aggregation, EPCIS 2.0). It takes on the label-management
+tier that Loftware (Spectrum), TEKLYNX (SENTINEL/CENTRAL) and TraceLink sell by quote, and the
+per-seat design tools BarTender, NiceLabel and CODESOFT sell at $299–$2,035, by running anywhere
+(browser, Linux, macOS, CI/API) instead of Windows-only print stations.
+Buyers are SMB and mid-market manufacturers, food producers and 3PLs who must print GS1-correct
+labels and show batch traceability.
 The moat is the combination: twenty judged symbologies, official GS1 syntax conformance, a ZPL
-interpreter, a verifier and EPCIS in one data model — a single-symbol web generator or an AI
-label-text tool does not replace any of it.
+interpreter and EPCIS in one data model — a single-symbol web generator or an AI label-text tool
+does not replace any of it.
 
 Working name **Batchmark** (`batchmark.dev` returned RDAP 404 = unregistered on 2026-12-02; the
 domain purchase is Adam's call, as are live Stripe objects).
+
+**Scope exclusions, in the product and in every public claim:** no GxP, no 21 CFR Part 11, no UDI,
+no EU-FMD compliance or certification claims. Regulated pharma serialisation packs are post-M3
+backlog, not part of the first paid wedge. The first paid wedge is **SMB manufacturers, food
+producers and 3PLs: GS1-correct labels printed from a browser, from CSV and from an API, including
+ZPL output.** Verification output is advisory (see J5, §6), never a certification.
 
 ## 2. Demand (step A)
 
 54 searches a buyer types when they want *software*, across 12 unrelated domains, one call.
 Bar: **≥2,000 monthly software-intent searches across the platform's clusters, with CPC ≥ £2 on
-some** (huge-build §1). An engineering-standards-adjacent pick needs 2×.
+some** (huge-build §1). An engineering-standards-adjacent pick needs 2×; this is not one (the core
+is a label document/print workflow, not a standards-validation engine), but the 2× bar is applied
+conservatively below anyway.
 
 | # | Keyword | Avg monthly searches | CPC |
 |---:|---|---:|---:|
@@ -86,11 +95,30 @@ some** (huge-build §1). An engineering-standards-adjacent pick needs 2×.
 | 53 | electrical design software | 1,600 | 6.09 |
 | 54 | least squares adjustment software | 30 | — |
 
+### Paid intent vs free intent (correction from checkpoint-1 review)
+
+The labelling cluster is **not** all buyers. "GS1 barcode generator" and much of label
+design/printing is free one-off tool intent (consumer address labels, a single barcode image).
+Split it:
+
+| Intent | Keywords | Searches/mo | CPC | Role |
+|---|---|---:|---|---|
+| **Paid (buyers)** | barcode label software 880; variable data printing 390; food traceability 480; imposition 590; rip 2,400; barcode verifier 30; pharma serialisation 30; EPCIS <10 | **4,800** | 7.95 / 13.10 / 59.41 / 4.55 / 1.97 / 10.81 | market size |
+| **Free / acquisition** | gs1 barcode generator 3,600; label design software 1,600; label printing software 2,400; zpl printer software 10; food label maker 40 | **7,650** | 2.28–3.88 | free-tier funnel, not market size |
+
+**Does paid intent clear the bar? Yes, at 4,800 — but only because print production is in scope.**
+Without imposition + RIP (2,990), paid intent is **1,810/mo and does not clear 2,000**. That is the
+main demand risk and it is why the product deliberately includes print production (imposition,
+RIP/driver output, print automation) rather than being a label designer. Against the doubled
+4,000 bar it clears at 4,800 — marginal; recorded as a risk, not presented as a comfortable pass.
+The free-intent 7,650 is acquisition traffic: it justifies no-signup tools (GS1 checker, ZPL
+viewer, browser designer) and the free tier, and it is never counted as buyers.
+
 ### Clusters and verdicts
 
 | Cluster | Software-intent searches/mo | CPC evidence | Verdict |
 |---|---:|---|---|
-| **Labelling / product ID / traceability** (1–11, 42 is unrelated) | **9,500 core** (10,010 with pharma serialisation + EPCIS, 12,890 with RIP/colour) | 7.95, 13.10, 10.81, 59.41, 4.55, 3.88, 3.56 | **PICK** |
+| **Labelling / product ID / traceability** | 4,800 paid (7,650 free/acquisition) | 7.95, 13.10, 10.81, 59.41, 4.55 | **PICK** |
 | E-invoicing / PEPPOL | 17,000 | 6.61, 6.65, 9.24 | Reject: duplicate core (see §5) |
 | Payroll / HR / payslips | 53,690 | 52.57, 86.45 | Reject: crowded, liability, no judged moat |
 | WMS, CMMS, LIMS, construction estimating, claims | 15,300–18,100 each | 6.18–32.16 | Reject: no independent oracle; workflow SaaS, not engines |
@@ -102,11 +130,6 @@ some** (huge-build §1). An engineering-standards-adjacent pick needs 2×.
 | DMARC / email auth | 2,430 | 5.40 | Reject: single engine, not a platform |
 | COBOL | 1,000 | 2.66 | Reject: below bar |
 | Nutrition / recipe / food-label maker | 1,110 | 4.48–30.23 | Reject: below bar |
-
-Labelling clears the 2,000 bar at 4.75× and the doubled engineering-standards bar (4,000) at
-2.4×. The traceability keywords are low-volume/high-CPC, which is the enterprise tier's signature,
-not consumer demand; the volume sits in label design/printing and GS1 generators where we can be
-found.
 
 ## 3. Incumbents and prices (step B)
 
@@ -140,25 +163,48 @@ Pain points that are structural and verifiable from the sources: Windows print-s
 and enterprise features (audit trail, RBAC, API) fenced into quote-only editions. Third-party
 complaint volume is not quoted here because it was not measured **[INFERENCE]**.
 
+### Free tools buyers already have (and why Batchmark wins anyway)
+
+These are the real competitors at the low end. None removes the paid opportunity, and each one's
+limit is the argument for Batchmark.
+
+| Free tool | What it is | Source | Limit Batchmark exploits |
+|---|---|---|---|
+| ZebraDesigner Essentials | "complimentary" basic barcode label/tag design; Zebra says it "supports all Zebra Link-OS and Link-OS Basic printers" | https://www.zebra.com/us/en/software/printer-software/zebradesigner.html | Zebra-only; basic design; no API/CI, no GS1 validation, no traceability, Windows desktop |
+| ZebraDesigner for Developers | free edition to "create label, tag and receipt templates in ZPL" | https://www.zebra.com/us/en/software/printer-software/zebradesigner.html | template authoring only; no browser/API print pipeline, no verification, no batch records |
+| GS1 member-organisation barcode tools | GS1 UK supplies a Barcode Image Generator to members under a service contract; GTINs require (paid) membership | https://gs1uk.org/terms-and-conditions/barcode-image-generator (membership: https://gs1uk.org/get-a-barcode) | one image per GTIN; not a template/print/automation system; no multi-printer, no EPCIS |
+| Labelary ZPL viewer + free API | free online ZPL viewer and REST renderer; "free for any use, personal or commercial", no key; 3 req/s, 5,000 req/day | https://labelary.com/viewer.html , https://labelary.com/service.html (§3–4) | viewer/renderer only: no design, no printing, no GS1 validation, no traceability, and their own FAQ offers on-prem licensing because the free API has no SLA |
+| Avery Design & Print | free online label designer; "Automatically generate QR and Barcodes, serial numbers and batch codes" | https://www.avery.co.uk/software/design-print | consumer/sheet labels, Avery stock, no industrial thermal/ZPL path, no data integration or traceability |
+| Canva label templates | free templates with paid Pro tier | https://www.canva.com/labels/templates/ | graphic design, not compliant barcode/GS1 production; no printer language, no API |
+
+Batchmark wins on the four things none of them do together: **cross-printer output** (ZPL/EPL/CPCL
+and raster/PDF, not one vendor), **API/CI and browser printing** (no Windows print station),
+**GS1 validation with an explanation** (not just an image), and **batch traceability/EPCIS**.
+The free tier deliberately matches the free tools where they are strong (designer, ZPL viewer, GS1
+checker) and charges for the pipeline.
+
 ## 4. Price and free/paid split
 
-Price against the automation/enterprise tier, not the design seat:
+Price against the automation/enterprise tier, and keep the entry seat at or below the leader's
+equivalent:
 
 | Tier | Price | What it is |
 |---|---:|---|
 | Free | £0 | Browser designer, 12 symbologies, 25 labels/day, PNG/SVG, ZPL viewer, GS1 AI checker, saved locally |
-| Pro | £390/yr | All symbologies, templates, CSV/batch printing, ZPL/CPCL/EPL output, verification reports, 5 printers |
+| Pro | **£229/yr** | All symbologies, templates, CSV/batch printing, ZPL/CPCL/EPL output, verification reports (advisory), 5 printers |
 | Team | £1,490/yr | 10 users, REST API, unlimited printers, audit trail, EPCIS 2.0 export, roles, hosted runtime |
-| Site | £2,900/yr | On-prem server, SSO, UDI/EU-FMD packs, unlimited users/printers, priority support |
+| Site | £2,900/yr | On-prem server, SSO, unlimited users/printers, priority support |
 
-Team undercuts BarTender Cloud Automation ($1,750 ≈ £1,380) on judged capability (verification +
-EPCIS + API) at a comparable price, and Site lands under the quote-only enterprise tier. Pro is
-priced above the design seat because it sells automation the seat edition does not include.
+Pro is £229, **at or below BarTender Professional ($299/yr ≈ £229 at the Dec 2026 rate)** rather
+than above it: a new, unknown entrant does not get a premium over the category leader's seat.
+There is no feature argument for charging more at that tier. Team undercuts BarTender Cloud
+Automation ($1,750 ≈ £1,380) on judged capability (API + EPCIS + audit trail) at a comparable
+price, and Site lands under the quote-only enterprise tier. No UDI/EU-FMD/GxP packs are sold.
 
 Licensing: public repo `Huckcity/batchmark`, engine under **FSL-1.1-MIT** (converts to MIT after
-two years), SDK samples MIT, hosted tier and compliance packs closed. Offline Ed25519 licence
-keys for CLI/desktop (copy the estate's kiln/Unpane licence pattern), Stripe subscriptions for
-hosted. Everything proven in the ALGD Tests sandbox; live objects are Adam's approvals.
+two years), SDK samples MIT, hosted tier closed. Offline Ed25519 licence keys for CLI/desktop
+(copy the estate's kiln/Unpane licence pattern), Stripe subscriptions for hosted. Everything
+proven in the ALGD Tests sandbox; live objects are Adam's approvals.
 
 ## 5. Duplicate check (step D)
 
@@ -180,25 +226,32 @@ Checked after the pick was stated, against `~/.claude/projects/-home-adam/memory
 
 ## 6. Judges and corpus (step C) — named before any code
 
-Every judge is local, scriptable and independent of our code. Availability checked on this
+Every judged metric is local, scripted and independent of our code. Availability checked on this
 machine/network on 2026-12-02: Fedora carries `zbar 0.23.95`, `zint 2.15.0`, `zxing-cpp 2.2.1`
 (+ `python3-zxing-cpp`), `libdmtx 0.7.8`; `api.labelary.com` answers; `gs1/gs1-syntax-engine`
 and `gs1/EPCIS` repositories are reachable.
 
-| # | Component | Independent judge | Metric / target |
-|---:|---|---|---|
-| J1 | Symbology engine (20+ symbologies, encode + decode) | ZXing-C++ 2.2.1, zbar 0.23.95, libdmtx 0.7.8 as independent decoders; zint 2.15.0 as reference encoder | 100% decode on a 25k-render matrix (DPI 203/300/600, rotation, blur, low contrast); symbol area ≤ zint for identical data/EC |
-| J2 | GS1 data layer (AIs, check digits, FNC1, Digital Link) | GS1 Barcode Syntax Engine + the official `gs1-syntax-tests` cases | 100% of valid/invalid cases; zero false accepts on malformed input |
-| J3 | Label document + layout/render engine | Labelary renders cached from `api.labelary.com` + geometry assertions + decoders on output | ≥99% structural match; 100% of rendered barcodes decode |
-| J4 | ZPL II suite (parser, emitter, raster interpreter) | Labelary cached renders of a 500-template corpus; real-world ZPL fixtures | ≥98% pixel agreement at 8 dpmm; 100% statement coverage of the corpus |
-| J5 | Print verification (ISO/IEC 15415/15416 grading) | Published calibrated test symbols + a degradation matrix + independent decoders | grade within ±1 of reference; monotonic with degradation; 100% decode agreement. Certification is explicitly out of scope (hardware) |
-| J6 | Serialisation/traceability (SSCC/SGTIN, aggregation, EPCIS 2.0) | GS1 EPCIS 2.0 official schemas + OpenEPCIS test suite | 100% schema validation; event round trip; aggregation invariants |
-| J7 | End-to-end | Whole-artifact corpus: real labels and ZPL jobs → import → render → decode → verify → EPCIS event | every artifact passes; this row gates releases |
+| # | Component | Independent judge | Metric / target | Status |
+|---:|---|---|---|---|
+| J1 | Symbology engine (20+ symbologies, encode + decode) | ZXing-C++ 2.2.1, zbar 0.23.95, libdmtx 0.7.8 as independent decoders; zint 2.15.0 as reference encoder | 100% decode on a 25k-render matrix (203/300/600 dpi, rotation, blur, low contrast); symbol area ≤ zint for identical data/EC | judged |
+| J2 | GS1 data layer (AIs, check digits, FNC1, Digital Link) | GS1 Barcode Syntax Engine + the official `gs1-syntax-tests` cases | 100% of valid/invalid cases; zero false accepts on malformed input | judged |
+| J3 | Label document + layout/render engine | Labelary renders cached from `api.labelary.com` + geometry assertions + decoders on output | ≥99% structural match; 100% of rendered barcodes decode | judged |
+| J4 | ZPL II suite (parser, emitter, raster interpreter) | Labelary cached renders of a 500-template corpus; real-world ZPL fixtures | ≥98% pixel agreement at 8 dpmm; 100% statement coverage of the corpus | judged |
+| J5 | Print verification (ISO/IEC 15415/15416 grading) | **No independent reference exists in this project.** Calibrated test cards are paid physical artefacts; "within ±1 grade of reference" named no reference | **UNJUDGED.** Ships as advisory labels only; excluded from the scoreboard gate and from every paid claim until a named independent reference is acquired | **unjudged — do not claim** |
+| J6 | Serialisation/traceability (SSCC/SGTIN, aggregation, EPCIS 2.0) | GS1 EPCIS 2.0 official schemas + OpenEPCIS test suite | 100% schema validation; event round trip; aggregation invariants | judged |
+| J7 | End-to-end | Whole-artifact corpus: real labels and ZPL jobs → import → render → decode → EPCIS event | every artifact passes; this row gates releases | judged |
 
-Corpus plan (gathered into gitignored folders with a fetch script in the spine): GS1 syntax test
-cases; GS1 EPCIS examples; public ZPL files and Labelary outputs; public barcode image sets;
-generated hostile-input matrices we own (so CI never needs the network). Fuzz every parser
-(symbology decoders, ZPL, GS1, EPCIS) before any public release.
+Corpus plan (gitignored folders, fetch script in the spine): GS1 syntax test cases; GS1 EPCIS
+examples; public ZPL files and Labelary outputs; public barcode image sets; generated hostile-input
+matrices we own (so CI never needs the network). Fuzz every parser (symbology decoders, ZPL, GS1,
+EPCIS) before any public release.
+
+**Labelary terms (checked 2026-12-02):** there is no `/terms.html` (HTTP 404). The API page states
+the service "is free for any use, personal or commercial, and requires no sign-up or API key", with
+free-plan limits of 3 requests/second and 5,000 requests/day
+(https://labelary.com/service.html §4; limits table §3). Benchmark use with cached renders is
+therefore permitted within those limits. We cache renders under `corpus/labelary/` (gitignored),
+never redistribute Labelary's engine, and do not make Labelary a runtime dependency of the product.
 
 ## 7. Component list (the platform)
 
@@ -209,8 +262,8 @@ are fixed in `docs/CHARTER.md`; this is the pick-time list with its oracle.
 2. `crates/gs1` — AI grammar, check digits, FNC1, Digital Link, element strings (J2)
 3. `crates/labeldoc` — template model, expressions, data binding, layout, raster/PDF/SVG (J3)
 4. `crates/zpl` (+ EPL/CPCL) — printer-language parse/emit/interpret (J4)
-5. `crates/verify` — grade, decode margin, defect map, report (J5)
-6. `crates/trace` — serial allocation, aggregation, EPCIS 2.0, UDI (J6)
+5. `crates/verify` — grade, decode margin, defect map, report; **advisory only, J5 unjudged**
+6. `crates/trace` — serial allocation, aggregation, EPCIS 2.0 (SSCC/SGTIN only; no UDI claims) (J6)
 7. `apps/designer` — browser/WASM designer, Tauri desktop shell (J7)
 8. `services/api` — hosted runtime, accounts, licence keys, Stripe (J7)
 9. `crates/migrate` — ZPL/CSV/legacy template import, replace-an-incumbent path (J4/J7)
@@ -229,17 +282,21 @@ same judged engine in the free browser tier.
 - **M1**: spine + symbology + GS1 + labeldoc, CLI and browser designer, free tier live.
   Gate: J1/J2/J3 green on the scoreboard. If J1 is short, cut breadth to the 12 highest-demand
   symbologies and ship, keeping the row honest.
-- **M2**: ZPL suite + print service + Pro tier. Gate: J4 ≥95% pixel agreement; otherwise ship the
-  judged subset and publish the unsupported-command list.
-- **M3**: verifier + traceability + Team tier. Gate: J6 100%, J5 within ±1 grade; otherwise the
-  verifier ships beta-labelled and is excluded from paid claims.
-- **M4**: on-prem/Site tier, migration path, public comparisons, 150k+ LOC, all rows green.
+- **M2**: ZPL suite + print service + Pro tier (browser, CSV, API, ZPL output — the first paid
+  wedge). Gate: J4 ≥95% pixel agreement; otherwise ship the judged subset and publish the
+  unsupported-command list.
+- **M3**: traceability (SSCC/SGTIN, aggregation, EPCIS) + Team tier. Gate: J6 100%. J5 is not a
+  gate and not a claim; the advisory verifier ships labelled as advisory or not at all.
+- **M4**: on-prem/Site tier, migration path, public comparisons, 150k+ LOC, all judged rows green.
+- **Post-M3 backlog, not part of this plan's claims:** regulated serialisation packs, UDI, EU-FMD,
+  GxP/21 CFR Part 11. Revisit only with a compliance owner and independent validation.
 
 ## 10. Why a free clone does not kill it
 
-A web page that draws one Code 128 is a weekend. What buyers cannot clone cheaply is the
-*combination under judgement*: twenty symbologies that decode under real print conditions, GS1
-syntax conformance against the official cases, a ZPL interpreter that agrees with the printer,
-a verifier that says *why* a symbol fails, and EPCIS events that validate — all in one model,
-running in a browser and in CI. The free tier exists to be found (GS1 checker, ZPL viewer,
-designer); the judged engines, automation and compliance packs are paid.
+A web page that draws one Code 128 is a weekend, and ZebraDesigner, Labelary and Avery already
+give away the shallow parts. What buyers cannot clone cheaply is the *combination under judgement*:
+twenty symbologies that decode under real print conditions, GS1 syntax conformance against the
+official cases, a ZPL interpreter that agrees with the printer, an advisory verifier that says
+*why* a symbol is weak, and EPCIS events that validate — all in one model, running in a browser
+and in CI. The free tier exists to be found (GS1 checker, ZPL viewer, designer); the judged
+engines, automation and traceability are paid.
