@@ -1,6 +1,6 @@
 # Batchmark — Launch & Distribution Kit (Drafts)
 
-**Status:** Drafted and held for Adam's approval before posting anywhere externally.  
+**Status:** Approved by Adam on 2026-12-02. Completed: GitHub topics/description and GSC sitemap resubmission (`8` URLs downloaded, `0` errors). Blocked items below need either a 24h cooldown (HN) or direct posting by Adam.  
 **Live links:** `https://batchmark.dev` · `https://batchmark.dev/designer/` · `https://github.com/Huckcity/batchmark`
 
 ---
@@ -8,7 +8,7 @@
 ## 1. Show HN
 
 **Title:**
-`Show HN: Batchmark – GS1 barcode label designer and ZPL II printer engine in Rust/WASM`
+`Show HN: Batchmark – GS1 barcode label designer and ZPL II engine in Rust/WASM`
 
 **Body:**
 ```text
@@ -62,8 +62,10 @@ Note on scope: it is for commercial retail/food/logistics labels (not certified 
 
 ---
 
-## 3. Search & Directory Checklist
+## 3. Search & Directory Status
 
-1. **Google Search Console (`sc-domain:batchmark.dev`):** Submit updated `https://batchmark.dev/sitemap.xml` once deployed so `/vs-bartender`, `/gs1-barcode-generator`, and `/zpl-label-printing` index quickly.
-2. **GitHub repo (`Huckcity/batchmark`):** Confirm repository description and topics include `gs1`, `barcode`, `zpl`, `zebra`, `epcis`, `rust`, `webassembly`, `label-printing`.
-3. **AlternativeTo / SaaSHub listings (needs Adam account):** List Batchmark under BarTender, NiceLabel, and ZebraDesigner alternatives pointing to `https://batchmark.dev/vs-bartender`.
+1. **Google Search Console (`sc-domain:batchmark.dev`):** Done — `https://batchmark.dev/sitemap.xml` submitted and downloaded on `2026-12-02T22:35:44Z` (`8` web URLs, `0` errors, `0` warnings).
+2. **GitHub repo (`Huckcity/batchmark`):** Done — description updated and topics added (`gs1`, `barcode`, `zpl`, `zebra`, `epcis`, `rust`, `webassembly`, `label-printing`).
+3. **Show HN (`huckcity`):** Rate-limited (`"You're posting too fast. Please slow down. Thanks."`) ~11 hours after the Fieldbench Show HN. Retry ~24 hours after Fieldbench with the 78-character title above.
+4. **Reddit (`r/supplychain` / `r/manufacturing` / `r/smallbusiness`):** Chrome extension blocks `reddit.com` under safety restrictions; post directly or allow Reddit in the extension.
+5. **AlternativeTo / SaaSHub:** AlternativeTo timed out during automated submission (anti-bot protected); SaaSHub is signed out. Submit directly when convenient pointing to `https://batchmark.dev/vs-bartender`.
