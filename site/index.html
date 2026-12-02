@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batchmark — GS1 labels, checked before they print</title>
+  <meta name="description" content="Compose, validate and print GS1 labels in the browser. 13 judged symbologies, official AI validation, ZPL output and EPCIS 2.0 events. Pro £229 a year.">
+  <meta name="theme-color" content="#0d0f13">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0f13'/%3E%3Cg fill='%23d8f36a'%3E%3Crect x='5' y='7' width='3' height='18'/%3E%3Crect x='11' y='7' width='2' height='18'/%3E%3Crect x='16' y='7' width='4' height='18'/%3E%3Crect x='23' y='7' width='2' height='18'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="site-head">
+    <div class="site-head-inner">
+      <a class="brand" href="./index.html" aria-label="Batchmark home">
+        <svg class="brand-mark" viewBox="0 0 34 20" aria-hidden="true" focusable="false">
+          <rect x="0" y="0" width="3" height="20"></rect>
+          <rect x="5" y="0" width="2" height="20"></rect>
+          <rect x="10" y="0" width="4" height="20"></rect>
+          <rect x="17" y="0" width="2" height="20"></rect>
+          <rect x="22" y="0" width="3" height="20"></rect>
+          <rect x="28" y="0" width="2" height="20"></rect>
+        </svg>
+        <span class="brand-word">Batchmark</span>
+        <span class="brand-slash" aria-hidden="true">/</span>
+        <span class="brand-sub">labels</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#capability">Capability</a>
+        <a href="#prices">Prices</a>
+        <a href="#designer">Designer</a>
+      </nav>
+      <p class="site-state"><span class="state-dot" aria-hidden="true"></span>M1 · unpublished</p>
+    </div>
+    <div class="head-rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">GS1 labels · browser to printer</p>
+        <h1 id="hero-title">The label your buyer scans, <em>checked before it prints.</em></h1>
+        <p class="lede">Batchmark composes the GTIN, lot and date, validates the GS1 element string against the official AI table, and hands the printer ZPL — in the browser, with nothing to install. Built for small manufacturers, food producers and 3PLs shipping into retail.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../apps/designer/web/index.html">Open the free designer</a>
+          <a class="btn" href="#prices">See the prices</a>
+        </div>
+        <p class="hero-note"><span class="tag">Local preview</span> The designer runs from the repo at <code>apps/designer/web</code>. It is not published yet.</p>
+      </div>
+
+      <figure class="proof">
+        <div class="proof-stage">
+          <span class="reg reg-tl" aria-hidden="true"></span>
+          <span class="reg reg-tr" aria-hidden="true"></span>
+          <span class="reg reg-bl" aria-hidden="true"></span>
+          <span class="reg reg-br" aria-hidden="true"></span>
+
+          <div class="proof-sheet">
+            <div class="proof-head">
+              <span>Batchmark / proof 01</span>
+              <span>70 × 45 mm</span>
+            </div>
+            <p class="proof-name">Cold Brew Concentrate</p>
+            <p class="proof-meta">330 ml · LOT-2406-A · BBE 27-03-31</p>
+            <svg class="proof-barcode" viewBox="0 0 363 44" role="img" aria-label="GS1-128 symbol encoding GTIN 09501101530003, lot LOT-2406-A, expiry 27 March 2031" preserveAspectRatio="none" focusable="false"><g fill="#191813"><rect x="10" y="0" width="2" height="44"/><rect x="13" y="0" width="1" height="44"/><rect x="16" y="0" width="3" height="44"/><rect x="21" y="0" width="4" height="44"/><rect x="26" y="0" width="1" height="44"/><rect x="28" y="0" width="3" height="44"/><rect x="32" y="0" width="2" height="44"/><rect x="36" y="0" width="2" height="44"/><rect x="39" y="0" width="2" height="44"/><rect x="43" y="0" width="2" height="44"/><rect x="47" y="0" width="1" height="44"/><rect x="50" y="0" width="1" height="44"/><rect x="54" y="0" width="2" height="44"/><rect x="59" y="0" width="1" height="44"/><rect x="61" y="0" width="3" height="44"/><rect x="65" y="0" width="2" height="44"/><rect x="70" y="0" width="1" height="44"/><rect x="73" y="0" width="1" height="44"/><rect x="76" y="0" width="2" height="44"/><rect x="80" y="0" width="2" height="44"/><rect x="83" y="0" width="2" height="44"/><rect x="87" y="0" width="2" height="44"/><rect x="90" y="0" width="3" height="44"/><rect x="94" y="0" width="3" height="44"/><rect x="98" y="0" width="2" height="44"/><rect x="101" y="0" width="2" height="44"/><rect x="105" y="0" width="2" height="44"/><rect x="109" y="0" width="1" height="44"/><rect x="112" y="0" width="1" height="44"/><rect x="115" y="0" width="2" height="44"/><rect x="120" y="0" width="4" height="44"/><rect x="125" y="0" width="1" height="44"/><rect x="127" y="0" width="3" height="44"/><rect x="131" y="0" width="2" height="44"/><rect x="135" y="0" width="1" height="44"/><rect x="139" y="0" width="1" height="44"/><rect x="142" y="0" width="1" height="44"/><rect x="144" y="0" width="4" height="44"/><rect x="149" y="0" width="3" height="44"/><rect x="153" y="0" width="1" height="44"/><rect x="157" y="0" width="2" height="44"/><rect x="160" y="0" width="3" height="44"/><rect x="164" y="0" width="1" height="44"/><rect x="168" y="0" width="3" height="44"/><rect x="172" y="0" width="2" height="44"/><rect x="175" y="0" width="2" height="44"/><rect x="178" y="0" width="3" height="44"/><rect x="184" y="0" width="1" height="44"/><rect x="186" y="0" width="1" height="44"/><rect x="189" y="0" width="2" height="44"/><rect x="192" y="0" width="3" height="44"/><rect x="197" y="0" width="1" height="44"/><rect x="199" y="0" width="3" height="44"/><rect x="203" y="0" width="4" height="44"/><rect x="208" y="0" width="3" height="44"/><rect x="212" y="0" width="1" height="44"/><rect x="215" y="0" width="2" height="44"/><rect x="219" y="0" width="1" height="44"/><rect x="222" y="0" width="2" height="44"/><rect x="226" y="0" width="1" height="44"/><rect x="230" y="0" width="1" height="44"/><rect x="232" y="0" width="4" height="44"/><rect x="237" y="0" width="3" height="44"/><rect x="241" y="0" width="1" height="44"/><rect x="244" y="0" width="2" height="44"/><rect x="247" y="0" width="3" height="44"/><rect x="252" y="0" width="1" height="44"/><rect x="254" y="0" width="1" height="44"/><rect x="258" y="0" width="2" height="44"/><rect x="263" y="0" width="4" height="44"/><rect x="268" y="0" width="1" height="44"/><rect x="270" y="0" width="3" height="44"/><rect x="274" y="0" width="1" height="44"/><rect x="276" y="0" width="3" height="44"/><rect x="280" y="0" width="4" height="44"/><rect x="285" y="0" width="1" height="44"/><rect x="288" y="0" width="3" height="44"/><rect x="293" y="0" width="2" height="44"/><rect x="296" y="0" width="3" height="44"/><rect x="300" y="0" width="2" height="44"/><rect x="304" y="0" width="1" height="44"/><rect x="307" y="0" width="1" height="44"/><rect x="310" y="0" width="1" height="44"/><rect x="313" y="0" width="2" height="44"/><rect x="318" y="0" width="2" height="44"/><rect x="321" y="0" width="2" height="44"/><rect x="326" y="0" width="2" height="44"/><rect x="329" y="0" width="4" height="44"/><rect x="336" y="0" width="1" height="44"/><rect x="338" y="0" width="1" height="44"/><rect x="340" y="0" width="2" height="44"/><rect x="345" y="0" width="3" height="44"/><rect x="349" y="0" width="1" height="44"/><rect x="351" y="0" width="2" height="44"/></g></svg>
+            <p class="proof-digits"><span>(01)09501101530003</span><span>(10)LOT-2406-A</span><span>(17)270331</span></p>
+            <div class="proof-foot">
+              <span>GTIN-14 OK</span>
+              <span>AI 01 · 10 · 17</span>
+              <span>300 DPI</span>
+            </div>
+            <span class="proof-stamp" aria-hidden="true">Check<br>digit OK<span>AI 01·10·17</span></span>
+          </div>
+        </div>
+        <figcaption>A proof from the M1 designer: GS1-128 over AI 01, 10 and 17, set for 70 × 45 mm stock. The bars are generated by the same Code 128 tables the engine ships.</figcaption>
+      </figure>
+    </section>
+
+    <section class="stats" aria-labelledby="stats-title">
+      <h2 id="stats-title" class="stats-title">Scoreboard at a glance</h2>
+      <div class="stats-inner">
+        <div class="stat">
+          <p class="stat-value">13</p>
+          <p class="stat-label">symbologies encode + decode</p>
+        </div>
+        <div class="stat">
+          <p class="stat-value">2,212</p>
+          <p class="stat-label">GS1 cases, agreed with the reference</p>
+        </div>
+        <div class="stat">
+          <p class="stat-value">500/500</p>
+          <p class="stat-label">ZPL labels decoded</p>
+        </div>
+        <div class="stat">
+          <p class="stat-value"><span>0</span></p>
+          <p class="stat-label">false accepts in 1,719 invalid GS1 strings</p>
+        </div>
+      </div>
+      <p class="stats-source">M1 scoreboard run · 2026-12-02 · full output in <code>docs/SCOREBOARD.md</code></p>
+    </section>
+
+    <section class="section" id="why" aria-labelledby="why-title">
+      <header class="section-head">
+        <p class="eyebrow">The job</p>
+        <h2 id="why-title">A wrong label stops a line, <em>not a meeting.</em></h2>
+        <p class="section-lede">The failure is rarely the artwork. It is a check digit from a spreadsheet, a printer stream nobody proofed, or a lot number that moved after the PDF was signed.</p>
+      </header>
+
+      <ol class="failures">
+        <li>
+          <span class="failure-num">01</span>
+          <h3>A 14-digit number off a spreadsheet</h3>
+          <p>GTINs get retyped from a supplier sheet, an old PDF, an ERP screen. One wrong digit and the retailer's scanner rejects the case — or worse, accepts the wrong product.</p>
+          <p class="checked">GTIN-14 check digit and the full AI string</p>
+        </li>
+        <li>
+          <span class="failure-num">02</span>
+          <h3>ZPL that prints a blank at 6am</h3>
+          <p>The screen proof looks right; the printer gets a font reference it does not hold. The line waits while somebody finds a Windows box with the old label software on it.</p>
+          <p class="checked">ZPL from the same document · 500/500 decodes</p>
+        </li>
+        <li>
+          <span class="failure-num">03</span>
+          <h3>The lot moved after the PDF</h3>
+          <p>Lot and best-before are signed off, then changed for the next run. Case labels, batch rows and the trace event drift apart, and the recall gets slower.</p>
+          <p class="checked">One value feeds label, CSV and EPCIS event</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="capability" aria-labelledby="capability-title">
+      <header class="section-head">
+        <p class="eyebrow">Capability</p>
+        <h2 id="capability-title">What is judged, <em>and what is not.</em></h2>
+        <p class="section-lede">Every number below comes from the M1 scoreboard run. Where something is advisory, unavailable or out of scope, this page says so in the same place it says what ships.</p>
+      </header>
+
+      <dl class="spec">
+        <div class="spec-row">
+          <dt>Symbologies <span>J1</span></dt>
+          <dd>
+            <p>13 encode and decode: Code 128, GS1-128, Code 39, Code 93, ITF, ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, Codabar, QR and Data Matrix.</p>
+            <p class="spec-score">65/65 in-spec · 100% degraded parity · <strong>shipped</strong></p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>GS1 <span>J2</span></dt>
+          <dd>
+            <p>The official AI dictionary — 469 application identifiers — with element-string validation, check digits and Digital Link.</p>
+            <p class="spec-score">2,212/2,212 agreed · 1,719/1,719 invalid rejected · <strong>0 false accepts</strong></p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>ZPL <span>J4</span></dt>
+          <dd>
+            <p>A ZPL II subset emitted from the label document, including <code>^BQ</code> QR symbols and stored graphics.</p>
+            <p class="spec-score">500/500 labels decoded · 98.2% mean pixel parity · <strong>no unsupported commands</strong></p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>EPCIS <span>J6</span></dt>
+          <dd>
+            <p>EPCIS 2.0 JSON for object, aggregation, transaction, transformation and association events, tied to the same identifiers as the label.</p>
+            <p class="spec-score">47/47 official examples valid · 5/5 event kinds · <strong>engine built</strong></p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>Print verification <span>J5</span></dt>
+          <dd>
+            <p>ISO/IEC 15415/15416-style quality metrics, on demand. There is no independent oracle or test-card reference behind J5, so verification is advisory, not a gate and not a paid claim.</p>
+            <p class="spec-score"><strong>Advisory only</strong> · not a certificate</p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>Regulated use</dt>
+          <dd>
+            <p>Not for GxP, 21 CFR Part 11, UDI or EU-FMD. There is no compliance owner, validation pack or notified-body assessment behind Batchmark, and no page here claims one.</p>
+            <p class="spec-score"><strong>Out of scope</strong> · stated in the terms</p>
+          </dd>
+        </div>
+      </dl>
+
+      <aside class="limits" aria-labelledby="limits-title">
+        <p class="eyebrow">Limits, stated early</p>
+        <h3 id="limits-title">What this page will not claim</h3>
+        <ul>
+          <li><strong>No certification.</strong> Print verification is advisory. Batchmark has no ISO/IEC, GS1 or other certification, and no badge here pretends otherwise.</li>
+          <li><strong>No regulated pharma.</strong> GxP, 21 CFR Part 11, UDI and EU-FMD are out of scope. Batchmark is not a validated system for any of them.</li>
+          <li><strong>No live checkout.</strong> The Pro button below is a Stripe test link. Team and Site are not on sale, so the page does not accept a payment for them.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="section" id="prices" aria-labelledby="prices-title">
+      <header class="section-head">
+        <p class="eyebrow">Prices</p>
+        <h2 id="prices-title">One annual price. <em>No print meter.</em></h2>
+        <p class="section-lede">Free runs in the browser. Pro unlocks the full encoder, batch CSV and the printer stream. Team and Site are later milestones; this page does not sell them.</p>
+      </header>
+
+      <div class="price-grid">
+        <article class="plan" aria-labelledby="plan-free">
+          <div class="plan-head">
+            <h3 id="plan-free">Free</h3>
+            <p class="plan-tag">Browser only</p>
+          </div>
+          <p class="price"><span class="amount">£0</span><span class="per">/ year</span></p>
+          <p class="plan-desc">The proof in the tab.</p>
+          <ul class="plan-list">
+            <li>Code 128, GS1-128, QR, Data Matrix</li>
+            <li>GS1 check against 469 AIs</li>
+            <li>CSV import, held in memory</li>
+            <li>PNG, SVG and ZPL export</li>
+            <li>No account, nothing uploaded</li>
+          </ul>
+          <p class="plan-foot">Open from the repo today. Not yet published.</p>
+        </article>
+
+        <article class="plan plan-pro" aria-labelledby="plan-pro">
+          <div class="plan-head">
+            <h3 id="plan-pro">Pro</h3>
+            <p class="plan-tag">M1 · sandbox</p>
+          </div>
+          <p class="price"><span class="amount">£229</span><span class="per">/ year</span></p>
+          <p class="plan-desc">The full encoder and the printer stream.</p>
+          <ul class="plan-list">
+            <li><strong>Everything in Free</strong></li>
+            <li>All 13 judged symbologies</li>
+            <li>Batch CSV and variable data</li>
+            <li>ZPL, SVG and PNG output</li>
+            <li>5 printers</li>
+            <li>Offline licence key</li>
+          </ul>
+          <a class="btn btn-primary" href="https://buy.stripe.com/test_fZu9AV0LD97ebtg2Yg9Zm1s" rel="noopener">Buy Pro — sandbox</a>
+          <p class="plan-foot sandbox-note">Stripe test link: no card is charged and no subscription starts. Live checkout opens after M1 approval.</p>
+        </article>
+
+        <article class="plan plan-later" aria-labelledby="plan-team">
+          <div class="plan-head">
+            <h3 id="plan-team">Team</h3>
+            <p class="plan-tag">M3</p>
+          </div>
+          <p class="price"><span class="amount">£1,490</span><span class="per">/ year</span></p>
+          <p class="plan-desc">The hosted runtime for a small team.</p>
+          <ul class="plan-list">
+            <li><strong>Everything in Pro</strong></li>
+            <li>10 users</li>
+            <li>REST API</li>
+            <li>Unlimited printers</li>
+            <li>Audit trail and roles</li>
+            <li>EPCIS 2.0 export</li>
+          </ul>
+          <p class="plan-available"><strong>Available at M3.</strong><br>No checkout yet.</p>
+        </article>
+
+        <article class="plan plan-later" aria-labelledby="plan-site">
+          <div class="plan-head">
+            <h3 id="plan-site">Site</h3>
+            <p class="plan-tag">M4</p>
+          </div>
+          <p class="price"><span class="amount">£2,900</span><span class="per">/ year</span></p>
+          <p class="plan-desc">Your own server, your own SSO.</p>
+          <ul class="plan-list">
+            <li><strong>Everything in Team</strong></li>
+            <li>On-prem server</li>
+            <li>SSO</li>
+            <li>Unlimited users and printers</li>
+            <li>Priority support</li>
+          </ul>
+          <p class="plan-available"><strong>Available at M4.</strong><br>No checkout yet.</p>
+        </article>
+      </div>
+
+      <p class="price-note">Prices are in GBP per year. Free is available now; Pro takes a sandbox payment today and a live one after M1 approval. Team is M3, Site is M4. There is no checkout to fake.</p>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <header class="section-head">
+        <p class="eyebrow">Before you buy</p>
+        <h2 id="faq-title">Questions that decide it.</h2>
+        <p class="section-lede">If the answer is not here, write to <a href="mailto:support@batchmark.dev">support@batchmark.dev</a>. A person answers, usually within two working days.</p>
+      </header>
+
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>Do I need my own GS1 numbers?</h3>
+          <p>Yes. Batchmark validates the GTIN and the element string; it does not issue company prefixes or GTINs. Those come from your GS1 member organisation.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Which printers does it drive?</h3>
+          <p>Printers that accept ZPL II — in practice Zebra and compatibles. The M1 judge decoded 500 of 500 labels. Test your model on a run before you commit a line.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is this a barcode verifier?</h3>
+          <p>No. It measures symbol quality on an advisory basis. There is no certification, no pass/fail sign-off and no independent oracle behind the J5 metrics.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does the free designer upload my label?</h3>
+          <p>No. The engine is WebAssembly and runs in the tab; CSV imports stay in memory. Stored records begin with the hosted Team tier at M3.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I buy Team or Site?</h3>
+          <p>Not yet. Team is M3 and Site is M4. The page will say when they are available; it will not take a payment before then.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why does Pro go to a Stripe test link?</h3>
+          <p>Because this is the unpublished M1 site and live sales have not been approved. The link runs in Stripe test mode: no card is charged and no subscription starts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="designer" aria-labelledby="designer-title">
+      <div class="designer-panel">
+        <div class="designer-copy">
+          <p class="eyebrow">Free tier</p>
+          <h2 id="designer-title">Open the designer. <em>Nothing to install.</em></h2>
+          <p>Four symbologies, the GS1 check, CSV import and PNG/SVG/ZPL export. The engine is WebAssembly, so the label never leaves the tab.</p>
+          <a class="btn" href="../apps/designer/web/index.html">Open the local designer</a>
+          <p class="path-note">Repo path apps/designer/web · not yet published</p>
+        </div>
+        <div class="designer-spec">
+          <dl>
+            <div>
+              <dt>Engine</dt>
+              <dd>WASM · in this tab</dd>
+            </div>
+            <div>
+              <dt>Symbols</dt>
+              <dd>Code 128 · GS1-128 · QR · Data Matrix</dd>
+            </div>
+            <div>
+              <dt>GS1</dt>
+              <dd>AI check · 469 entries</dd>
+            </div>
+            <div>
+              <dt>Export</dt>
+              <dd>PNG · SVG · ZPL</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>M1 candidate · unpublished</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="brand" href="./index.html" aria-label="Batchmark home">
+            <svg class="brand-mark" viewBox="0 0 34 20" aria-hidden="true" focusable="false">
+              <rect x="0" y="0" width="3" height="20"></rect>
+              <rect x="5" y="0" width="2" height="20"></rect>
+              <rect x="10" y="0" width="4" height="20"></rect>
+              <rect x="17" y="0" width="2" height="20"></rect>
+              <rect x="22" y="0" width="3" height="20"></rect>
+              <rect x="28" y="0" width="2" height="20"></rect>
+            </svg>
+            <span class="brand-word">Batchmark</span>
+            <span class="brand-slash" aria-hidden="true">/</span>
+            <span class="brand-sub">labels</span>
+          </a>
+          <p>GS1 labels, checked in the browser and printed from the line. Built by ALGD LTD.</p>
+        </div>
+        <div class="foot-block">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="index.html#capability">Capability</a></li>
+            <li><a href="index.html#prices">Prices</a></li>
+            <li><a href="index.html#designer">Designer</a></li>
+          </ul>
+        </div>
+        <div class="foot-block">
+          <h2>Legal &amp; contact</h2>
+          <ul>
+            <li><a href="terms.html">Terms of service</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="refunds.html">Refunds</a></li>
+            <li><a href="mailto:support@batchmark.dev">support@batchmark.dev</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>© 2026 ALGD LTD · company number NI744090</p>
+        <p>Unpublished M1 site · no analytics · no cookies here · no third-party fonts</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
