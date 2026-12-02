@@ -8,11 +8,11 @@ python3 "$ROOT/corpus/gen_zpl.py"
 
 if [ -d "$ROOT/bench/tools/EPCIS/JSON-Schema" ]; then
   cp -r "$ROOT/bench/tools/EPCIS/JSON-Schema" "$ROOT/corpus/epcis/"
-  cp -r "$ROOT/bench/tools/EPCIS/JSON" "$ROOT/corpus/epcis/examples"
+  rm -rf "$ROOT/corpus/epcis/examples" && cp -r "$ROOT/bench/tools/EPCIS/JSON" "$ROOT/corpus/epcis/examples"
 else
   git clone --depth 1 https://github.com/gs1/EPCIS "$ROOT/bench/tools/EPCIS"
   cp -r "$ROOT/bench/tools/EPCIS/JSON-Schema" "$ROOT/corpus/epcis/"
-  cp -r "$ROOT/bench/tools/EPCIS/JSON" "$ROOT/corpus/epcis/examples"
+  rm -rf "$ROOT/corpus/epcis/examples" && cp -r "$ROOT/bench/tools/EPCIS/JSON" "$ROOT/corpus/epcis/examples"
 fi
 
 if [ -f "$ROOT/bench/tools/gs1-syntax-engine/src/c-lib/gs1-syntax-dictionary.txt" ]; then

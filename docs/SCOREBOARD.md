@@ -1,16 +1,17 @@
 # Scoreboard
 
-Latest run: **2026-12-02T19:24:40Z**
+Latest run: **2026-12-02T19:57:44Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
 | J1 | Symbology engine | in-spec 65/65; degraded ours 100% vs zint 100%; worst parity delta 0.0pp | PASS | 100% in-spec; degraded parity with zint ±2pp |
 | J2 | GS1 data layer | AIs 469/469; valid 493/493; invalid 1719/1719; false accepts 0; reference agreement 2212/2212 | PASS | 100% expected; 0 false accepts |
 | J3 | Label document + layout | demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 | PASS | no geometry issues; 100% decode |
-| J4 | ZPL II suite | decode agreement 450/500; mean pixel 96.4%; unsupported templates 50 (M2 target not met) | FAIL | ≥98% decode agreement; ≥98% pixel (M2) |
+| J4 | ZPL II suite | decode agreement 500/500; mean pixel 98.2%; unsupported commands none (M2 target met) | PASS | ≥98% decode agreement; ≥98% pixel (M2) |
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
-| J6 | Traceability / EPCIS | schema valid; events 1 | PASS | official schema valid |
+| J6 | Traceability / EPCIS | examples 47/47 (full); generated 5/5 kinds (5 events); failures 0 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
+| J8 | Designer (browser/WASM) | 30/30 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 30 checks: decode, CSV, downloads, 380px, no overflow |
 
 ## Details
 
@@ -707,291 +708,325 @@ Latest run: **2026-12-02T19:24:40Z**
 
 ```json
 {
-  "agreement": 450,
-  "mean_pixel_agreement": 0.9636,
+  "agreement": 500,
+  "diagnostics_total": 50,
+  "mean_pixel_agreement": 0.9822,
+  "partial_commands": {},
   "processed": 500,
   "rows": [
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01000"
       ],
-      "match": true,
       "ours": [
         "LOT01000"
       ],
-      "pixel": 0.9888,
+      "pixel": 0.9944,
       "template": "label-000.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01001"
       ],
-      "match": true,
       "ours": [
         "LOT01001"
       ],
-      "pixel": 0.9872,
+      "pixel": 0.9936,
       "template": "label-001.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01002"
       ],
-      "match": true,
       "ours": [
         "LOT01002"
       ],
-      "pixel": 0.9558,
+      "pixel": 0.9808,
       "template": "label-002.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01003"
       ],
-      "match": true,
       "ours": [
         "LOT01003"
       ],
-      "pixel": 0.9917,
+      "pixel": 0.9931,
       "template": "label-003.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01004"
       ],
-      "match": true,
       "ours": [
         "LOT01004"
       ],
-      "pixel": 0.9604,
+      "pixel": 0.9799,
       "template": "label-004.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01005"
       ],
-      "match": true,
       "ours": [
         "LOT01005"
       ],
-      "pixel": 0.9556,
+      "pixel": 0.9823,
       "template": "label-005.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01006"
       ],
-      "match": true,
       "ours": [
         "LOT01006"
       ],
-      "pixel": 0.9766,
+      "pixel": 0.9877,
       "template": "label-006.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01007"
       ],
-      "match": true,
       "ours": [
         "LOT01007"
       ],
-      "pixel": 0.9618,
+      "pixel": 0.9811,
       "template": "label-007.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01008"
       ],
-      "match": true,
       "ours": [
         "LOT01008"
       ],
-      "pixel": 0.912,
+      "pixel": 0.9617,
       "template": "label-008.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [
+        "zpl.info.BQ"
+      ],
       "golden": [
         "009",
         "LOT01009"
       ],
-      "match": false,
       "ours": [
+        "009",
         "LOT01009"
       ],
-      "pixel": 0.9627,
+      "pixel": 0.9814,
       "template": "label-009.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01010"
       ],
-      "match": true,
       "ours": [
         "LOT01010"
       ],
-      "pixel": 0.9706,
+      "pixel": 0.9865,
       "template": "label-010.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01011"
       ],
-      "match": true,
       "ours": [
         "LOT01011"
       ],
-      "pixel": 0.9706,
+      "pixel": 0.9856,
       "template": "label-011.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01012"
       ],
-      "match": true,
       "ours": [
         "LOT01012"
       ],
-      "pixel": 0.9833,
+      "pixel": 0.9931,
       "template": "label-012.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01013"
       ],
-      "match": true,
       "ours": [
         "LOT01013"
       ],
-      "pixel": 0.9792,
+      "pixel": 0.9903,
       "template": "label-013.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01014"
       ],
-      "match": true,
       "ours": [
         "LOT01014"
       ],
-      "pixel": 0.9358,
+      "pixel": 0.9701,
       "template": "label-014.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01015"
       ],
-      "match": true,
       "ours": [
         "LOT01015"
       ],
-      "pixel": 0.986,
+      "pixel": 0.9915,
       "template": "label-015.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01016"
       ],
-      "match": true,
       "ours": [
         "LOT01016"
       ],
-      "pixel": 0.954,
+      "pixel": 0.9812,
       "template": "label-016.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01017"
       ],
-      "match": true,
       "ours": [
         "LOT01017"
       ],
-      "pixel": 0.9395,
+      "pixel": 0.9742,
       "template": "label-017.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01018"
       ],
-      "match": true,
       "ours": [
         "LOT01018"
       ],
-      "pixel": 0.991,
+      "pixel": 0.9943,
       "template": "label-018.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [
+        "zpl.info.BQ"
+      ],
       "golden": [
         "019",
         "LOT01019"
       ],
-      "match": false,
       "ours": [
+        "019",
         "LOT01019"
       ],
-      "pixel": 0.9536,
+      "pixel": 0.972,
       "template": "label-019.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01020"
       ],
-      "match": true,
       "ours": [
         "LOT01020"
       ],
-      "pixel": 0.954,
+      "pixel": 0.9793,
       "template": "label-020.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01021"
       ],
-      "match": true,
       "ours": [
         "LOT01021"
       ],
-      "pixel": 0.9901,
+      "pixel": 0.9938,
       "template": "label-021.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01022"
       ],
-      "match": true,
       "ours": [
         "LOT01022"
       ],
-      "pixel": 0.9572,
+      "pixel": 0.9831,
       "template": "label-022.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01023"
       ],
-      "match": true,
       "ours": [
         "LOT01023"
       ],
-      "pixel": 0.9579,
+      "pixel": 0.9796,
       "template": "label-023.zpl"
     },
     {
+      "decode": true,
+      "diagnostics": [],
       "golden": [
         "LOT01024"
       ],
-      "match": true,
       "ours": [
         "LOT01024"
       ],
-      "pixel": 0.9824,
+      "pixel": 0.9863,
       "template": "label-024.zpl"
     },
     "... 475 more"
   ],
-  "target_met_m2": false,
-  "templates": 500
+  "target_met_m2": true,
+  "templates": 500,
+  "unsupported_commands": {}
 }
 ```
 
@@ -1029,9 +1064,44 @@ Latest run: **2026-12-02T19:24:40Z**
 
 ```json
 {
-  "document_type": "EPCISDocument",
-  "events": 1,
-  "schema_errors": []
+  "cli": {
+    "checked": true,
+    "counts": {
+      "ObjectEvent": 1
+    },
+    "events": 1
+  },
+  "examples": {
+    "available": 47,
+    "counts_by_type": {
+      "AggregationEvent": 4,
+      "AssociationEvent": 10,
+      "ObjectEvent": 32,
+      "TransactionEvent": 4,
+      "TransformationEvent": 6
+    },
+    "selected": 47,
+    "validated": 47,
+    "wrapped_bare_events": 0
+  },
+  "failures": [],
+  "generated": {
+    "counts": {
+      "AggregationEvent": 1,
+      "AssociationEvent": 1,
+      "ObjectEvent": 1,
+      "TransactionEvent": 1,
+      "TransformationEvent": 1
+    },
+    "kinds": [
+      "ObjectEvent",
+      "AggregationEvent",
+      "TransactionEvent",
+      "TransformationEvent",
+      "AssociationEvent"
+    ]
+  },
+  "mode": "full"
 }
 ```
 
@@ -1049,10 +1119,180 @@ Latest run: **2026-12-02T19:24:40Z**
 }
 ```
 
+### J8 — Designer (browser/WASM)
+
+```json
+{
+  "barcodes": {
+    "code128": [
+      [
+        "Code 128",
+        "09501101530003"
+      ]
+    ],
+    "data_matrix": [
+      [
+        "Data Matrix",
+        "010950110153000310LOT-77A<GS>17270131"
+      ]
+    ],
+    "gs1_128": [
+      [
+        "Code 128",
+        "(01)09501101530003(10)LOT-77A(17)270131"
+      ]
+    ],
+    "qr": [
+      [
+        "QR Code",
+        "010950110153000310LOT-77A<GS>17270131"
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "detail": "Batchmark Designer \u2014 press proof",
+      "name": "page-title",
+      "pass": true
+    },
+    {
+      "detail": "Label designer",
+      "name": "heading-renders",
+      "pass": true
+    },
+    {
+      "detail": "Blank stock",
+      "name": "empty-state",
+      "pass": true
+    },
+    {
+      "detail": "ready",
+      "name": "engine-ready",
+      "pass": true
+    },
+    {
+      "detail": "0px",
+      "name": "no-overflow-desktop-empty",
+      "pass": true
+    },
+    {
+      "detail": "70 \u00d7 45 mm \u00b7 300 dpi \u00b7 826 \u00d7 531 px",
+      "name": "preview-renders",
+      "pass": true
+    },
+    {
+      "detail": "70 \u00d7 45 mm \u00b7 300 dpi \u00b7 826 \u00d7 531 px",
+      "name": "preview-meta",
+      "pass": true
+    },
+    {
+      "detail": "0px",
+      "name": "no-overflow-desktop-filled",
+      "pass": true
+    },
+    {
+      "detail": "[('Code 128', '09501101530003')]",
+      "name": "code128-decode",
+      "pass": true
+    },
+    {
+      "detail": "AI 01 / 09501101530003 / AI 10 / LOT-77A / AI 17 / 270131 /  / Canonical 010950110153000310LOT-77A\u241d17270131",
+      "name": "gs1-valid",
+      "pass": true
+    },
+    {
+      "detail": "AI 01 / 09501101530004 / AI 10 / gs1.check_digit / bad check digit in \"09501101530004\" \u00b7 AI (01) / gs1.length / AI (10) has no value \u00b7 AI (10)",
+      "name": "gs1-invalid",
+      "pass": true
+    },
+    {
+      "detail": "(01)09501101530003(10)LOT-77A(17)270131",
+      "name": "gs1-sync-from-fields",
+      "pass": true
+    },
+    {
+      "detail": "0px at 380px",
+      "name": "no-overflow-380",
+      "pass": true
+    },
+    {
+      "detail": "826",
+      "name": "mobile-preview-visible",
+      "pass": true
+    },
+    {
+      "detail": "[('Code 128', '(01)09501101530003(10)LOT-77A(17)270131')]",
+      "name": "gs1-128-decode",
+      "pass": true
+    },
+    {
+      "detail": "[('QR Code', '010950110153000310LOT-77A<GS>17270131')]",
+      "name": "qr-decode",
+      "pass": true
+    },
+    {
+      "detail": "[('Data Matrix', '010950110153000310LOT-77A<GS>17270131')]",
+      "name": "data-matrix-decode",
+      "pass": true
+    },
+    {
+      "detail": "[('QR Code', '010950110153000310LOT-77A<GS>17270131')]",
+      "name": "qr-carries-lot",
+      "pass": true
+    },
+    {
+      "detail": "{'name': 'batchmark-09501101530003.png', 'bytes': 27893}",
+      "name": "download-png",
+      "pass": true
+    },
+    {
+      "detail": "[('Code 128', '09501101530003')]",
+      "name": "download-png-decodes",
+      "pass": true
+    },
+    {
+      "detail": "{'name': 'batchmark-09501101530003.svg', 'bytes': 3522}",
+      "name": "download-svg",
+      "pass": true
+    },
+    {
+      "detail": "{'name': 'batchmark-09501101530003.zpl', 'bytes': 341}",
+      "name": "download-zpl",
+      "pass": true
+    },
+    {
+      "detail": "3 rows",
+      "name": "csv-import",
+      "pass": true
+    },
+    {
+      "detail": "{'product': 'Decaf, Whole Bean', 'gtin': '09501101530027', 'lot': 'LOT-002'}",
+      "name": "csv-row-preview",
+      "pass": true
+    },
+    {
+      "detail": "[('Code 128', '09501101530027')]",
+      "name": "csv-row-barcode",
+      "pass": true
+    },
+    "... 5 more"
+  ],
+  "console_errors": [],
+  "mode": "full",
+  "screenshots": {
+    "desktop": "apps/designer/screenshots/desktop.png",
+    "download_png": "apps/designer/screenshots/download.png",
+    "empty_desktop": "apps/designer/screenshots/empty-desktop.png",
+    "error_state": "apps/designer/screenshots/error-state.png",
+    "mobile_380": "apps/designer/screenshots/mobile-380.png"
+  }
+}
+```
+
 ## History
 
-| Run (UTC) | J1 | J2 | J3 | J4 | J5 | J6 | J7 |
-|---|---|---|---|---|---|---|---|
+| Run (UTC) | J1 | J2 | J3 | J4 | J5 | J6 | J7 | J8 |
+|---|---|---|---|---|---|---|---|---|
 | 2026-12-02T18:42:40Z | PASS | PASS | PASS | PASS | FAIL | FAIL | PASS |
 | 2026-12-02T18:43:37Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS |
 | 2026-12-02T18:47:42Z | PASS | FAIL | PASS | FAIL | UNJUDGED | PASS | PASS |
@@ -1061,3 +1301,5 @@ Latest run: **2026-12-02T19:24:40Z**
 | 2026-12-02T19:11:34Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
 | 2026-12-02T19:15:57Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
 | 2026-12-02T19:24:40Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
+| 2026-12-02T19:38:54Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
+| 2026-12-02T19:57:44Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |

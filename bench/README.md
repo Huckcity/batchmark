@@ -13,6 +13,7 @@ fast subset of each judge; `--full` (the default) runs the whole corpus.
 | J5 | `judges/verify` | **none** — advisory only, unjudged | n/a |
 | J6 | `judges/trace` | GS1 EPCIS 2.0 JSON schemas | fast |
 | J7 | `judges/end2end` | decoders + schemas, whole pipeline | fast |
+| J8 | `judges/designer` | headless Chrome + ZXing on the browser designer | sample/full |
 
 Every judge prints one JSON line: `{"judge", "headline", "pass", "details"}`. `pass: null` means
 unjudged (J5). A judge may report a target it has not met; that is recorded, not hidden.

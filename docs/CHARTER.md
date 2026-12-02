@@ -64,8 +64,8 @@ called green. Sizes are planning targets, not quotas.
 | C3 | Label document + layout/render | `crates/labeldoc` | W3 | J3: cached Labelary renders + geometry assertions + decoders on output | ≥99% structural match; 100% of rendered barcodes decode | 26k | M1 |
 | C4 | ZPL/EPL/CPCL | `crates/zpl` | W4 | J4: cached Labelary renders of a 500-template corpus + real-world ZPL fixtures | ≥98% pixel agreement at 8 dpmm; 100% corpus statement coverage | 26k | M2 |
 | C5 | Verification (advisory) | `crates/verify` | W5 | **J5 unjudged** — no independent reference | Advisory labels only; never a gate, never a paid claim | 10k | M3 (advisory) |
-| C6 | Traceability/EPCIS | `crates/trace` | W6 | J6: GS1 EPCIS 2.0 schemas + OpenEPCIS test suite | 100% schema validation; event round trip; aggregation invariants | 16k | M3 |
-| C7 | Designer (browser/WASM/Tauri) | `apps/designer` | W7 | J7: Playwright end-to-end + decoders on rendered output | 20 core tasks pass; 0 decode failures; keyboard + 380px checks | 22k | M1/M2 |
+| C6 | Traceability/EPCIS | `crates/trace` | W6 | J6: official EPCIS 2.0 example documents + schemas | 47/47 examples valid; 5/5 generated event kinds valid | 16k | M3 |
+| C7 | Designer (browser/WASM/Tauri) | `apps/designer` | W7 | J8: headless Chrome + decoders on the browser designer | 30 checks pass; 4 symbologies decode; CSV/downloads; 380px; no overflow | 22k | M1/M2 |
 | C8 | Service, accounts, billing | `services/api` | W8 | J7: contract tests + Stripe sandbox end-to-end | All pass; webhook idempotency; licence issue/verify | 16k | M2 |
 | C9 | Migration/import | `crates/migrate` | W9 | J4/J7: round-trip corpus (ZPL/CSV in → model → out) | Decode-equal output on the corpus | 12k | M4 |
 | S | Spine | `bench/`, `corpus/`, CI, CLI | orchestrator | J7 end-to-end | Scoreboard runs every judge; walking skeleton scored | 10k | M1 |

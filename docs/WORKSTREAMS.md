@@ -10,10 +10,10 @@ Updated 2026-12-02 (checkpoint 4). Wave 1 is merged on `main`. Wave 2 is next.
 | **W1** Symbology | `crates/symbology`, `bench/judges/symbology/` | 13 of 29 symbologies; remaining: code39-ext, plessey, telepen, micro-qr, pdf417, aztec, maxicode, dotcode, han-xin, six DataBar variants | **merged** | J1 in-spec 65/65; degraded parity 0.0pp |
 | **W2** GS1 | `crates/gs1`, `bench/judges/gs1/`, `tools/gen_aitable.py` | 469 scored AIs; 72 excluded pending linters (ISO lists, IBAN, coupon, percent-encoding, GCP-position) | **merged** | J2 469/469 AIs; 2,212/2,212; 0 false accepts |
 | **W3** Labeldoc | `crates/labeldoc`, `bench/judges/labeldoc/` | Tables, repeats, images, rotations, SVG; URL images diagnostic-only | **merged** | J3 demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 |
-| **W4** ZPL | `crates/zpl`, `bench/judges/zpl/` | Subset interpreter; `^BQ` and 49 other templates unsupported | ready (wave 2) | J4 450/500; 96.4% pixel |
+| **W4** ZPL | `crates/zpl`, `bench/judges/zpl/` | `^BQ`, graphics, fonts, compatibility table | **merged** | J4 500/500; 98.2% pixel |
 | **W5** Verification | `crates/verify`, `bench/judges/verify/` | Advisory metrics only | unjudged | J5 UNJUDGED |
-| **W6** Traceability | `crates/trace`, `bench/judges/trace/` | SSCC/SGTIN, aggregation, EPCIS ObjectEvent | merged (spine scope) | J6 schema valid |
-| **W7** Designer | `apps/designer`, `bench/judges/designer/` | Not started | ready (M1) | — |
+| **W6** Traceability | `crates/trace`, `bench/judges/trace/` | All five EPCIS event kinds; official examples | **merged** | J6 47/47 examples; 5/5 kinds |
+| **W7** Designer | `apps/designer`, `bench/judges/designer/` | Browser/WASM designer, 4 symbologies, CSV, downloads | **merged** | J8 30/30 checks |
 | **W8** Service/billing | `services/api`, `bench/judges/api/` | Not started | ready (wave 2) | — |
 | **W9** Migration | `crates/migrate`, `bench/judges/migrate/` | Not started | ready (M4) | — |
 

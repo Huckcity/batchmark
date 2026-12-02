@@ -1,76 +1,65 @@
 # Status
 
-**Updated:** 2026-12-02 (checkpoint 4 — wave 1 merged)
-**Milestone:** M1 in progress — spine done, W1/W2/W3 merged; designer, API and release not started
+**Updated:** 2026-12-02 (checkpoint 4 — wave 2 merged)
+**Milestone:** M1 ready to release — spine + wave 1 + wave 2 merged; release is Adam's checkpoint
 **Repo:** `~/switchboard/streams/sy0izg/repos/batchmark` (public target: `Huckcity/batchmark`)
 
 ## What works
 
-- **Workspace:** 8 crates, contracts frozen at `SCHEMA_VERSION 2`; fmt, clippy `-D warnings` and
-  tests clean across the workspace (16 test binaries).
-- **Symbologies (13):** Code 128, GS1-128, Code 39, Code 93, ITF, ITF-14, EAN-13, EAN-8, UPC-A,
-  UPC-E, Codabar, QR (byte mode, v1–10, ECC L/M/Q/H), Data Matrix ECC200 (ASCII, single-block).
-  MSI is implemented and verified against zint but excluded from `SUPPORTED` because no
-  independent decoder exists for J1.
-- **GS1:** AI table generated from the official syntax dictionary (541 AIs, 469 scored), full
-  component/linter validation for check digit, dates (calendar-accurate), yes/no, hh/mi/ss/hhmi,
-  nonzero/no-zero-prefix/zero, hyphen; 72 AIs excluded pending linters (ISO lists, IBAN, coupon,
-  percent-encoding, GCP-position checks).
-- **Labeldoc:** groups, text, barcodes, shapes, tables, repeats, embedded/file PNG images,
-  rotation (90/180/270), raster/PNG and SVG export.
-- **ZPL:** supported subset (`^XA ^XZ ^PW ^LL ^FO ^BY ^BC ^B3 ^BE ^FD ^FS ^A0 ^GB ^PQ`);
-  `^BQ` and other commands are diagnostics.
-- **Traceability:** SSCC/SGTIN allocation, aggregation, EPCIS 2.0 ObjectEvent JSON.
-- **Judges:** J1 65/65 in-spec with degraded parity vs zint; J2 2,212 cases over 469 AIs against
-  the reference engine; J3 fixtures with tables/repeats/images/rotations; J4 500 cached Labelary
-  renders; J6 official EPCIS schemas; J7 end to end. J5 remains unjudged by design.
-- **Scoreboard:** `bench/scoreboard --sample|--full`; unknown args error; details pruned; history in
-  `docs/scoreboard/history.jsonl`.
-- **Corpus:** `corpus/fetch.sh` rebuilds 500 ZPL templates + 500 Labelary renders, EPCIS schemas,
-  GS1 dictionary. `tools/gen_aitable.py` regenerates the AI table.
+- **Engine:** 13 symbologies (Code 128, GS1-128, Code 39, Code 93, ITF, ITF-14, EAN-13/8,
+  UPC-A/E, Codabar, QR, Data Matrix); GS1 table from the official dictionary (469 scored AIs);
+  labeldoc with tables/repeats/images/rotation/SVG; ZPL subset incl. `^BQ`/QR and graphics;
+  EPCIS 2.0 for object/aggregation/transaction/transformation/association events.
+- **Surfaces:** CLI, browser/WASM designer (free tier), SVG/ZPL/PNG export, EPCIS JSON.
+- **Judges:** J1 65/65 in-spec + degraded parity; J2 2,212 cases; J3 fixtures; J4 500/500 at 98.2%
+  pixel; J5 unjudged; J6 47 official examples + 5 generated kinds; J7 end to end; J8 30/30
+  browser checks.
+- **Reproducibility:** `bench/setup.sh` builds the CLI, installs judge tools (x86-64 RPMs, no
+  root), builds `zbarraw` and `gs1check`, installs Python deps and the corpus. Verified from a
+  fresh clone: setup complete, `bench/scoreboard --sample` runs. `bench/scoreboard` preflights and
+  names the missing setup step instead of failing per case.
+- **Notices:** `NOTICE.md` records every third-party table/tool and licence; `crates/zpl/
+  COMPATIBILITY.md` records ZPL command coverage.
 
-## Numbers — scoreboard run `2026-12-02T19:24:40Z` (full)
+## Numbers — scoreboard run `2026-12-02T19:57:44Z` (full)
 
 | Judge | Result | Status |
 |---|---|---|
 | J1 symbology | in-spec 65/65; degraded 100% ours vs 100% zint; worst delta 0.0pp | PASS |
 | J2 GS1 | AIs 469/469; valid 493/493; invalid 1,719/1,719; 0 false accepts; agreement 2,212/2,212 | PASS |
 | J3 labeldoc | demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 | PASS |
-| J4 ZPL | decode agreement 450/500; mean pixel 96.4%; 50 templates use `^BQ` | **FAIL — wave 2** |
+| J4 ZPL | decode 500/500; mean pixel 98.2%; unsupported commands none | PASS |
 | J5 verification | advisory only | UNJUDGED |
-| J6 EPCIS | schema valid; 1 event | PASS |
+| J6 EPCIS | examples 47/47; generated 5/5 kinds; failures 0 | PASS |
 | J7 end to end | all five steps ok | PASS |
+| J8 designer | 30/30 checks (4 symbologies, CSV, downloads, 380px, no overflow) | PASS |
 
-Only these numbers may be quoted until a later full run replaces them.
+Only these numbers may be quoted until a later full run replaces them. J5 must never appear in
+paid claims.
 
-## Next three actions (wave 2)
+## Next actions
 
-1. W4: ZPL depth — `^BQ`/QR, fonts, images, `^GF`, full 500-template agreement to ≥98%, then the
-   M2 target.
-2. W8: hosted API, accounts, Ed25519 licence keys and the Pro tier in the Stripe sandbox.
-3. W7: browser/WASM designer and the free tier for the M1 release; then tag M1.
+1. **M1 release (gated on Adam's go-ahead):** follow `docs/RELEASE-M1.md` — write `release.yml`,
+   README with these numbers, Pages deploy of the designer, Ed25519 Pro keys, sandbox-proven
+   checkout. No public push before approval.
+2. Wave 3: W5 advisory verifier depth (still unjudged), W6 event breadth, M3 Team tier.
+3. Remaining symbologies (16) as their own judged waves; J4 stays at target.
 
 ## Open merges / worktrees
 
-None. Wave-1 worktrees (`wt-w1`, `wt-w2`, `wt-w3`) are merged and can be removed.
+None. Wave-2 worktrees are merged and removed.
 
 ## Resume instructions
 
-Read `docs/CHARTER.md` and this file. `cargo check && cargo test --workspace`, then
-`./corpus/fetch.sh` if `corpus/` is missing, then `./bench/scoreboard --full`. Continue at
-"Next three actions". Do not re-plan the pick.
+Read `docs/CHARTER.md`, `docs/RELEASE-M1.md` and this file. `cargo test --workspace`, then
+`./bench/setup.sh` if `bench/tools/` is missing, then `./bench/scoreboard --full`. Do not re-plan
+the pick.
 
-## Adam owes (batched — not planned around)
+## Adam owes (batched — release checkpoint)
 
-- Domain purchase: `batchmark.dev` (RDAP 404 on 2026-12-02; name provisional).
-- Live Stripe objects and prices for Pro £229 / Team £1,490 / Site £2,900 (sandbox first).
-- Code-signing certificates for Windows and macOS Tauri builds.
-- ISO/IEC standards documents (paid; listed, not a build dependency).
-- Legal review of the product name/trademark and symbology patent status (needs a person).
-
-## Wave-1 corrections applied
-
-- Judges grew: J1 5→65 cases (13 symbologies), J2 20→2,212 cases (469 AIs), J4 40→500 templates.
-- `bench/scoreboard` has `--sample`/`--full`; unknown arguments are an error.
-- `NOTICE.md` records the Code 128 table provenance (python-barcode, MIT) and every tool used.
-- Sub-agents worked after the task-role switch; W1/W2/W3 ran in parallel worktrees.
+- Approve publishing the repo, Pages demo and product page.
+- Domain `batchmark.dev` (RDAP 404 on 2026-12-02) or approve a Pages URL.
+- Live Stripe objects for Pro £229 / Team £1,490 / Site £2,900 (sandbox proven first).
+- Windows/macOS code-signing certificates.
+- Legal review of name/trademark and symbology patents; ISO/IEC specs optional (plan does not
+  depend on buying them).
