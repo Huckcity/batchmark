@@ -3,13 +3,14 @@
 //! Scope is SSCC/SGTIN and EPCIS only; no UDI, EU-FMD or GxP claims.
 
 use batchmark_contracts::trace::{
-    Action, Aggregation, AggregationEvent, Batch, EpcisDocument, Event, ObjectEvent, Sgtin,
-    TraceOptions,
+    Action, Aggregation, AggregationEvent, AssociationEvent, Batch, EpcisDocument, Event,
+    ObjectEvent, Sgtin, TraceOptions, TransactionEvent, TransformationEvent,
 };
 use batchmark_contracts::{Error, Result, TraceEngine};
 use serde_json::{json, Map, Value};
 
 const OFFSET: &str = "+00:00";
+const EVENT_TIME: &str = "2026-12-02T00:00:00.000Z";
 
 pub struct Engine;
 
@@ -78,13 +79,76 @@ pub fn sgtin_urn(gtin: &str, serial: &str) -> String {
 
 pub fn object_event(_batch: &Batch, serials: &[Sgtin]) -> Event {
     Event::Object(ObjectEvent {
-        event_time: "2026-12-02T00:00:00.000Z".into(),
-        record_time: "2026-12-02T00:00:00.000Z".into(),
+        event_time: EVENT_TIME.into(),
+        record_time: EVENT_TIME.into(),
         event_id: "urn:uuid:00000000-0000-4000-8000-000000000000".into(),
         action: Action::Add,
         biz_step: Some("commissioning".into()),
         disposition: Some("active".into()),
         epcs: serials
+            .iter()
+            .map(|serial| sgtin_urn(&serial.gtin.0, &serial.serial))
+            .collect(),
+        read_point: None,
+        biz_location: None,
+    })
+}
+
+/// A `TransactionEvent` linking the given serials to one business transaction.
+///
+/// `biz_transaction` is the transaction identifier (the `bizTransaction` value);
+/// the official schema also requires a business transaction type, which we fix
+/// to the EPCIS default `desadv` (despatch advice).
+pub fn transaction_event(serials: &[Sgtin], biz_transaction: &str, action: Action) -> Event {
+    Event::Transaction(TransactionEvent {
+        event_time: EVENT_TIME.into(),
+        record_time: EVENT_TIME.into(),
+        event_id: "urn:uuid:00000000-0000-4000-8000-000000000005".into(),
+        action,
+        biz_step: Some("shipping".into()),
+        disposition: Some("in_transit".into()),
+        parent: None,
+        children: serials
+            .iter()
+            .map(|serial| sgtin_urn(&serial.gtin.0, &serial.serial))
+            .collect(),
+        biz_transaction: Some(biz_transaction.into()),
+    })
+}
+
+/// A `TransformationEvent` consuming `inputs` and producing `outputs`.
+pub fn transformation_event(inputs: &[Sgtin], outputs: &[Sgtin], transformation_id: &str) -> Event {
+    let epcs = |serials: &[Sgtin]| {
+        serials
+            .iter()
+            .map(|serial| sgtin_urn(&serial.gtin.0, &serial.serial))
+            .collect::<Vec<_>>()
+    };
+    Event::Transformation(TransformationEvent {
+        event_time: EVENT_TIME.into(),
+        record_time: EVENT_TIME.into(),
+        event_id: "urn:uuid:00000000-0000-4000-8000-000000000003".into(),
+        biz_step: Some("commissioning".into()),
+        disposition: Some("in_progress".into()),
+        input_epcs: epcs(inputs),
+        output_epcs: epcs(outputs),
+        transformation_id: Some(transformation_id.into()),
+        read_point: None,
+        biz_location: None,
+    })
+}
+
+/// An `AssociationEvent` attaching `children` to a parent GRAI/SSCC/SGIN.
+pub fn association_event(parent: &str, children: &[Sgtin], action: Action) -> Event {
+    Event::Association(AssociationEvent {
+        event_time: EVENT_TIME.into(),
+        record_time: EVENT_TIME.into(),
+        event_id: "urn:uuid:00000000-0000-4000-8000-000000000004".into(),
+        action,
+        biz_step: Some("assembling".into()),
+        disposition: Some("in_progress".into()),
+        parent: parent.into(),
+        children: children
             .iter()
             .map(|serial| sgtin_urn(&serial.gtin.0, &serial.serial))
             .collect(),
@@ -180,7 +244,7 @@ pub fn event_json(event: &Event) -> Value {
             if let Some(parent) = &transaction.parent {
                 map.insert("parentID".into(), json!(parent));
             }
-            map.insert("childEPCs".into(), json!(transaction.children));
+            map.insert("epcList".into(), json!(transaction.children));
             if let Some(biz) = &transaction.biz_transaction {
                 map.insert(
                     "bizTransactionList".into(),
@@ -248,7 +312,8 @@ pub fn epcis_json(document: &EpcisDocument) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use batchmark_contracts::trace::{AssociationEvent, BatchId, Gtin, TransformationEvent};
+    use batchmark_contracts::trace::{BatchId, Gtin, Sscc};
+    use std::collections::HashSet;
 
     fn batch() -> Batch {
         Batch {
@@ -258,6 +323,33 @@ mod tests {
             expiry: None,
             quantity: 10,
         }
+    }
+
+    fn aggregation_event(serials: &[Sgtin]) -> Event {
+        Engine
+            .aggregate(&Aggregation {
+                parent: Sscc("urn:epc:id:sscc:950110.0000000001".into()),
+                children: serials.to_vec(),
+                event_time: EVENT_TIME.into(),
+            })
+            .unwrap()
+            .remove(0)
+    }
+
+    fn generated_events() -> Vec<Event> {
+        let batch = batch();
+        let serials = allocate(&batch, 3).unwrap();
+        vec![
+            object_event(&batch, &serials[..1]),
+            aggregation_event(&serials[..2]),
+            transaction_event(&serials[..1], "urn:epc:id:gdti:950110.1.400", Action::Add),
+            transformation_event(
+                &serials[..1],
+                &serials[1..2],
+                "urn:epc:id:gdti:950110.1.400",
+            ),
+            association_event("urn:epc:id:grai:950110.1.987", &serials[..2], Action::Add),
+        ]
     }
 
     #[test]
@@ -273,53 +365,13 @@ mod tests {
 
     #[test]
     fn all_event_kinds_have_required_fields() {
-        let serials = allocate(&batch(), 2).unwrap();
-        let events = vec![
-            object_event(&batch(), &serials),
-            Event::Aggregation(AggregationEvent {
-                event_time: "2026-12-02T00:00:00.000Z".into(),
-                record_time: "2026-12-02T00:00:00.000Z".into(),
-                event_id: "urn:uuid:00000000-0000-4000-8000-000000000002".into(),
-                action: Action::Add,
-                biz_step: Some("packing".into()),
-                disposition: Some("in_progress".into()),
-                parent: "urn:epc:id:sscc:950110.0000000001".into(),
-                children: vec!["urn:epc:id:sgtin:950110.1530003.1".into()],
-                read_point: None,
-                biz_location: None,
-            }),
-            Event::Transformation(TransformationEvent {
-                event_time: "2026-12-02T00:00:00.000Z".into(),
-                record_time: "2026-12-02T00:00:00.000Z".into(),
-                event_id: "urn:uuid:00000000-0000-4000-8000-000000000003".into(),
-                biz_step: Some("commissioning".into()),
-                disposition: None,
-                input_epcs: vec!["urn:epc:id:sgtin:950110.1530003.1".into()],
-                output_epcs: vec!["urn:epc:id:sgtin:950110.1530003.2".into()],
-                transformation_id: Some("urn:epc:id:gdti:950110.1".into()),
-                read_point: None,
-                biz_location: None,
-            }),
-            Event::Association(AssociationEvent {
-                event_time: "2026-12-02T00:00:00.000Z".into(),
-                record_time: "2026-12-02T00:00:00.000Z".into(),
-                event_id: "urn:uuid:00000000-0000-4000-8000-000000000004".into(),
-                action: Action::Add,
-                biz_step: Some("packing".into()),
-                disposition: None,
-                parent: "urn:epc:id:sgln:950110.1.1".into(),
-                children: vec!["urn:epc:id:sgtin:950110.1530003.1".into()],
-                read_point: None,
-                biz_location: None,
-            }),
-        ];
-        let engine = Engine;
-        let document = engine.epcis(&events, &TraceOptions::default()).unwrap();
+        let document = Engine
+            .epcis(&generated_events(), &TraceOptions::default())
+            .unwrap();
         let value = epcis_json(&document);
         assert_eq!(value["type"], "EPCISDocument");
-        let kinds: Vec<&str> = value["epcisBody"]["eventList"]
-            .as_array()
-            .unwrap()
+        let list = value["epcisBody"]["eventList"].as_array().unwrap();
+        let kinds: Vec<&str> = list
             .iter()
             .map(|event| event["type"].as_str().unwrap())
             .collect();
@@ -328,11 +380,102 @@ mod tests {
             vec![
                 "ObjectEvent",
                 "AggregationEvent",
+                "TransactionEvent",
                 "TransformationEvent",
                 "AssociationEvent"
             ]
         );
-        assert!(value["epcisBody"]["eventList"][1]["parentID"].is_string());
-        assert!(value["epcisBody"]["eventList"][2]["inputEPCList"].is_array());
+
+        let mut ids = HashSet::new();
+        for event in list {
+            for key in [
+                "type",
+                "eventTime",
+                "recordTime",
+                "eventTimeZoneOffset",
+                "eventID",
+            ] {
+                assert!(event.get(key).is_some(), "missing common field {key}");
+            }
+            assert_eq!(event["eventTime"], EVENT_TIME);
+            assert_eq!(event["eventTimeZoneOffset"], OFFSET);
+            assert!(
+                ids.insert(event["eventID"].as_str().unwrap().to_string()),
+                "duplicate eventID"
+            );
+            let required: &[&str] = match event["type"].as_str().unwrap() {
+                "ObjectEvent" => &["action", "epcList"],
+                "AggregationEvent" => &["action", "parentID", "childEPCs"],
+                "TransactionEvent" => &["action", "bizTransactionList", "epcList"],
+                "TransformationEvent" => &["inputEPCList", "outputEPCList", "transformationID"],
+                "AssociationEvent" => &["action", "parentID", "childEPCs"],
+                other => panic!("unexpected event type {other}"),
+            };
+            for key in required {
+                assert!(event.get(*key).is_some(), "missing event field {key}");
+            }
+        }
+    }
+
+    #[test]
+    fn transaction_event_matches_official_shape() {
+        let serials = allocate(&batch(), 2).unwrap();
+        let value = event_json(&transaction_event(
+            &serials,
+            "urn:epc:id:gdti:950110.1.400",
+            Action::Observe,
+        ));
+        assert_eq!(value["type"], "TransactionEvent");
+        assert_eq!(value["action"], "OBSERVE");
+        assert_eq!(value["epcList"].as_array().unwrap().len(), 2);
+        assert!(value.get("childEPCs").is_none());
+        assert!(value.get("parentID").is_none());
+        let list = value["bizTransactionList"].as_array().unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0]["type"], "desadv");
+        assert_eq!(list[0]["bizTransaction"], "urn:epc:id:gdti:950110.1.400");
+    }
+
+    #[test]
+    fn transformation_event_matches_official_shape() {
+        let serials = allocate(&batch(), 2).unwrap();
+        let value = event_json(&transformation_event(
+            &serials[..1],
+            &serials[1..2],
+            "urn:epc:id:gdti:950110.1.400",
+        ));
+        assert_eq!(value["type"], "TransformationEvent");
+        assert!(value.get("action").is_none());
+        let input = sgtin_urn(&serials[0].gtin.0, &serials[0].serial);
+        let output = sgtin_urn(&serials[1].gtin.0, &serials[1].serial);
+        assert_eq!(value["inputEPCList"][0].as_str(), Some(input.as_str()));
+        assert_eq!(value["outputEPCList"][0].as_str(), Some(output.as_str()));
+        assert_eq!(value["transformationID"], "urn:epc:id:gdti:950110.1.400");
+    }
+
+    #[test]
+    fn association_event_matches_official_shape() {
+        let serials = allocate(&batch(), 2).unwrap();
+        let value = event_json(&association_event(
+            "urn:epc:id:grai:950110.1.987",
+            &serials,
+            Action::Delete,
+        ));
+        assert_eq!(value["type"], "AssociationEvent");
+        assert_eq!(value["action"], "DELETE");
+        assert_eq!(value["parentID"], "urn:epc:id:grai:950110.1.987");
+        assert_eq!(value["childEPCs"].as_array().unwrap().len(), 2);
+        assert!(value.get("epcList").is_none());
+    }
+
+    #[test]
+    fn aggregation_event_matches_official_shape() {
+        let serials = allocate(&batch(), 2).unwrap();
+        let value = event_json(&aggregation_event(&serials));
+        assert_eq!(value["type"], "AggregationEvent");
+        assert_eq!(value["action"], "ADD");
+        assert_eq!(value["parentID"], "urn:epc:id:sscc:950110.0000000001");
+        assert_eq!(value["childEPCs"].as_array().unwrap().len(), 2);
+        assert!(value.get("epcList").is_none());
     }
 }
