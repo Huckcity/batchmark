@@ -1,0 +1,132 @@
+{
+  "schema": 2,
+  "id": "fixture-table",
+  "name": "fixture-table",
+  "label": {
+    "size": {
+      "width": 101600,
+      "height": 152400
+    },
+    "gap": 3048,
+    "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "dpi": 203,
+    "orientation": "Portrait",
+    "copies": 1
+  },
+  "root": 0,
+  "nodes": [
+    {
+      "id": 0,
+      "name": null,
+      "kind": {
+        "Group": {
+          "children": [
+            1
+          ]
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 0,
+          "y": 0
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": null,
+      "kind": {
+        "Table": {
+          "columns": [
+            {
+              "header": "SKU",
+              "field": "",
+              "width": 30000,
+              "align": "Left"
+            },
+            {
+              "header": "QTY",
+              "field": "",
+              "width": 20000,
+              "align": "Right"
+            },
+            {
+              "header": "PRICE",
+              "field": "",
+              "width": 40000,
+              "align": "Right"
+            }
+          ],
+          "rows": "${rows}",
+          "style": {
+            "font": {
+              "font": {
+                "Builtin": "A"
+              },
+              "size": 2200,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 255
+              },
+              "letter_spacing": 0,
+              "line_height_milli": 1200
+            },
+            "border": {
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 255
+              },
+              "width": 300
+            },
+            "row_height": 6000,
+            "padding": 1000,
+            "header_background": {
+              "r": 210,
+              "g": 210,
+              "b": 210,
+              "a": 255
+            }
+          },
+          "frame": {
+            "width": 90000,
+            "height": 30000
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 5000,
+          "y": 20000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "rows",
+      "kind": "Text",
+      "default": {
+        "Text": "WIDGET|4|12.50;GADGET|2|7.00;BOLT-6|10|0.25;NUT-3|25|0.10"
+      }
+    }
+  ],
+  "metadata": {}
+}

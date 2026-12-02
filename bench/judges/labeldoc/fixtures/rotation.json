@@ -1,0 +1,276 @@
+{
+  "schema": 2,
+  "id": "fixture-rotation",
+  "name": "fixture-rotation",
+  "label": {
+    "size": {
+      "width": 101600,
+      "height": 152400
+    },
+    "gap": 3048,
+    "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "dpi": 203,
+    "orientation": "Portrait",
+    "copies": 1
+  },
+  "root": 0,
+  "nodes": [
+    {
+      "id": 0,
+      "name": null,
+      "kind": {
+        "Group": {
+          "children": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 0,
+          "y": 0
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "barcode-r90",
+      "kind": {
+        "Barcode": {
+          "symbology": "Code128",
+          "data": "ROT90",
+          "gs1": false,
+          "ecc": null,
+          "module_size": 254,
+          "height": 15000,
+          "rotation": "R90",
+          "human_readable": {
+            "show": true,
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 2000,
+            "position": "Below",
+            "include_check_digit": true
+          },
+          "quiet_zone_modules": 10
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 20000,
+          "y": 10000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "barcode-r180",
+      "kind": {
+        "Barcode": {
+          "symbology": "Code128",
+          "data": "ROT180",
+          "gs1": false,
+          "ecc": null,
+          "module_size": 254,
+          "height": 15000,
+          "rotation": "R180",
+          "human_readable": {
+            "show": true,
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 2000,
+            "position": "Below",
+            "include_check_digit": true
+          },
+          "quiet_zone_modules": 10
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 60000,
+          "y": 10000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "barcode-r270",
+      "kind": {
+        "Barcode": {
+          "symbology": "Code128",
+          "data": "ROT270",
+          "gs1": false,
+          "ecc": null,
+          "module_size": 254,
+          "height": 15000,
+          "rotation": "R270",
+          "human_readable": {
+            "show": true,
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 2000,
+            "position": "Below",
+            "include_check_digit": true
+          },
+          "quiet_zone_modules": 10
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 20000,
+          "y": 70000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 4,
+      "name": "text-r90",
+      "kind": {
+        "Text": {
+          "text": "R90",
+          "style": {
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 3000,
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 255
+            },
+            "letter_spacing": 0,
+            "line_height_milli": 1200
+          },
+          "align": "Left",
+          "vertical_align": "Top",
+          "wrap": "Word",
+          "overflow": "Clip",
+          "max_lines": null,
+          "frame": null
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 65000,
+          "y": 30000
+        },
+        "rotate": "R90"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 5,
+      "name": "text-r180",
+      "kind": {
+        "Text": {
+          "text": "R180",
+          "style": {
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 3000,
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 255
+            },
+            "letter_spacing": 0,
+            "line_height_milli": 1200
+          },
+          "align": "Left",
+          "vertical_align": "Top",
+          "wrap": "Word",
+          "overflow": "Clip",
+          "max_lines": null,
+          "frame": null
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 65000,
+          "y": 45000
+        },
+        "rotate": "R180"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 6,
+      "name": "text-r270",
+      "kind": {
+        "Text": {
+          "text": "R270",
+          "style": {
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 3000,
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 255
+            },
+            "letter_spacing": 0,
+            "line_height_milli": 1200
+          },
+          "align": "Left",
+          "vertical_align": "Top",
+          "wrap": "Word",
+          "overflow": "Clip",
+          "max_lines": null,
+          "frame": null
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 65000,
+          "y": 60000
+        },
+        "rotate": "R270"
+      },
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "variables": [],
+  "metadata": {}
+}

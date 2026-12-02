@@ -1,0 +1,115 @@
+{
+  "schema": 2,
+  "id": "fixture-barcode",
+  "name": "fixture-barcode",
+  "label": {
+    "size": {
+      "width": 101600,
+      "height": 152400
+    },
+    "gap": 3048,
+    "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "dpi": 203,
+    "orientation": "Portrait",
+    "copies": 1
+  },
+  "root": 0,
+  "nodes": [
+    {
+      "id": 0,
+      "name": null,
+      "kind": {
+        "Group": {
+          "children": [
+            1,
+            2
+          ]
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 0,
+          "y": 0
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "code128",
+      "kind": {
+        "Barcode": {
+          "symbology": "Code128",
+          "data": "ABC-12345",
+          "gs1": false,
+          "ecc": null,
+          "module_size": 254,
+          "height": 15000,
+          "rotation": "None",
+          "human_readable": {
+            "show": true,
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 2000,
+            "position": "Below",
+            "include_check_digit": true
+          },
+          "quiet_zone_modules": 10
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 10000,
+          "y": 10000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "ean13",
+      "kind": {
+        "Barcode": {
+          "symbology": "Ean13",
+          "data": "9781861972712",
+          "gs1": false,
+          "ecc": null,
+          "module_size": 330,
+          "height": 15000,
+          "rotation": "None",
+          "human_readable": {
+            "show": true,
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 2000,
+            "position": "Below",
+            "include_check_digit": true
+          },
+          "quiet_zone_modules": 10
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 10000,
+          "y": 40000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "variables": [],
+  "metadata": {}
+}

@@ -2,6 +2,7 @@
 //! W3 replaces it with real font handling.
 
 use crate::fill_rect;
+use batchmark_contracts::label::Rotation;
 use batchmark_contracts::render::Raster;
 
 const GLYPHS: &[(char, [u8; 7])] = &[
@@ -288,33 +289,86 @@ fn glyph(character: char) -> [u8; 7] {
         ])
 }
 
+/// Device pixels per font pixel for a requested text size in dots. Glyphs are 7 pixels tall.
+pub fn scale_for(size_px: u32) -> i32 {
+    (size_px / 7).max(1) as i32
+}
+
+/// Bounding box of `text` in device pixels for the given scale. The trailing inter-character gap is
+/// excluded so the box is the ink extent (it can be zero for an empty string).
+pub fn extent(text: &str, scale: i32) -> (i32, i32) {
+    let scale = scale.max(1);
+    let mut longest = 0usize;
+    let mut current = 0usize;
+    let mut lines = 1usize;
+    for character in text.chars() {
+        match character {
+            '\n' => {
+                longest = longest.max(current);
+                current = 0;
+                lines += 1;
+            }
+            '\r' => {}
+            _ => current += 1,
+        }
+    }
+    longest = longest.max(current);
+    let width = if longest == 0 {
+        0
+    } else {
+        (longest * 6 - 1) as i32 * scale
+    };
+    (width, lines as i32 * 8 * scale)
+}
+
 /// Draw text with a 5x7 glyph cell scaled by `scale` device pixels per font pixel.
 pub fn draw_text(raster: &mut Raster, text: &str, x: i32, y: i32, scale: i32, value: u8) {
+    draw_text_rotated(raster, text, x, y, scale, value, Rotation::None);
+}
+
+/// Draw text, rotating the laid-out box in place around its top-left corner. `x`/`y` remain the
+/// top-left of the (possibly rotated) box: R90/R270 swap the box dimensions, R180 keeps them.
+pub fn draw_text_rotated(
+    raster: &mut Raster,
+    text: &str,
+    x: i32,
+    y: i32,
+    scale: i32,
+    value: u8,
+    rotation: Rotation,
+) {
     let scale = scale.max(1);
-    let mut cursor_x = x;
-    let mut cursor_y = y;
+    let (box_width, box_height) = extent(text, scale);
+    let mut line = 0i32;
+    let mut column = 0i32;
     for character in text.chars() {
-        if character == '\n' {
-            cursor_x = x;
-            cursor_y += 8 * scale;
-            continue;
+        match character {
+            '\n' => {
+                line += 1;
+                column = 0;
+                continue;
+            }
+            '\r' => continue,
+            _ => {}
         }
         let rows = glyph(character);
         for (row, bits) in rows.iter().enumerate() {
-            for column in 0..5 {
-                if bits & (1 << (4 - column)) != 0 {
-                    fill_rect(
-                        raster,
-                        cursor_x + column * scale,
-                        cursor_y + row as i32 * scale,
-                        scale,
-                        scale,
-                        value,
-                    );
+            for cell in 0..5 {
+                if bits & (1 << (4 - cell)) == 0 {
+                    continue;
                 }
+                let gx = column * 6 * scale + cell * scale;
+                let gy = line * 8 * scale + row as i32 * scale;
+                let (dx, dy) = match rotation {
+                    Rotation::None => (gx, gy),
+                    Rotation::R90 => (box_height - gy - scale, gx),
+                    Rotation::R180 => (box_width - gx - scale, box_height - gy - scale),
+                    Rotation::R270 => (gy, box_width - gx - scale),
+                };
+                fill_rect(raster, x + dx, y + dy, scale, scale, value);
             }
         }
-        cursor_x += 6 * scale;
+        column += 1;
     }
 }
 

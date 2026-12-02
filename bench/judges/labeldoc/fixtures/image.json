@@ -1,0 +1,126 @@
+{
+  "schema": 2,
+  "id": "fixture-image",
+  "name": "fixture-image",
+  "label": {
+    "size": {
+      "width": 101600,
+      "height": 152400
+    },
+    "gap": 3048,
+    "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "dpi": 203,
+    "orientation": "Portrait",
+    "copies": 1
+  },
+  "root": 0,
+  "nodes": [
+    {
+      "id": 0,
+      "name": null,
+      "kind": {
+        "Group": {
+          "children": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 0,
+          "y": 0
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "contain",
+      "kind": {
+        "Image": {
+          "source": {
+            "File": "bench/judges/labeldoc/fixtures/logo.png"
+          },
+          "fit": "Contain",
+          "dither": "Threshold",
+          "frame": {
+            "width": 30000,
+            "height": 20000
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 10000,
+          "y": 10000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "stretch",
+      "kind": {
+        "Image": {
+          "source": {
+            "File": "bench/judges/labeldoc/fixtures/logo.png"
+          },
+          "fit": "Stretch",
+          "dither": "Threshold",
+          "frame": {
+            "width": 30000,
+            "height": 20000
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 10000,
+          "y": 45000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "cover",
+      "kind": {
+        "Image": {
+          "source": {
+            "File": "bench/judges/labeldoc/fixtures/logo.png"
+          },
+          "fit": "Cover",
+          "dither": "FloydSteinberg",
+          "frame": {
+            "width": 30000,
+            "height": 20000
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 10000,
+          "y": 80000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "variables": [],
+  "metadata": {}
+}

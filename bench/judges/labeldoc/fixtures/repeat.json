@@ -1,0 +1,179 @@
+{
+  "schema": 2,
+  "id": "fixture-repeat",
+  "name": "fixture-repeat",
+  "label": {
+    "size": {
+      "width": 101600,
+      "height": 152400
+    },
+    "gap": 3048,
+    "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "dpi": 203,
+    "orientation": "Portrait",
+    "copies": 1
+  },
+  "root": 0,
+  "nodes": [
+    {
+      "id": 0,
+      "name": null,
+      "kind": {
+        "Group": {
+          "children": [
+            1,
+            2
+          ]
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 0,
+          "y": 0
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": null,
+      "kind": {
+        "Repeat": {
+          "count": "${count}",
+          "child": 3,
+          "direction": "Horizontal",
+          "gap": 3000
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 5000,
+          "y": 10000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": null,
+      "kind": {
+        "Repeat": {
+          "count": "${count}",
+          "child": 4,
+          "direction": "Vertical",
+          "gap": 2000
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 5000,
+          "y": 50000
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": null,
+      "kind": {
+        "Text": {
+          "text": "BOX",
+          "style": {
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 3000,
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 255
+            },
+            "letter_spacing": 0,
+            "line_height_milli": 1200
+          },
+          "align": "Left",
+          "vertical_align": "Top",
+          "wrap": "Word",
+          "overflow": "Clip",
+          "max_lines": null,
+          "frame": null
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 0,
+          "y": 0
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 4,
+      "name": null,
+      "kind": {
+        "Text": {
+          "text": "LOT",
+          "style": {
+            "font": {
+              "Builtin": "A"
+            },
+            "size": 3000,
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "color": {
+              "r": 0,
+              "g": 0,
+              "b": 0,
+              "a": 255
+            },
+            "letter_spacing": 0,
+            "line_height_milli": 1200
+          },
+          "align": "Left",
+          "vertical_align": "Top",
+          "wrap": "Word",
+          "overflow": "Clip",
+          "max_lines": null,
+          "frame": null
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": 0,
+          "y": 0
+        },
+        "rotate": "None"
+      },
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "count",
+      "kind": "Number",
+      "default": {
+        "Number": 3
+      }
+    }
+  ],
+  "metadata": {}
+}
