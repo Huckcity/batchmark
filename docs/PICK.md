@@ -28,7 +28,10 @@ domain purchase is Adam's call, as are live Stripe objects).
 no EU-FMD compliance or certification claims. Regulated pharma serialisation packs are post-M3
 backlog, not part of the first paid wedge. The first paid wedge is **SMB manufacturers, food
 producers and 3PLs: GS1-correct labels printed from a browser, from CSV and from an API, including
-ZPL output.** Verification output is advisory (see J5, §6), never a certification.
+ZPL output.** Verification output is advisory (see J5, §6), never a certification. **Labels only
+(decided by Adam, 2 Dec 2026):** imposition, RIP/colour management and print-production workflow
+are out of scope. Batchmark designs, validates, renders and prints labels; it does not prepare
+artwork for a press.
 
 ## 2. Demand (step A)
 
@@ -103,22 +106,22 @@ Split it:
 
 | Intent | Keywords | Searches/mo | CPC | Role |
 |---|---|---:|---|---|
-| **Paid (buyers)** | barcode label software 880; variable data printing 390; food traceability 480; imposition 590; rip 2,400; barcode verifier 30; pharma serialisation 30; EPCIS <10 | **4,800** | 7.95 / 13.10 / 59.41 / 4.55 / 1.97 / 10.81 | market size |
+| **Paid (buyers)** | barcode label software 880; variable data printing 390; food traceability 480; barcode verifier 30; pharma serialisation 30; EPCIS <10 | **1,810** | 7.95 / 13.10 / 59.41 / 10.81 | market size |
 | **Free / acquisition** | gs1 barcode generator 3,600; label design software 1,600; label printing software 2,400; zpl printer software 10; food label maker 40 | **7,650** | 2.28–3.88 | free-tier funnel, not market size |
 
-**Does paid intent clear the bar? Yes, at 4,800 — but only because print production is in scope.**
-Without imposition + RIP (2,990), paid intent is **1,810/mo and does not clear 2,000**. That is the
-main demand risk and it is why the product deliberately includes print production (imposition,
-RIP/driver output, print automation) rather than being a label designer. Against the doubled
-4,000 bar it clears at 4,800 — marginal; recorded as a risk, not presented as a comfortable pass.
-The free-intent 7,650 is acquisition traffic: it justifies no-signup tools (GS1 checker, ZPL
-viewer, browser designer) and the free tier, and it is never counted as buyers.
+**Does paid intent clear the bar? No: 1,810/mo, about 10% under the 2,000 bar.** Imposition and RIP
+were in the first draft of this count; they are out of the product (labels only), so they are out
+of the count. **Adam accepted the miss on 2 Dec 2026** (option 1 of the checkpoint-1 review)
+because (a) the 7,650/mo free-intent traffic is a real, searchable acquisition funnel for the free
+tier, and (b) the paid keywords carry genuine buyer CPCs (7.95, 13.10, 59.41, 10.81), not
+consumer curiosity. This is a recorded exception to the volume bar, not a redefined bar. The 2×
+engineering-standards bar (4,000) is not met and is not claimed.
 
 ### Clusters and verdicts
 
 | Cluster | Software-intent searches/mo | CPC evidence | Verdict |
 |---|---:|---|---|
-| **Labelling / product ID / traceability** | 4,800 paid (7,650 free/acquisition) | 7.95, 13.10, 10.81, 59.41, 4.55 | **PICK** |
+| **Labelling / product ID / traceability** | 1,810 paid (7,650 free/acquisition) | 7.95, 13.10, 10.81, 59.41 | **PICK — accepted below bar by Adam, 2 Dec 2026** |
 | E-invoicing / PEPPOL | 17,000 | 6.61, 6.65, 9.24 | Reject: duplicate core (see §5) |
 | Payroll / HR / payslips | 53,690 | 52.57, 86.45 | Reject: crowded, liability, no judged moat |
 | WMS, CMMS, LIMS, construction estimating, claims | 15,300–18,100 each | 6.18–32.16 | Reject: no independent oracle; workflow SaaS, not engines |
@@ -130,6 +133,9 @@ viewer, browser designer) and the free tier, and it is never counted as buyers.
 | DMARC / email auth | 2,430 | 5.40 | Reject: single engine, not a platform |
 | COBOL | 1,000 | 2.66 | Reject: below bar |
 | Nutrition / recipe / food-label maker | 1,110 | 4.48–30.23 | Reject: below bar |
+
+Imposition (590/mo) and RIP (2,400/mo) stay in the raw keyword table but are **excluded from the
+product and from the paid-intent count**: labels only (Adam, 2 Dec 2026).
 
 ## 3. Incumbents and prices (step B)
 
