@@ -144,6 +144,13 @@ PAYLOADS = {
         "x" * 120,
         "y" * 260,
     ],
+    "data-matrix": [
+        "hello",
+        "lot123",
+        "batch",
+        "0123456789012345",
+        "2026-12-02",
+    ],
 }
 
 # zint barcode ids and the reference payload for "the same data".
@@ -161,6 +168,7 @@ ZINT_CODE = {
     "codabar": "18",
     "msi": "47",
     "qr": "58",
+    "data-matrix": "71",
 }
 
 # zint expects the data without a pre-computed check digit for these symbologies.
@@ -169,10 +177,13 @@ ZINT_TRIM = {
     "itf-14": 13,
 }
 
-# QR reference must use the same ECC level as the engine default (Low).
-ZINT_SECURE = {"qr": "1"}
+# Reference options: QR uses the engine's default ECC (Low); Data Matrix is square-only here.
+ZINT_EXTRA = {
+    "qr": ["--secure", "1"],
+    "data-matrix": ["--square"],
+}
 
-TWO_DIMENSIONAL = {"qr"}
+TWO_DIMENSIONAL = {"qr", "data-matrix"}
 DEGRADATIONS = ["blur", "contrast", "rotate"]
 PARITY_TOLERANCE = 0.02
 
@@ -275,8 +286,7 @@ def render_reference(name, data, path):
         "-o",
         path,
     ]
-    if name in ZINT_SECURE:
-        command += ["--secure", ZINT_SECURE[name]]
+    command += ZINT_EXTRA.get(name, [])
     result = lib.run(command)
     if result.returncode != 0:
         raise RuntimeError(f"zint {code} {reference!r}: {result.stderr.strip()}")

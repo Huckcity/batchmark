@@ -29,6 +29,7 @@ pub const SUPPORTED: &[Symbology] = &[
     Symbology::UpcE,
     Symbology::Codabar,
     Symbology::Qr,
+    Symbology::DataMatrix,
 ];
 
 impl SymbologyEngine for Engine {
@@ -62,6 +63,7 @@ pub fn encode(request: &EncodeRequest<'_>) -> Result<Symbol> {
         Symbology::Codabar => codabar(request),
         Symbology::Msi => msi(request),
         Symbology::Qr => qr(request),
+        Symbology::DataMatrix => data_matrix(request),
         other => Err(Error::Unsupported(format!(
             "{} is not implemented yet",
             other.name()
@@ -1024,6 +1026,344 @@ fn msi(request: &EncodeRequest<'_>) -> Result<Symbol> {
 }
 
 // -------------------------------------------------------------------------------------------
+// Data Matrix ECC200 (ASCII mode; square single-block sizes 10x10 to 48x48)
+// -------------------------------------------------------------------------------------------
+
+/// Square ECC200 sizes with a single Reed-Solomon block: `(data codewords, error codewords,
+/// data-region dimension including finder/clock, regions per axis)`.
+///
+/// Sizes with more than 255 total codewords need interleaved RS blocks; those are out of scope
+/// and are rejected with `InvalidInput` rather than mis-encoded.
+const DM_SYMBOLS: [(u8, u8, u8, u8); 14] = [
+    (3, 5, 10, 1),
+    (5, 7, 12, 1),
+    (8, 10, 14, 1),
+    (12, 12, 16, 1),
+    (18, 14, 18, 1),
+    (22, 18, 20, 1),
+    (30, 20, 22, 1),
+    (36, 24, 24, 1),
+    (44, 28, 26, 1),
+    (62, 36, 16, 2),
+    (86, 42, 18, 2),
+    (114, 48, 20, 2),
+    (144, 56, 22, 2),
+    (174, 68, 24, 2),
+];
+
+/// ECC200 ASCII-mode encoding (ISO/IEC 16022 mode 1), with digit-pair compaction.
+fn dm_ascii(data: &[u8]) -> Vec<u8> {
+    let mut codewords = Vec::with_capacity(data.len());
+    let mut index = 0usize;
+    while index < data.len() {
+        let byte = data[index];
+        if byte.is_ascii_digit() && index + 1 < data.len() && data[index + 1].is_ascii_digit() {
+            let pair = (byte - b'0') as u16 * 10 + (data[index + 1] - b'0') as u16;
+            codewords.push((130 + pair) as u8);
+            index += 2;
+        } else if byte <= 127 {
+            codewords.push(byte + 1);
+            index += 1;
+        } else {
+            codewords.push(235); // upper shift
+            codewords.push(byte - 128 + 1);
+            index += 1;
+        }
+    }
+    codewords
+}
+
+/// Pad to capacity with the 253-state randomising algorithm.
+fn dm_pad(codewords: &mut Vec<u8>, capacity: usize) {
+    if codewords.len() >= capacity {
+        return;
+    }
+    codewords.push(129);
+    while codewords.len() < capacity {
+        let position = codewords.len() + 1;
+        let value = ((149 * position) % 253) + 1;
+        let mut pad = 129 + value;
+        if pad > 254 {
+            pad -= 254;
+        }
+        codewords.push(pad as u8);
+    }
+}
+
+struct DmPlacement {
+    rows: usize,
+    cols: usize,
+    cells: Vec<Option<bool>>,
+}
+
+impl DmPlacement {
+    fn new(rows: usize, cols: usize) -> Self {
+        Self {
+            rows,
+            cols,
+            cells: vec![None; rows * cols],
+        }
+    }
+
+    /// Place one bit; ECC200 wraps placements that fall outside the data area.
+    fn set(&mut self, row: isize, col: isize, bit: bool) {
+        let mut row = row;
+        let mut col = col;
+        if row < 0 {
+            row += self.rows as isize;
+            col += 4 - ((self.rows + 4) % 8) as isize;
+        }
+        if col < 0 {
+            col += self.cols as isize;
+            row += 4 - ((self.cols + 4) % 8) as isize;
+        }
+        debug_assert!(row >= 0 && col >= 0);
+        let index = row as usize * self.cols + col as usize;
+        self.cells[index] = Some(bit);
+    }
+
+    fn mark(&mut self, row: usize, col: usize, bit: bool) {
+        self.cells[row * self.cols + col] = Some(bit);
+    }
+
+    fn is_empty(&self, row: usize, col: usize) -> bool {
+        self.cells[row * self.cols + col].is_none()
+    }
+
+    fn bit(&self, row: usize, col: usize) -> bool {
+        self.cells[row * self.cols + col].unwrap_or(false)
+    }
+}
+
+struct DmBits<'a> {
+    codewords: &'a [u8],
+    offset: usize,
+}
+
+impl DmBits<'_> {
+    fn next(&mut self) -> bool {
+        let index = self.offset / 8;
+        let bit = if index >= self.codewords.len() {
+            false
+        } else {
+            (self.codewords[index] >> (7 - self.offset % 8)) & 1 == 1
+        };
+        self.offset += 1;
+        bit
+    }
+}
+
+fn dm_corner1(bits: &mut DmBits<'_>, placement: &mut DmPlacement) {
+    let rows = placement.rows as isize;
+    let cols = placement.cols as isize;
+    for offset in 0..3 {
+        let bit = bits.next();
+        placement.set(rows - 1, offset, bit);
+    }
+    for offset in 0..2 {
+        let bit = bits.next();
+        placement.set(0, cols - 2 + offset, bit);
+    }
+    for offset in 0..3 {
+        let bit = bits.next();
+        placement.set(offset + 1, cols - 1, bit);
+    }
+}
+
+fn dm_corner2(bits: &mut DmBits<'_>, placement: &mut DmPlacement) {
+    let rows = placement.rows as isize;
+    let cols = placement.cols as isize;
+    for offset in 0..3 {
+        let bit = bits.next();
+        placement.set(rows - 3 + offset, 0, bit);
+    }
+    for offset in 0..4 {
+        let bit = bits.next();
+        placement.set(0, cols - 4 + offset, bit);
+    }
+    let bit = bits.next();
+    placement.set(1, cols - 1, bit);
+}
+
+fn dm_corner3(bits: &mut DmBits<'_>, placement: &mut DmPlacement) {
+    let rows = placement.rows as isize;
+    let cols = placement.cols as isize;
+    for offset in 0..3 {
+        let bit = bits.next();
+        placement.set(rows - 3 + offset, 0, bit);
+    }
+    for offset in 0..2 {
+        let bit = bits.next();
+        placement.set(0, cols - 2 + offset, bit);
+    }
+    for offset in 0..3 {
+        let bit = bits.next();
+        placement.set(offset + 1, cols - 1, bit);
+    }
+}
+
+fn dm_corner4(bits: &mut DmBits<'_>, placement: &mut DmPlacement) {
+    let rows = placement.rows as isize;
+    let cols = placement.cols as isize;
+    let bit = bits.next();
+    placement.set(rows - 1, 0, bit);
+    let bit = bits.next();
+    placement.set(rows - 1, cols - 1, bit);
+    for offset in 0..3 {
+        let bit = bits.next();
+        placement.set(0, cols - 3 + offset, bit);
+    }
+    for offset in 0..3 {
+        let bit = bits.next();
+        placement.set(1, cols - 3 + offset, bit);
+    }
+}
+
+fn dm_utah(bits: &mut DmBits<'_>, placement: &mut DmPlacement, row: isize, col: isize) {
+    for (offset_row, offset_col) in [
+        (-2, -2),
+        (-2, -1),
+        (-1, -2),
+        (-1, -1),
+        (-1, 0),
+        (0, -2),
+        (0, -1),
+        (0, 0),
+    ] {
+        let bit = bits.next();
+        placement.set(row + offset_row, col + offset_col, bit);
+    }
+}
+
+fn dm_place(placement: &mut DmPlacement, codewords: &[u8]) {
+    let rows = placement.rows as isize;
+    let cols = placement.cols as isize;
+    let mut bits = DmBits {
+        codewords,
+        offset: 0,
+    };
+    let mut row: isize = 4;
+    let mut col: isize = 0;
+    loop {
+        if row == rows && col == 0 {
+            dm_corner1(&mut bits, placement);
+        } else if row == rows - 2 && col == 0 && cols % 4 != 0 {
+            dm_corner2(&mut bits, placement);
+        } else if row == rows - 2 && col == 0 && cols % 8 == 4 {
+            dm_corner3(&mut bits, placement);
+        } else if row == rows + 4 && col == 2 && cols % 8 == 0 {
+            dm_corner4(&mut bits, placement);
+        }
+
+        loop {
+            if row < rows && col >= 0 && placement.is_empty(row as usize, col as usize) {
+                dm_utah(&mut bits, placement, row, col);
+            }
+            row -= 2;
+            col += 2;
+            if row < 0 || col >= cols {
+                break;
+            }
+        }
+        row += 1;
+        col += 3;
+
+        loop {
+            if row >= 0 && col < cols && placement.is_empty(row as usize, col as usize) {
+                dm_utah(&mut bits, placement, row, col);
+            }
+            row += 2;
+            col -= 2;
+            if row >= rows || col < 0 {
+                break;
+            }
+        }
+        row += 3;
+        col += 1;
+        if row >= rows && col >= cols {
+            break;
+        }
+    }
+
+    // ECC200's fixed 2x2 corner pattern when the last codeword does not fill it.
+    if placement.is_empty(placement.rows - 1, placement.cols - 1) {
+        placement.mark(placement.rows - 1, placement.cols - 1, true);
+        placement.mark(placement.rows - 2, placement.cols - 2, true);
+    }
+}
+
+fn data_matrix(request: &EncodeRequest<'_>) -> Result<Symbol> {
+    let data = request.data;
+    if data.is_empty() {
+        return Err(Error::InvalidInput("empty Data Matrix payload".into()));
+    }
+    let mut codewords = dm_ascii(data);
+    let spec = DM_SYMBOLS
+        .iter()
+        .copied()
+        .find(|(capacity, _, _, _)| codewords.len() <= *capacity as usize)
+        .ok_or_else(|| {
+            Error::InvalidInput(format!(
+                "Data Matrix payload needs {} codewords; single-block ECC200 sizes hold at most 174",
+                codewords.len()
+            ))
+        })?;
+    let (data_capacity, ec_capacity, region_dim, regions) = spec;
+    dm_pad(&mut codewords, data_capacity as usize);
+
+    let gf = Gf::new(0x12d);
+    let ec = rs_encode(&codewords, ec_capacity as usize, 2, &gf);
+    let mut stream = codewords;
+    stream.extend_from_slice(&ec);
+
+    let data_dim = (region_dim as usize - 2) * regions as usize;
+    let mut placement = DmPlacement::new(data_dim, data_dim);
+    dm_place(&mut placement, &stream);
+
+    let size = region_dim as usize * regions as usize;
+    let mut grid = ModuleGrid::new(size as u16, size as u16);
+    for region_row in 0..regions as usize {
+        for region_col in 0..regions as usize {
+            let origin_y = region_row * region_dim as usize;
+            let origin_x = region_col * region_dim as usize;
+            for y in 0..region_dim as usize {
+                for x in 0..region_dim as usize {
+                    let dark = if y == 0 {
+                        x % 2 == 0
+                    } else if y + 1 == region_dim as usize || x == 0 {
+                        true
+                    } else if x + 1 == region_dim as usize {
+                        y % 2 == 1
+                    } else {
+                        false
+                    };
+                    if dark {
+                        grid.set((origin_x + x) as u16, (origin_y + y) as u16, true);
+                    }
+                }
+            }
+            for y in 0..data_dim / regions as usize {
+                for x in 0..data_dim / regions as usize {
+                    let global_row = region_row * (data_dim / regions as usize) + y;
+                    let global_col = region_col * (data_dim / regions as usize) + x;
+                    if placement.bit(global_row, global_col) {
+                        grid.set((origin_x + 1 + x) as u16, (origin_y + 1 + y) as u16, true);
+                    }
+                }
+            }
+        }
+    }
+
+    Ok(Symbol {
+        symbology: request.symbology,
+        grid,
+        quiet_zone: quiet_zone(request, 1),
+        payload: data.to_vec(),
+        human_readable: Some(String::from_utf8_lossy(data).into_owned()),
+    })
+}
+
+// -------------------------------------------------------------------------------------------
 // QR Code (byte mode, versions 1-10, ECC L/M/Q/H)
 // -------------------------------------------------------------------------------------------
 
@@ -1135,7 +1475,8 @@ struct Gf {
 }
 
 impl Gf {
-    fn new() -> Self {
+    /// Build the field for a primitive polynomial of degree 8 with generator x = 2.
+    fn new(polynomial: u16) -> Self {
         let mut exp = [0u8; 256];
         let mut log = [0u8; 256];
         let mut value: u16 = 1;
@@ -1144,7 +1485,7 @@ impl Gf {
             log[value as usize] = index as u8;
             value <<= 1;
             if value & 0x100 != 0 {
-                value ^= 0x11d;
+                value ^= polynomial;
             }
         }
         Self { exp, log }
@@ -1159,10 +1500,10 @@ impl Gf {
     }
 }
 
-fn rs_generator(degree: usize, gf: &Gf) -> Vec<u8> {
+fn rs_generator(degree: usize, first_root: u8, gf: &Gf) -> Vec<u8> {
     let mut generator = vec![0u8; degree];
     generator[degree - 1] = 1;
-    let mut root: u8 = 1;
+    let mut root: u8 = first_root;
     for _ in 0..degree {
         for index in 0..degree {
             generator[index] = gf.multiply(generator[index], root);
@@ -1175,8 +1516,8 @@ fn rs_generator(degree: usize, gf: &Gf) -> Vec<u8> {
     generator
 }
 
-fn rs_encode(data: &[u8], ec_codewords: usize, gf: &Gf) -> Vec<u8> {
-    let generator = rs_generator(ec_codewords, gf);
+fn rs_encode(data: &[u8], ec_codewords: usize, first_root: u8, gf: &Gf) -> Vec<u8> {
+    let generator = rs_generator(ec_codewords, first_root, gf);
     let mut remainder = vec![0u8; ec_codewords];
     for &byte in data {
         let factor = byte ^ remainder[0];
@@ -1194,18 +1535,18 @@ fn qr_interleaved_codewords(version: usize, ecc: EccLevel, data: &[u8]) -> Vec<u
         QR_BLOCKS[version - 1][ecc_index(ecc)];
     let mut blocks: Vec<(Vec<u8>, Vec<u8>)> =
         Vec::with_capacity(group1_blocks as usize + group2_blocks as usize);
-    let gf = Gf::new();
+    let gf = Gf::new(0x11d);
     let mut offset = 0usize;
     for _ in 0..group1_blocks {
         let block = data[offset..offset + group1_data as usize].to_vec();
         offset += group1_data as usize;
-        let ec = rs_encode(&block, ec_len as usize, &gf);
+        let ec = rs_encode(&block, ec_len as usize, 1, &gf);
         blocks.push((block, ec));
     }
     for _ in 0..group2_blocks {
         let block = data[offset..offset + group2_data as usize].to_vec();
         offset += group2_data as usize;
-        let ec = rs_encode(&block, ec_len as usize, &gf);
+        let ec = rs_encode(&block, ec_len as usize, 1, &gf);
         blocks.push((block, ec));
     }
 
@@ -1798,6 +2139,116 @@ mod tests {
     }
 
     #[test]
+    fn data_matrix_ascii_mode_uses_the_smallest_fitting_size() {
+        let hello = request(Symbology::DataMatrix, b"HELLO");
+        assert_eq!(hello.grid.width, 12);
+        assert_eq!(hello.grid.height, 12);
+        assert_eq!(hello.human_readable.as_deref(), Some("HELLO"));
+        // Sixteen digits compress to eight codewords, exactly filling 14x14.
+        assert_eq!(
+            request(Symbology::DataMatrix, b"0123456789012345")
+                .grid
+                .width,
+            14
+        );
+        assert_eq!(request(Symbology::DataMatrix, &[b'a'; 30]).grid.width, 22);
+        assert_eq!(request(Symbology::DataMatrix, &[b'a'; 31]).grid.width, 24);
+        // 45 single-byte codewords need the first 2x2-region symbol.
+        assert_eq!(request(Symbology::DataMatrix, &[b'a'; 45]).grid.width, 32);
+        assert_eq!(request(Symbology::DataMatrix, &[b'a'; 100]).grid.width, 40);
+        assert!(encode_with(Symbology::DataMatrix, b"", EncodeOptions::default()).is_err());
+        assert!(encode_with(
+            Symbology::DataMatrix,
+            &[b'a'; 175],
+            EncodeOptions::default()
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn data_matrix_size_selection_covers_all_single_block_sizes() {
+        let cases = [
+            (3usize, 10u16),
+            (5, 12),
+            (8, 14),
+            (12, 16),
+            (18, 18),
+            (22, 20),
+            (30, 22),
+            (36, 24),
+            (44, 26),
+            (62, 32),
+            (86, 36),
+            (114, 40),
+            (144, 44),
+            (174, 48),
+        ];
+        for (capacity, size) in cases {
+            let symbol = request(Symbology::DataMatrix, &vec![b'a'; capacity]);
+            assert_eq!(symbol.grid.width, size, "capacity {capacity}");
+            assert_eq!(symbol.grid.height, size, "capacity {capacity}");
+        }
+    }
+
+    #[test]
+    fn data_matrix_matches_the_zint_reference() {
+        // zint 2.15.0 `-b 71 --data hello --square --dump`, 12x12.
+        const REFERENCE: [&str; 12] = [
+            "101010101010",
+            "101101101011",
+            "110001101100",
+            "111011001001",
+            "110100000000",
+            "111110010111",
+            "111110100110",
+            "100101101111",
+            "101100010110",
+            "101011010101",
+            "110101100010",
+            "111111111111",
+        ];
+        let symbol = request(Symbology::DataMatrix, b"hello");
+        for (y, expected) in REFERENCE.iter().enumerate() {
+            let row: String = (0..12u16)
+                .map(|x| {
+                    if symbol.grid.get(x, y as u16) {
+                        '1'
+                    } else {
+                        '0'
+                    }
+                })
+                .collect();
+            assert_eq!(&row, expected, "row {y}");
+        }
+    }
+
+    #[test]
+    fn data_matrix_encodes_extended_bytes() {
+        let symbol = request(Symbology::DataMatrix, &[0xff, 0x00, 0x80]);
+        // 0xff and 0x80 each take an upper-shift pair, so five codewords fit 12x12.
+        assert_eq!(symbol.grid.width, 12);
+        assert_eq!(symbol.payload, vec![0xff, 0x00, 0x80]);
+    }
+
+    #[test]
+    fn data_matrix_finders_and_clock_tracks_are_drawn() {
+        let symbol = request(Symbology::DataMatrix, b"HELLO");
+        // Left column and bottom row are solid dark; the top row and right column alternate.
+        for y in 0..12 {
+            assert!(symbol.grid.get(0, y), "left finder at {y}");
+        }
+        for x in 0..12 {
+            assert!(symbol.grid.get(x, 11), "bottom finder at {x}");
+        }
+        for x in 0..12 {
+            assert_eq!(symbol.grid.get(x, 0), x % 2 == 0, "top clock at {x}");
+        }
+        for y in 0..12 {
+            assert_eq!(symbol.grid.get(11, y), y % 2 == 1, "right clock at {y}");
+        }
+    }
+
+    #[test]
     fn qr_version_selection_follows_byte_capacity() {
         let cases = [
             (17usize, 21u16),
@@ -1888,12 +2339,7 @@ mod tests {
 
     #[test]
     fn unimplemented_symbologies_are_unsupported() {
-        for symbology in [
-            Symbology::Pdf417,
-            Symbology::Aztec,
-            Symbology::DataMatrix,
-            Symbology::MaxiCode,
-        ] {
+        for symbology in [Symbology::Pdf417, Symbology::Aztec, Symbology::MaxiCode] {
             let result = encode_with(symbology, b"x", EncodeOptions::default());
             assert!(
                 matches!(result, Err(Error::Unsupported(_))),
