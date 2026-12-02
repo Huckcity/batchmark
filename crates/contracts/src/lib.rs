@@ -10,7 +10,7 @@
 //!   note in `docs/CHARTER.md`.
 //! - Every geometry value is exact integer micrometres or device dots. No floats in the IR.
 
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 
 pub mod diagnostic;
 pub mod engine;
@@ -44,8 +44,8 @@ pub use symbology::{
     Symbology,
 };
 pub use trace::{
-    Action, Aggregation, AggregationEvent, Batch, BatchId, EpcisDocument, Event, Gtin, ObjectEvent,
-    Sgtin, Sscc, TraceOptions, TransactionEvent,
+    Action, Aggregation, AggregationEvent, AssociationEvent, Batch, BatchId, EpcisDocument, Event,
+    Gtin, ObjectEvent, Sgtin, Sscc, TraceOptions, TransactionEvent, TransformationEvent,
 };
 pub use units::{Dots, Dpi, Margin, Microns, Point, Rect, Size};
 pub use verify::{

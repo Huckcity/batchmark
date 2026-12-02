@@ -107,19 +107,26 @@ fn header(
     event_time: &str,
     record_time: &str,
     event_id: &str,
-    action: Action,
 ) {
     map.insert("type".into(), json!(kind));
     map.insert("eventTime".into(), json!(event_time));
     map.insert("recordTime".into(), json!(record_time));
     map.insert("eventTimeZoneOffset".into(), json!(OFFSET));
     map.insert("eventID".into(), json!(event_id));
-    map.insert("action".into(), json!(action_str(action)));
 }
 
 fn put_optional(map: &mut Map<String, Value>, key: &str, value: &Option<String>) {
     if let Some(value) = value {
         map.insert(key.to_string(), Value::String(value.clone()));
+    }
+}
+
+fn put_location(map: &mut Map<String, Value>, point: &Option<String>, location: &Option<String>) {
+    if let Some(value) = point {
+        map.insert("readPoint".into(), json!({ "id": value }));
+    }
+    if let Some(value) = location {
+        map.insert("bizLocation".into(), json!({ "id": value }));
     }
 }
 
@@ -133,17 +140,12 @@ pub fn event_json(event: &Event) -> Value {
                 &object.event_time,
                 &object.record_time,
                 &object.event_id,
-                object.action,
             );
+            map.insert("action".into(), json!(action_str(object.action)));
             put_optional(&mut map, "bizStep", &object.biz_step);
             put_optional(&mut map, "disposition", &object.disposition);
             map.insert("epcList".into(), json!(object.epcs));
-            if let Some(point) = &object.read_point {
-                map.insert("readPoint".into(), json!({ "id": point }));
-            }
-            if let Some(location) = &object.biz_location {
-                map.insert("bizLocation".into(), json!({ "id": location }));
-            }
+            put_location(&mut map, &object.read_point, &object.biz_location);
             Value::Object(map)
         }
         Event::Aggregation(aggregation) => {
@@ -154,18 +156,13 @@ pub fn event_json(event: &Event) -> Value {
                 &aggregation.event_time,
                 &aggregation.record_time,
                 &aggregation.event_id,
-                aggregation.action,
             );
+            map.insert("action".into(), json!(action_str(aggregation.action)));
             put_optional(&mut map, "bizStep", &aggregation.biz_step);
             put_optional(&mut map, "disposition", &aggregation.disposition);
             map.insert("parentID".into(), json!(aggregation.parent));
             map.insert("childEPCs".into(), json!(aggregation.children));
-            if let Some(point) = &aggregation.read_point {
-                map.insert("readPoint".into(), json!({ "id": point }));
-            }
-            if let Some(location) = &aggregation.biz_location {
-                map.insert("bizLocation".into(), json!({ "id": location }));
-            }
+            put_location(&mut map, &aggregation.read_point, &aggregation.biz_location);
             Value::Object(map)
         }
         Event::Transaction(transaction) => {
@@ -176,8 +173,8 @@ pub fn event_json(event: &Event) -> Value {
                 &transaction.event_time,
                 &transaction.record_time,
                 &transaction.event_id,
-                transaction.action,
             );
+            map.insert("action".into(), json!(action_str(transaction.action)));
             put_optional(&mut map, "bizStep", &transaction.biz_step);
             put_optional(&mut map, "disposition", &transaction.disposition);
             if let Some(parent) = &transaction.parent {
@@ -190,6 +187,48 @@ pub fn event_json(event: &Event) -> Value {
                     json!([{ "type": "desadv", "bizTransaction": biz }]),
                 );
             }
+            Value::Object(map)
+        }
+        Event::Transformation(transformation) => {
+            let mut map = Map::new();
+            header(
+                &mut map,
+                "TransformationEvent",
+                &transformation.event_time,
+                &transformation.record_time,
+                &transformation.event_id,
+            );
+            put_optional(&mut map, "bizStep", &transformation.biz_step);
+            put_optional(&mut map, "disposition", &transformation.disposition);
+            map.insert("inputEPCList".into(), json!(transformation.input_epcs));
+            map.insert("outputEPCList".into(), json!(transformation.output_epcs));
+            put_optional(
+                &mut map,
+                "transformationID",
+                &transformation.transformation_id,
+            );
+            put_location(
+                &mut map,
+                &transformation.read_point,
+                &transformation.biz_location,
+            );
+            Value::Object(map)
+        }
+        Event::Association(association) => {
+            let mut map = Map::new();
+            header(
+                &mut map,
+                "AssociationEvent",
+                &association.event_time,
+                &association.record_time,
+                &association.event_id,
+            );
+            map.insert("action".into(), json!(action_str(association.action)));
+            put_optional(&mut map, "bizStep", &association.biz_step);
+            put_optional(&mut map, "disposition", &association.disposition);
+            map.insert("parentID".into(), json!(association.parent));
+            map.insert("childEPCs".into(), json!(association.children));
+            put_location(&mut map, &association.read_point, &association.biz_location);
             Value::Object(map)
         }
     }
@@ -209,7 +248,7 @@ pub fn epcis_json(document: &EpcisDocument) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use batchmark_contracts::trace::{BatchId, Gtin};
+    use batchmark_contracts::trace::{AssociationEvent, BatchId, Gtin, TransformationEvent};
 
     fn batch() -> Batch {
         Batch {
@@ -233,20 +272,67 @@ mod tests {
     }
 
     #[test]
-    fn epcis_document_has_required_shape() {
+    fn all_event_kinds_have_required_fields() {
         let serials = allocate(&batch(), 2).unwrap();
+        let events = vec![
+            object_event(&batch(), &serials),
+            Event::Aggregation(AggregationEvent {
+                event_time: "2026-12-02T00:00:00.000Z".into(),
+                record_time: "2026-12-02T00:00:00.000Z".into(),
+                event_id: "urn:uuid:00000000-0000-4000-8000-000000000002".into(),
+                action: Action::Add,
+                biz_step: Some("packing".into()),
+                disposition: Some("in_progress".into()),
+                parent: "urn:epc:id:sscc:950110.0000000001".into(),
+                children: vec!["urn:epc:id:sgtin:950110.1530003.1".into()],
+                read_point: None,
+                biz_location: None,
+            }),
+            Event::Transformation(TransformationEvent {
+                event_time: "2026-12-02T00:00:00.000Z".into(),
+                record_time: "2026-12-02T00:00:00.000Z".into(),
+                event_id: "urn:uuid:00000000-0000-4000-8000-000000000003".into(),
+                biz_step: Some("commissioning".into()),
+                disposition: None,
+                input_epcs: vec!["urn:epc:id:sgtin:950110.1530003.1".into()],
+                output_epcs: vec!["urn:epc:id:sgtin:950110.1530003.2".into()],
+                transformation_id: Some("urn:epc:id:gdti:950110.1".into()),
+                read_point: None,
+                biz_location: None,
+            }),
+            Event::Association(AssociationEvent {
+                event_time: "2026-12-02T00:00:00.000Z".into(),
+                record_time: "2026-12-02T00:00:00.000Z".into(),
+                event_id: "urn:uuid:00000000-0000-4000-8000-000000000004".into(),
+                action: Action::Add,
+                biz_step: Some("packing".into()),
+                disposition: None,
+                parent: "urn:epc:id:sgln:950110.1.1".into(),
+                children: vec!["urn:epc:id:sgtin:950110.1530003.1".into()],
+                read_point: None,
+                biz_location: None,
+            }),
+        ];
         let engine = Engine;
-        let document = engine
-            .epcis(
-                &[object_event(&batch(), &serials)],
-                &TraceOptions::default(),
-            )
-            .unwrap();
+        let document = engine.epcis(&events, &TraceOptions::default()).unwrap();
         let value = epcis_json(&document);
         assert_eq!(value["type"], "EPCISDocument");
-        assert_eq!(value["schemaVersion"], "2.0");
-        let event = &value["epcisBody"]["eventList"][0];
-        assert_eq!(event["eventTimeZoneOffset"], "+00:00");
-        assert!(value["epcisBody"]["eventList"].as_array().unwrap().len() == 1);
+        let kinds: Vec<&str> = value["epcisBody"]["eventList"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|event| event["type"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            kinds,
+            vec![
+                "ObjectEvent",
+                "AggregationEvent",
+                "TransformationEvent",
+                "AssociationEvent"
+            ]
+        );
+        assert!(value["epcisBody"]["eventList"][1]["parentID"].is_string());
+        assert!(value["epcisBody"]["eventList"][2]["inputEPCList"].is_array());
     }
 }

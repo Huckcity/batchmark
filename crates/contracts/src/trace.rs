@@ -97,10 +97,40 @@ pub struct TransactionEvent {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TransformationEvent {
+    pub event_time: String,
+    pub record_time: String,
+    pub event_id: String,
+    pub biz_step: Option<String>,
+    pub disposition: Option<String>,
+    pub input_epcs: Vec<String>,
+    pub output_epcs: Vec<String>,
+    pub transformation_id: Option<String>,
+    pub read_point: Option<String>,
+    pub biz_location: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AssociationEvent {
+    pub event_time: String,
+    pub record_time: String,
+    pub event_id: String,
+    pub action: Action,
+    pub biz_step: Option<String>,
+    pub disposition: Option<String>,
+    pub parent: String,
+    pub children: Vec<String>,
+    pub read_point: Option<String>,
+    pub biz_location: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Event {
     Object(ObjectEvent),
     Aggregation(AggregationEvent),
     Transaction(TransactionEvent),
+    Transformation(TransformationEvent),
+    Association(AssociationEvent),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

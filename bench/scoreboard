@@ -60,6 +60,30 @@ def status(value):
     return "PASS" if value else "FAIL"
 
 
+REQUIRED = [
+    ("target/release/batchmark", "cargo build --release"),
+    ("bench/tools/root/usr/bin/zint", "bench/setup.sh"),
+    ("bench/tools/root/usr/bin/zbarimg", "bench/setup.sh"),
+    ("bench/bin/zbarraw", "bench/setup.sh"),
+    ("bench/tools/bin/gs1check", "bench/setup.sh"),
+    ("corpus/zpl", "corpus/fetch.sh"),
+    ("corpus/labelary", "corpus/fetch.sh"),
+    ("corpus/epcis/JSON-Schema", "corpus/fetch.sh"),
+]
+
+
+def preflight():
+    missing = []
+    for relative, step in REQUIRED:
+        if not (ROOT / relative).exists():
+            missing.append(f"  - {relative}: run `{step}`")
+    if missing:
+        print("scoreboard cannot run; missing setup step(s):")
+        print("\n".join(missing))
+        return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Run Batchmark judges and write docs/SCOREBOARD.md"
@@ -69,6 +93,8 @@ def main():
     mode.add_argument("--full", action="store_true", help="full corpus (default)")
     args = parser.parse_args()
     selected = "sample" if args.sample else "full"
+    if not preflight():
+        sys.exit(2)
 
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     results = []
