@@ -1,0 +1,562 @@
+#!/usr/bin/env python3
+"""J8 — M1 designer: local wasm label proof in a real browser.
+
+Serves `apps/designer/web` with `python3 -m http.server` semantics, drives the page in headless
+Chrome through Playwright, decodes the live proof image with ZXing-C++, exercises the GS1 panel,
+downloads files, and checks both 1440px and 380px layouts for console errors and overflow.
+
+`--sample` runs the core path (boot, Code 128 proof, GS1 valid/invalid, PNG download, both
+screenshots). `--full` adds the remaining symbologies, CSV import, SVG/ZPL downloads, orientation
+and the plate-error state. One JSON line on stdout, same shape as the other judges.
+"""
+
+import argparse
+import base64
+import functools
+import http.server
+import json
+import sys
+import tempfile
+import threading
+import traceback
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import lib
+
+ROOT = Path(lib.__file__).resolve().parents[1]
+WEB = ROOT / "apps" / "designer" / "web"
+SHOTS = ROOT / "apps" / "designer" / "screenshots"
+CHROME = "/usr/bin/google-chrome"
+GTIN = "09501101530003"
+LOT = "LOT-77A"
+EXPIRY = "2027-01-31"
+PRODUCT = "Cold Brew Concentrate"
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    """Static server without request logging; correct types for wasm and JS modules."""
+
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".wasm": "application/wasm",
+        ".js": "text/javascript",
+        ".mjs": "text/javascript",
+        ".svg": "image/svg+xml",
+    }
+
+    def log_message(self, format, *args):  # noqa: A002 - stdlib signature
+        pass
+
+
+def serve(directory):
+    handler = functools.partial(QuietHandler, directory=str(directory))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, f"http://127.0.0.1:{server.server_port}/"
+
+
+def normalized(text):
+    return "".join(character for character in str(text or "") if character.isalnum())
+
+
+def decode_file(path):
+    return lib.zxing(str(path))
+
+
+def capture_preview(page, path):
+    data_url = page.evaluate(
+        """() => {
+            const image = document.querySelector('#preview');
+            if (!image || !image.naturalWidth) return null;
+            const canvas = document.createElement('canvas');
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            canvas.getContext('2d').drawImage(image, 0, 0);
+            return canvas.toDataURL('image/png');
+        }"""
+    )
+    if not data_url:
+        return None
+    path.write_bytes(base64.b64decode(data_url.split(",", 1)[1]))
+    return path
+
+
+def preview_src(page):
+    return page.evaluate("document.querySelector('#preview').getAttribute('src') || ''")
+
+
+def wait_for_new_render(page, previous_src, timeout=20000):
+    page.wait_for_function(
+        """(old) => {
+            const image = document.querySelector('#preview');
+            return document.body.dataset.render === 'done' &&
+                image && !image.hidden && image.complete && image.naturalWidth > 0 &&
+                image.getAttribute('src') && image.getAttribute('src') !== old;
+        }""",
+        arg=previous_src,
+        timeout=timeout,
+    )
+
+
+def select_symbology(page, value):
+    page.locator(f'label.sym-card:has(input[value="{value}"])').click()
+    assert page.is_checked(f'input[name="symbology"][value="{value}"]'), f"{value} not selected"
+
+
+def set_viewport(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.wait_for_timeout(120)
+
+
+def overflow_px(page):
+    return page.evaluate(
+        "Math.max(0, document.documentElement.scrollWidth - window.innerWidth)"
+    )
+
+
+def run(args):
+    checks = []
+
+    def check(name, passed, detail=""):
+        checks.append({"name": name, "pass": bool(passed), "detail": str(detail)[:500]})
+        return bool(passed)
+
+    mode = "sample" if args.sample else "full"
+    screenshots = {}
+    barcodes = {}
+
+    missing = [
+        str(path.relative_to(ROOT))
+        for path in [
+            WEB / "index.html",
+            WEB / "app.js",
+            WEB / "app.css",
+            WEB / "pkg" / "batchmark_designer_wasm.js",
+            WEB / "pkg" / "batchmark_designer_wasm_bg.wasm",
+        ]
+        if not path.exists()
+    ]
+    if missing:
+        lib.emit(
+            "J8",
+            "designer assets missing: " + ", ".join(missing),
+            False,
+            {"mode": mode, "checks": checks, "missing": missing},
+        )
+        return
+
+    if not Path(CHROME).exists():
+        lib.emit(
+            "J8",
+            f"headless Chrome not found at {CHROME}",
+            False,
+            {"mode": mode, "checks": checks},
+        )
+        return
+
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as error:
+        lib.emit(
+            "J8",
+            "Playwright missing: python3 -m pip install --user playwright",
+            False,
+            {"mode": mode, "checks": checks, "error": str(error)},
+        )
+        return
+
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    server = None
+    console_errors = []
+    try:
+        server, base = serve(WEB)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(
+                executable_path=CHROME,
+                headless=True,
+                args=["--no-sandbox", "--disable-dev-shm-usage"],
+            )
+            context = browser.new_context(
+                viewport={"width": 1440, "height": 1000},
+                device_scale_factor=1,
+                accept_downloads=True,
+            )
+            page = context.new_page()
+            page.on(
+                "console",
+                lambda message: console_errors.append(f"console:{message.text}")
+                if message.type == "error"
+                else None,
+            )
+            page.on("pageerror", lambda error: console_errors.append(f"pageerror:{error}"))
+
+            page.goto(base, wait_until="networkidle", timeout=45000)
+            page.wait_for_function(
+                "document.body.dataset.ready === 'true'", timeout=45000
+            )
+
+            # ---------------------------------------------------------------- boot
+            check("page-title", "Batchmark Designer" in page.title(), page.title())
+            check(
+                "heading-renders",
+                "Label" in page.inner_text("h1") and page.is_visible("h1"),
+                page.inner_text("h1"),
+            )
+            check("empty-state", page.is_visible("#empty-state"), "Blank stock")
+            check(
+                "engine-ready",
+                page.evaluate("document.body.dataset.engine") == "ready",
+                page.evaluate("document.body.dataset.engine"),
+            )
+            check(
+                "no-overflow-desktop-empty",
+                overflow_px(page) <= 1,
+                f"{overflow_px(page)}px",
+            )
+            empty_shot = SHOTS / "empty-desktop.png"
+            page.screenshot(path=str(empty_shot), full_page=True)
+            screenshots["empty_desktop"] = str(empty_shot.relative_to(ROOT))
+
+            # ------------------------------------------------------------ example
+            previous = preview_src(page)
+            page.fill("#product-name", PRODUCT)
+            page.fill("#gtin", GTIN)
+            page.fill("#lot", LOT)
+            page.fill("#expiry", EXPIRY)
+            wait_for_new_render(page, previous)
+            check(
+                "preview-renders",
+                page.is_visible("#preview")
+                and page.evaluate("document.querySelector('#preview').naturalWidth") > 0,
+                page.inner_text("#preview-meta"),
+            )
+            check(
+                "preview-meta",
+                "300 dpi" in page.inner_text("#preview-meta")
+                and "70 × 45 mm" in page.inner_text("#preview-meta"),
+                page.inner_text("#preview-meta"),
+            )
+            check(
+                "no-overflow-desktop-filled",
+                overflow_px(page) <= 1,
+                f"{overflow_px(page)}px",
+            )
+
+            # ------------------------------------------------------ Code 128 proof
+            code_path = SHOTS / "preview-code128.png"
+            capture_preview(page, code_path)
+            code_results = decode_file(code_path)
+            barcodes["code128"] = code_results
+            check(
+                "code128-decode",
+                any(GTIN in text and "Code 128" in fmt for fmt, text in code_results),
+                code_results,
+            )
+
+            # ----------------------------------------------------------- GS1 panel
+            page.fill("#gs1-input", f"(01){GTIN}(10){LOT}(17)270131")
+            page.wait_for_selector('#gs1-status[data-state="valid"]', timeout=10000)
+            check(
+                "gs1-valid",
+                "VALID" in page.inner_text("#gs1-status")
+                and page.locator(".gs1-element").count() == 3,
+                page.inner_text("#gs1-panel")[:240].replace("\n", " / "),
+            )
+
+            page.fill("#gs1-input", "(01)09501101530004(10)")
+            page.wait_for_selector('#gs1-status[data-state="invalid"]', timeout=10000)
+            issue_text = page.inner_text("#gs1-panel")
+            check(
+                "gs1-invalid",
+                page.locator(".gs1-issue").count() >= 1 and "check digit" in issue_text.lower(),
+                issue_text[:240].replace("\n", " / "),
+            )
+
+            page.click("#gs1-sync")
+            page.wait_for_selector('#gs1-status[data-state="valid"]', timeout=10000)
+            check(
+                "gs1-sync-from-fields",
+                f"(01){GTIN}" in page.input_value("#gs1-input"),
+                page.input_value("#gs1-input"),
+            )
+
+            # ---------------------------------------------------------- screenshots
+            set_viewport(page, 1440, 1000)
+            desktop_shot = SHOTS / "desktop.png"
+            page.screenshot(path=str(desktop_shot), full_page=True)
+            screenshots["desktop"] = str(desktop_shot.relative_to(ROOT))
+
+            set_viewport(page, 380, 900)
+            mobile_overflow = overflow_px(page)
+            mobile_shot = SHOTS / "mobile-380.png"
+            page.screenshot(path=str(mobile_shot), full_page=True)
+            screenshots["mobile_380"] = str(mobile_shot.relative_to(ROOT))
+            check(
+                "no-overflow-380",
+                mobile_overflow <= 1,
+                f"{mobile_overflow}px at 380px",
+            )
+            check(
+                "mobile-preview-visible",
+                page.is_visible("#preview")
+                and page.evaluate("document.querySelector('#preview').naturalWidth") > 0,
+                page.evaluate("document.querySelector('#preview').naturalWidth"),
+            )
+            set_viewport(page, 1440, 1000)
+
+            # -------------------------------------------------------- all symbols
+            symbol_expectations = [
+                ("gs1-128", "gs1_128", GTIN, "Code 128"),
+                ("qr", "qr", GTIN, "QR"),
+                ("data-matrix", "data_matrix", GTIN, "Data Matrix"),
+            ]
+            if mode == "full":
+                for value, key, needle, format_name in symbol_expectations:
+                    previous = preview_src(page)
+                    select_symbology(page, value)
+                    wait_for_new_render(page, previous)
+                    path = SHOTS / f"preview-{key}.png"
+                    capture_preview(page, path)
+                    results = decode_file(path)
+                    barcodes[key] = results
+                    check(
+                        f"{value}-decode",
+                        any(
+                            needle in normalized(text) and format_name.lower() in fmt.lower()
+                            for fmt, text in results
+                        ),
+                        results,
+                    )
+                check(
+                    "qr-carries-lot",
+                    any(LOT.replace("-", "") in normalized(text) for _, text in barcodes.get("qr", [])),
+                    barcodes.get("qr"),
+                )
+                previous = preview_src(page)
+                select_symbology(page, "code128")
+                wait_for_new_render(page, previous)
+
+            # --------------------------------------------------------- downloads
+            download_png = SHOTS / "download.png"
+            try:
+                with page.expect_download(timeout=15000) as information:
+                    page.click("#download-png")
+                download = information.value
+                download.save_as(str(download_png))
+                size = download_png.stat().st_size
+                signature = download_png.read_bytes()[:8]
+                decoded = decode_file(download_png)
+                check(
+                    "download-png",
+                    download.suggested_filename.endswith(".png")
+                    and signature == b"\x89PNG\r\n\x1a\n"
+                    and size > 1000,
+                    {
+                        "name": download.suggested_filename,
+                        "bytes": size,
+                    },
+                )
+                check(
+                    "download-png-decodes",
+                    any(GTIN in text for _, text in decoded),
+                    decoded,
+                )
+                screenshots["download_png"] = str(download_png.relative_to(ROOT))
+            except Exception as error:  # playwright timeouts etc.
+                check("download-png", False, repr(error))
+
+            if mode == "full":
+                for button, extension, signature_test in [
+                    ("#download-svg", ".svg", lambda data: b"<svg" in data[:400]),
+                    ("#download-zpl", ".zpl", lambda data: data.lstrip().startswith(b"^XA")),
+                ]:
+                    try:
+                        with page.expect_download(timeout=15000) as information:
+                            page.click(button)
+                        download = information.value
+                        target = SHOTS / f"download{extension}"
+                        download.save_as(str(target))
+                        data = target.read_bytes()
+                        check(
+                            f"download-{extension[1:]}",
+                            download.suggested_filename.endswith(extension)
+                            and signature_test(data)
+                            and len(data) > 20,
+                            {"name": download.suggested_filename, "bytes": len(data)},
+                        )
+                    except Exception as error:
+                        check(f"download-{extension[1:]}", False, repr(error))
+
+            # --------------------------------------------------------------- CSV
+            if mode == "full":
+                csv_path = Path(tempfile.mkstemp(suffix=".csv")[1])
+                csv_path.write_text(
+                    "product,gtin,lot,expiry\n"
+                    "Espresso Blend,09501101530010,LOT-001,2026-12-31\n"
+                    '"Decaf, Whole Bean",09501101530027,LOT-002,2027-01-31\n'
+                    "Filter Roast,09501101530034,LOT-003,2027-02-28\n"
+                )
+                try:
+                    page.set_input_files("#csv-input", str(csv_path))
+                    page.wait_for_selector("#csv-meta:not([hidden])", timeout=10000)
+                    row_count = page.locator("#csv-rows tr").count()
+                    check("csv-import", row_count == 3, f"{row_count} rows")
+                    previous = preview_src(page)
+                    page.locator('#csv-rows button[data-row="1"]').click()
+                    page.wait_for_function(
+                        "(gtin) => document.querySelector('#gtin').value === gtin",
+                        arg="09501101530027",
+                        timeout=10000,
+                    )
+                    wait_for_new_render(page, previous)
+                    check(
+                        "csv-row-preview",
+                        page.locator("#csv-rows tr.is-active").count() == 1
+                        and page.input_value("#product-name") == "Decaf, Whole Bean"
+                        and page.input_value("#gtin") == "09501101530027",
+                        {
+                            "product": page.input_value("#product-name"),
+                            "gtin": page.input_value("#gtin"),
+                            "lot": page.input_value("#lot"),
+                        },
+                    )
+                    row_proof = SHOTS / "preview-csv-row.png"
+                    capture_preview(page, row_proof)
+                    row_results = decode_file(row_proof)
+                    check(
+                        "csv-row-barcode",
+                        any("09501101530027" in text for _, text in row_results),
+                        row_results,
+                    )
+                except Exception as error:
+                    check("csv-import", False, repr(error))
+                finally:
+                    csv_path.unlink(missing_ok=True)
+
+            # ----------------------------------------------- orientation and error
+            if mode == "full":
+                previous = preview_src(page)
+                page.fill("#product-name", PRODUCT)
+                page.fill("#gtin", GTIN)
+                page.fill("#lot", LOT)
+                page.fill("#expiry", EXPIRY)
+                wait_for_new_render(page, previous)
+                page.wait_for_function(
+                    "() => !document.querySelector('#toast').classList.contains('is-visible')",
+                    timeout=6000,
+                )
+                previous = preview_src(page)
+                page.click("#orient-landscape")
+                page.wait_for_function(
+                    "() => document.querySelector('#preview-meta').textContent.includes('45 × 70 mm')",
+                    timeout=10000,
+                )
+                wait_for_new_render(page, previous)
+                check(
+                    "orientation-swap",
+                    "45 × 70 mm" in page.inner_text("#preview-meta"),
+                    page.inner_text("#preview-meta"),
+                )
+                page.click("#orient-portrait")
+                page.wait_for_timeout(300)
+
+                page.fill("#gtin", "NOT-A-GTIN-\u2603\u2603\u2603")
+                page.wait_for_function(
+                    "() => document.body.dataset.render === 'error'",
+                    timeout=15000,
+                )
+                error_shot = SHOTS / "error-state.png"
+                page.screenshot(path=str(error_shot), full_page=True)
+                check(
+                    "error-state",
+                    page.is_visible("#error-state")
+                    and page.get_attribute("#diagnostics", "data-state") == "error",
+                    page.inner_text("#error-copy")[:200].replace("\n", " / "),
+                )
+                screenshots["error_state"] = str(error_shot.relative_to(ROOT))
+
+                page.fill("#gtin", GTIN)
+                page.wait_for_function(
+                    "() => document.body.dataset.render === 'done'",
+                    timeout=15000,
+                )
+
+                page.focus("#gtin")
+                outline = page.evaluate(
+                    "() => { const style = getComputedStyle(document.querySelector('#gtin')); return [style.outlineStyle, style.outlineWidth, style.outlineColor]; }"
+                )
+                check(
+                    "focus-ring",
+                    outline[0] != "none" and float(outline[1].replace("px", "") or 0) >= 2,
+                    outline,
+                )
+
+            # ------------------------------------------------------------- finish
+            desktop_overflow = overflow_px(page)
+            check(
+                "no-overflow-final",
+                desktop_overflow <= 1,
+                f"{desktop_overflow}px at {page.viewport_size['width']}px",
+            )
+            check(
+                "no-console-errors",
+                not console_errors,
+                console_errors[:8],
+            )
+
+            context.close()
+            browser.close()
+    finally:
+        if server is not None:
+            server.shutdown()
+            server.server_close()
+
+    passed_count = sum(1 for item in checks if item["pass"])
+    passed = passed_count == len(checks) and bool(checks)
+    headline = f"{passed_count}/{len(checks)} checks"
+    if mode == "sample":
+        headline += " · sample: Code 128, GS1, PNG, screenshots"
+    else:
+        headline += " · full: 4 symbologies, CSV, SVG/ZPL, error state"
+    if not passed:
+        failed = [item["name"] for item in checks if not item["pass"]]
+        headline += f" · FAILED {', '.join(failed[:5])}"
+
+    lib.emit(
+        "J8",
+        headline,
+        passed,
+        {
+            "mode": mode,
+            "checks": checks,
+            "barcodes": barcodes,
+            "screenshots": screenshots,
+            "console_errors": console_errors[:10],
+        },
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description="J8 M1 designer browser judge")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sample", action="store_true", help="core path only")
+    mode.add_argument("--full", action="store_true", help="all symbologies, CSV, exports, errors")
+    args = parser.parse_args()
+    try:
+        run(args)
+    except Exception as error:  # keep the one-line contract even on a crash
+        lib.emit(
+            "J8",
+            f"judge crashed: {error}",
+            False,
+            {
+                "mode": "sample" if args.sample else "full",
+                "traceback": traceback.format_exc()[-1500:],
+            },
+        )
+
+
+if __name__ == "__main__":
+    main()
