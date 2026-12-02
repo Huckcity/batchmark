@@ -80,7 +80,7 @@ def parse_component(token):
     kind = KINDS[head[0]]
     if ".." in head:
         low, high = head[1:].split("..")
-        minimum = int(low) if low else 0
+        minimum = int(low) if low else 1
         maximum = int(high)
     else:
         minimum = int(head[1:])

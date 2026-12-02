@@ -1,13 +1,13 @@
 # Scoreboard
 
-Latest run: **2026-12-02T18:48:03Z**
+Latest run: **2026-12-02T19:11:34Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
 | J1 | Symbology engine | in-spec 5/5; degraded ours 100% vs zint 100% | PASS | 100% in-spec; degraded parity with zint ±2pp |
 | J2 | GS1 data layer | expected 20/20; reference agreement 20/20; false accepts 0 | PASS | 100% expected; 0 false accepts |
-| J3 | Label document + layout | 203dpi ok; 300dpi ok | PASS | no geometry issues; 100% decode |
-| J4 | ZPL II suite | decode agreement 35/40; mean pixel 96.3%; unsupported templates 5 (M2 target not met) | FAIL | ≥98% decode agreement; ≥98% pixel (M2) |
+| J3 | Label document + layout | demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 | PASS | no geometry issues; 100% decode |
+| J4 | ZPL II suite | decode agreement 450/500; mean pixel 96.1%; unsupported templates 50 (M2 target not met) | FAIL | ≥98% decode agreement; ≥98% pixel (M2) |
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
 | J6 | Traceability / EPCIS | schema valid; events 1 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
@@ -45,14 +45,14 @@ Latest run: **2026-12-02T18:48:03Z**
       "degraded_ours": "3/3",
       "degraded_zint": "3/3",
       "in_spec": true,
-      "symbology": "ean13"
+      "symbology": "ean-13"
     },
     {
       "data": "4006381333931",
       "degraded_ours": "3/3",
       "degraded_zint": "3/3",
       "in_spec": true,
-      "symbology": "ean13"
+      "symbology": "ean-13"
     }
   ],
   "degraded_ours_rate": 1.0,
@@ -200,7 +200,11 @@ Latest run: **2026-12-02T18:48:03Z**
 
 ```json
 {
-  "results": [
+  "barcodes": {
+    "decoded": 12,
+    "expected": 12
+  },
+  "demo": [
     {
       "decoded": [
         "LOT123"
@@ -208,8 +212,7 @@ Latest run: **2026-12-02T18:48:03Z**
       "dpi": 203,
       "issues": [],
       "items": 3,
-      "symbols": 1,
-      "texts": 1
+      "svg_ok": true
     },
     {
       "decoded": [
@@ -218,10 +221,205 @@ Latest run: **2026-12-02T18:48:03Z**
       "dpi": 300,
       "issues": [],
       "items": 3,
-      "symbols": 1,
-      "texts": 1
+      "svg_ok": true
     }
-  ]
+  ],
+  "fixtures": [
+    {
+      "counts": {
+        "Text": 3
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 203,
+      "fixture": "text",
+      "issues": [],
+      "items": 3,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Text": 3
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 300,
+      "fixture": "text",
+      "issues": [],
+      "items": 3,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Symbol": 2
+      },
+      "decoded": [
+        "9781861972712",
+        "ABC-12345"
+      ],
+      "diagnostics": [],
+      "dpi": 203,
+      "fixture": "barcode",
+      "issues": [],
+      "items": 2,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Symbol": 2
+      },
+      "decoded": [
+        "9781861972712",
+        "ABC-12345"
+      ],
+      "diagnostics": [],
+      "dpi": 300,
+      "fixture": "barcode",
+      "issues": [],
+      "items": 2,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Shape": 10,
+        "Text": 15
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 203,
+      "fixture": "table",
+      "issues": [],
+      "items": 25,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Shape": 10,
+        "Text": 15
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 300,
+      "fixture": "table",
+      "issues": [],
+      "items": 25,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Text": 6
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 203,
+      "fixture": "repeat",
+      "issues": [],
+      "items": 6,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Text": 6
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 300,
+      "fixture": "repeat",
+      "issues": [],
+      "items": 6,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Image": 3
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 203,
+      "fixture": "image",
+      "issues": [],
+      "items": 3,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Image": 3
+      },
+      "decoded": [],
+      "diagnostics": [],
+      "dpi": 300,
+      "fixture": "image",
+      "issues": [],
+      "items": 3,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Symbol": 3,
+        "Text": 3
+      },
+      "decoded": [
+        "ROT180",
+        "ROT270",
+        "ROT90"
+      ],
+      "diagnostics": [],
+      "dpi": 203,
+      "fixture": "rotation",
+      "issues": [],
+      "items": 6,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Symbol": 3,
+        "Text": 3
+      },
+      "decoded": [
+        "ROT180",
+        "ROT270",
+        "ROT90"
+      ],
+      "diagnostics": [],
+      "dpi": 300,
+      "fixture": "rotation",
+      "issues": [],
+      "items": 6,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Text": 1
+      },
+      "decoded": [],
+      "diagnostics": [
+        "labeldoc.image.url",
+        "labeldoc.repeat.count"
+      ],
+      "dpi": 203,
+      "fixture": "unsupported",
+      "issues": [],
+      "items": 1,
+      "svg_ok": true
+    },
+    {
+      "counts": {
+        "Text": 1
+      },
+      "decoded": [],
+      "diagnostics": [
+        "labeldoc.image.url",
+        "labeldoc.repeat.count"
+      ],
+      "dpi": 300,
+      "fixture": "unsupported",
+      "issues": [],
+      "items": 1,
+      "svg_ok": true
+    }
+  ],
+  "issues": [],
+  "mode": "full"
 }
 ```
 
@@ -229,458 +427,291 @@ Latest run: **2026-12-02T18:48:03Z**
 
 ```json
 {
-  "agreement": 35,
-  "mean_pixel_agreement": 0.9629,
-  "processed": 40,
+  "agreement": 450,
+  "mean_pixel_agreement": 0.9608,
+  "processed": 500,
   "rows": [
     {
       "golden": [
-        "LOT1000"
+        "LOT01000"
       ],
       "match": true,
       "ours": [
-        "LOT1000"
+        "LOT01000"
       ],
-      "pixel": 0.9866,
-      "template": "label-00.zpl"
+      "pixel": 0.9887,
+      "template": "label-000.zpl"
     },
     {
       "golden": [
-        "LOT1001"
+        "LOT01001"
       ],
       "match": true,
       "ours": [
-        "LOT1001"
+        "LOT01001"
       ],
-      "pixel": 0.9773,
-      "template": "label-01.zpl"
+      "pixel": 0.9843,
+      "template": "label-001.zpl"
     },
     {
       "golden": [
-        "LOT1002"
+        "LOT01002"
       ],
       "match": true,
       "ours": [
-        "LOT1002"
+        "LOT01002"
       ],
-      "pixel": 0.9381,
-      "template": "label-02.zpl"
+      "pixel": 0.9526,
+      "template": "label-002.zpl"
     },
     {
       "golden": [
-        "LOT1003"
+        "LOT01003"
       ],
       "match": true,
       "ours": [
-        "LOT1003"
+        "LOT01003"
       ],
-      "pixel": 0.9815,
-      "template": "label-03.zpl"
+      "pixel": 0.9889,
+      "template": "label-003.zpl"
     },
     {
       "golden": [
-        "LOT1004"
+        "LOT01004"
       ],
       "match": true,
       "ours": [
-        "LOT1004"
+        "LOT01004"
       ],
-      "pixel": 0.95,
-      "template": "label-04.zpl"
+      "pixel": 0.9579,
+      "template": "label-004.zpl"
     },
     {
       "golden": [
-        "LOT1005"
+        "LOT01005"
       ],
       "match": true,
       "ours": [
-        "LOT1005"
+        "LOT01005"
       ],
-      "pixel": 0.9701,
-      "template": "label-05.zpl"
+      "pixel": 0.952,
+      "template": "label-005.zpl"
     },
     {
       "golden": [
-        "LOT1006"
+        "LOT01006"
       ],
       "match": true,
       "ours": [
-        "LOT1006"
+        "LOT01006"
       ],
-      "pixel": 0.9807,
-      "template": "label-06.zpl"
+      "pixel": 0.9744,
+      "template": "label-006.zpl"
     },
     {
       "golden": [
-        "007",
-        "LOT1007"
+        "LOT01007"
+      ],
+      "match": true,
+      "ours": [
+        "LOT01007"
+      ],
+      "pixel": 0.9657,
+      "template": "label-007.zpl"
+    },
+    {
+      "golden": [
+        "LOT01008"
+      ],
+      "match": true,
+      "ours": [
+        "LOT01008"
+      ],
+      "pixel": 0.9042,
+      "template": "label-008.zpl"
+    },
+    {
+      "golden": [
+        "009",
+        "LOT01009"
       ],
       "match": false,
       "ours": [
-        "LOT1007"
+        "LOT01009"
       ],
-      "pixel": 0.9462,
-      "template": "label-07.zpl"
+      "pixel": 0.9626,
+      "template": "label-009.zpl"
     },
     {
       "golden": [
-        "LOT1008"
+        "LOT01010"
       ],
       "match": true,
       "ours": [
-        "LOT1008"
+        "LOT01010"
       ],
-      "pixel": 0.9359,
-      "template": "label-08.zpl"
+      "pixel": 0.9691,
+      "template": "label-010.zpl"
     },
     {
       "golden": [
-        "LOT1009"
+        "LOT01011"
       ],
       "match": true,
       "ours": [
-        "LOT1009"
+        "LOT01011"
       ],
-      "pixel": 0.9804,
-      "template": "label-09.zpl"
+      "pixel": 0.9664,
+      "template": "label-011.zpl"
     },
     {
       "golden": [
-        "LOT1010"
+        "LOT01012"
       ],
       "match": true,
       "ours": [
-        "LOT1010"
+        "LOT01012"
       ],
-      "pixel": 0.9734,
-      "template": "label-10.zpl"
+      "pixel": 0.9832,
+      "template": "label-012.zpl"
     },
     {
       "golden": [
-        "LOT1011"
+        "LOT01013"
       ],
       "match": true,
       "ours": [
-        "LOT1011"
+        "LOT01013"
       ],
-      "pixel": 0.9663,
-      "template": "label-11.zpl"
+      "pixel": 0.9754,
+      "template": "label-013.zpl"
     },
     {
       "golden": [
-        "LOT1012"
+        "LOT01014"
       ],
       "match": true,
       "ours": [
-        "LOT1012"
+        "LOT01014"
       ],
-      "pixel": 0.975,
-      "template": "label-12.zpl"
+      "pixel": 0.9292,
+      "template": "label-014.zpl"
     },
     {
       "golden": [
-        "LOT1013"
+        "LOT01015"
       ],
       "match": true,
       "ours": [
-        "LOT1013"
+        "LOT01015"
       ],
-      "pixel": 0.9713,
-      "template": "label-13.zpl"
+      "pixel": 0.9828,
+      "template": "label-015.zpl"
     },
     {
       "golden": [
-        "LOT1014"
+        "LOT01016"
       ],
       "match": true,
       "ours": [
-        "LOT1014"
+        "LOT01016"
       ],
-      "pixel": 0.9214,
-      "template": "label-14.zpl"
+      "pixel": 0.947,
+      "template": "label-016.zpl"
     },
     {
       "golden": [
-        "015",
-        "LOT1015"
+        "LOT01017"
+      ],
+      "match": true,
+      "ours": [
+        "LOT01017"
+      ],
+      "pixel": 0.9413,
+      "template": "label-017.zpl"
+    },
+    {
+      "golden": [
+        "LOT01018"
+      ],
+      "match": true,
+      "ours": [
+        "LOT01018"
+      ],
+      "pixel": 0.9887,
+      "template": "label-018.zpl"
+    },
+    {
+      "golden": [
+        "019",
+        "LOT01019"
       ],
       "match": false,
       "ours": [
-        "LOT1015"
+        "LOT01019"
       ],
-      "pixel": 0.9586,
-      "template": "label-15.zpl"
+      "pixel": 0.9528,
+      "template": "label-019.zpl"
     },
     {
       "golden": [
-        "LOT1016"
+        "LOT01020"
       ],
       "match": true,
       "ours": [
-        "LOT1016"
+        "LOT01020"
       ],
-      "pixel": 0.9685,
-      "template": "label-16.zpl"
+      "pixel": 0.951,
+      "template": "label-020.zpl"
     },
     {
       "golden": [
-        "LOT1017"
+        "LOT01021"
       ],
       "match": true,
       "ours": [
-        "LOT1017"
+        "LOT01021"
       ],
-      "pixel": 0.9607,
-      "template": "label-17.zpl"
+      "pixel": 0.988,
+      "template": "label-021.zpl"
     },
     {
       "golden": [
-        "LOT1018"
+        "LOT01022"
       ],
       "match": true,
       "ours": [
-        "LOT1018"
+        "LOT01022"
       ],
-      "pixel": 0.9719,
-      "template": "label-18.zpl"
+      "pixel": 0.9563,
+      "template": "label-022.zpl"
     },
     {
       "golden": [
-        "LOT1019"
+        "LOT01023"
       ],
       "match": true,
       "ours": [
-        "LOT1019"
+        "LOT01023"
       ],
-      "pixel": 0.967,
-      "template": "label-19.zpl"
+      "pixel": 0.9542,
+      "template": "label-023.zpl"
     },
     {
       "golden": [
-        "LOT1020"
+        "LOT01024"
       ],
       "match": true,
       "ours": [
-        "LOT1020"
+        "LOT01024"
       ],
-      "pixel": 0.9631,
-      "template": "label-20.zpl"
+      "pixel": 0.9803,
+      "template": "label-024.zpl"
     },
-    {
-      "golden": [
-        "LOT1021"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1021"
-      ],
-      "pixel": 0.9858,
-      "template": "label-21.zpl"
-    },
-    {
-      "golden": [
-        "LOT1022"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1022"
-      ],
-      "pixel": 0.9613,
-      "template": "label-22.zpl"
-    },
-    {
-      "golden": [
-        "023",
-        "LOT1023"
-      ],
-      "match": false,
-      "ours": [
-        "LOT1023"
-      ],
-      "pixel": 0.922,
-      "template": "label-23.zpl"
-    },
-    {
-      "golden": [
-        "LOT1024"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1024"
-      ],
-      "pixel": 0.9718,
-      "template": "label-24.zpl"
-    },
-    {
-      "golden": [
-        "LOT1025"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1025"
-      ],
-      "pixel": 0.9833,
-      "template": "label-25.zpl"
-    },
-    {
-      "golden": [
-        "LOT1026"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1026"
-      ],
-      "pixel": 0.9492,
-      "template": "label-26.zpl"
-    },
-    {
-      "golden": [
-        "LOT1027"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1027"
-      ],
-      "pixel": 0.9847,
-      "template": "label-27.zpl"
-    },
-    {
-      "golden": [
-        "LOT1028"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1028"
-      ],
-      "pixel": 0.9559,
-      "template": "label-28.zpl"
-    },
-    {
-      "golden": [
-        "LOT1029"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1029"
-      ],
-      "pixel": 0.9506,
-      "template": "label-29.zpl"
-    },
-    {
-      "golden": [
-        "LOT1030"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1030"
-      ],
-      "pixel": 0.9804,
-      "template": "label-30.zpl"
-    },
-    {
-      "golden": [
-        "031",
-        "LOT1031"
-      ],
-      "match": false,
-      "ours": [
-        "LOT1031"
-      ],
-      "pixel": 0.9456,
-      "template": "label-31.zpl"
-    },
-    {
-      "golden": [
-        "LOT1032"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1032"
-      ],
-      "pixel": 0.9432,
-      "template": "label-32.zpl"
-    },
-    {
-      "golden": [
-        "LOT1033"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1033"
-      ],
-      "pixel": 0.981,
-      "template": "label-33.zpl"
-    },
-    {
-      "golden": [
-        "LOT1034"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1034"
-      ],
-      "pixel": 0.9485,
-      "template": "label-34.zpl"
-    },
-    {
-      "golden": [
-        "LOT1035"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1035"
-      ],
-      "pixel": 0.9726,
-      "template": "label-35.zpl"
-    },
-    {
-      "golden": [
-        "LOT1036"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1036"
-      ],
-      "pixel": 0.9799,
-      "template": "label-36.zpl"
-    },
-    {
-      "golden": [
-        "LOT1037"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1037"
-      ],
-      "pixel": 0.9742,
-      "template": "label-37.zpl"
-    },
-    {
-      "golden": [
-        "LOT1038"
-      ],
-      "match": true,
-      "ours": [
-        "LOT1038"
-      ],
-      "pixel": 0.934,
-      "template": "label-38.zpl"
-    },
-    {
-      "golden": [
-        "039",
-        "LOT1039"
-      ],
-      "match": false,
-      "ours": [
-        "LOT1039"
-      ],
-      "pixel": 0.9479,
-      "template": "label-39.zpl"
-    }
+    "... 475 more"
   ],
   "target_met_m2": false,
-  "templates": 40
+  "templates": 500
 }
 ```
 
@@ -703,7 +734,7 @@ Latest run: **2026-12-02T18:48:03Z**
       "unit": "level"
     },
     {
-      "measured": 0.061048557353976074,
+      "measured": 0.06067545924433983,
       "name": "Modulation",
       "score": 2,
       "unit": "ink-ratio"
@@ -746,3 +777,5 @@ Latest run: **2026-12-02T18:48:03Z**
 | 2026-12-02T18:43:37Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS |
 | 2026-12-02T18:47:42Z | PASS | FAIL | PASS | FAIL | UNJUDGED | PASS | PASS |
 | 2026-12-02T18:48:03Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
+| 2026-12-02T19:10:49Z | FAIL | FAIL | PASS | FAIL | UNJUDGED | PASS | PASS |
+| 2026-12-02T19:11:34Z | PASS | PASS | PASS | FAIL | UNJUDGED | PASS | PASS |
