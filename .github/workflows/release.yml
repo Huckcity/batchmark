@@ -3,6 +3,7 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,34 +18,121 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
+            cross: true
           - os: ubuntu-latest
             target: aarch64-unknown-linux-musl
+            cross: true
           - os: macos-latest
             target: aarch64-apple-darwin
+            cross: false
           - os: macos-latest
             target: x86_64-apple-darwin
+            cross: false
           - os: windows-latest
             target: x86_64-pc-windows-msvc
+            cross: false
     steps:
       - uses: actions/checkout@v4
 
-      - uses: houseabsolute/actions-rust-cross@v1
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ !matrix.cross }}
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build (cross)
+        if: ${{ matrix.cross }}
+        uses: houseabsolute/actions-rust-cross@v1
         with:
           command: build
           target: ${{ matrix.target }}
           args: "--release --bin batchmark"
+
+      - name: Build (native target)
+        if: ${{ !matrix.cross }}
+        shell: bash
+        run: cargo build --release --bin batchmark --target "${{ matrix.target }}"
+
+      # --- macOS: Developer ID sign and notarise, only when the certificate is configured.
+      - name: Sign and notarise (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          SIGNING_LINK: ${{ secrets.MAC_CSC_LINK }}
+          SIGNING_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          bin="target/${{ matrix.target }}/release/batchmark"
+          test -x "$bin"
+          if [ -z "${SIGNING_LINK:-}" ]; then
+            echo "::warning::MAC_CSC_LINK is not set; macOS artefact will be unsigned"
+            exit 0
+          fi
+          echo "$SIGNING_LINK" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p actions build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p actions build.keychain
+          security import "$RUNNER_TEMP/cert.p12" -k build.keychain \
+            -P "$SIGNING_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k actions build.keychain
+          identity=$(security find-identity -v -p codesigning build.keychain | sed -n 's/.*"\(.*\)"/\1/p' | head -1)
+          test -n "$identity"
+          codesign --force --options runtime --timestamp --sign "$identity" "$bin"
+          codesign --verify --strict --verbose=2 "$bin"
+          ditto -c -k --keepParent "$bin" "$RUNNER_TEMP/batchmark.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/batchmark.zip" \
+            --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" --wait
+          echo "macOS: signed with $identity and notarised"
+
+      # --- Windows: Azure Trusted Signing, only when the Entra credentials are configured.
+      - name: Sign (Windows)
+        if: runner.os == 'Windows'
+        uses: azure/trusted-signing-action@v0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ vars.TRUSTED_SIGNING_ENDPOINT }}
+          trusted-signing-account-name: ${{ vars.TRUSTED_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.TRUSTED_SIGNING_PROFILE }}
+          files-folder: target/${{ matrix.target }}/release
+          files-folder-filter: exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+
+      - name: Verify signature (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PUBLISHER: ${{ vars.TRUSTED_SIGNING_PUBLISHER }}
+          SIGNED: ${{ secrets.AZURE_CLIENT_ID != '' }}
+        run: |
+          if (-not $env:PUBLISHER) {
+            Write-Host '::warning::No Trusted Signing publisher configured; skipping signature check.'
+            exit 0
+          }
+          $bin = "target/${{ matrix.target }}/release/batchmark.exe"
+          $sig = Get-AuthenticodeSignature $bin
+          Write-Host "$bin: $($sig.Status) - $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid') { throw "batchmark.exe is not validly signed: $($sig.Status)" }
+          if (-not $sig.SignerCertificate.Subject.Contains($env:PUBLISHER)) {
+            throw "signed by $($sig.SignerCertificate.Subject), not by $env:PUBLISHER"
+          }
 
       - name: Package (unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
-          bin="target/${{ matrix.target }}/release/batchmark"
-          test -x "$bin"
-          name="batchmark-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          arch="${{ matrix.target }}"
+          bin="target/$arch/release/batchmark"
+          name="batchmark-${GITHUB_REF_NAME}-${arch}"
           mkdir -p "dist/$name"
           cp "$bin" "dist/$name/batchmark"
-          cp README.md NOTICE.md "dist/$name/"
+          cp README.md NOTICE.md LICENSE "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           shasum -a 256 "dist/$name.tar.gz" > "dist/$name.tar.gz.sha256"
 
@@ -52,12 +140,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $bin = "target/${{ matrix.target }}/release/batchmark.exe"
+          $arch = "${{ matrix.target }}"
+          $bin = "target/$arch/release/batchmark.exe"
           if (!(Test-Path $bin)) { throw "missing $bin" }
-          $name = "batchmark-${env:GITHUB_REF_NAME}-${{ matrix.target }}"
+          $name = "batchmark-${env:GITHUB_REF_NAME}-$arch"
           New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
           Copy-Item $bin "dist/$name/batchmark.exe"
-          Copy-Item README.md, NOTICE.md "dist/$name/"
+          Copy-Item README.md, NOTICE.md, LICENSE "dist/$name/"
           Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
           (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLower() + "  $name.zip" |
             Out-File -Encoding ascii "dist/$name.zip.sha256"

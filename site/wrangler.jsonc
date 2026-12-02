@@ -1,0 +1,12 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "batchmark-site",
+  "compatibility_date": "2025-10-11",
+  "assets": {
+    "directory": "."
+  },
+  "routes": [
+    { "pattern": "batchmark.dev", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

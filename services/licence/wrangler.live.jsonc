@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "batchmark-licence",
+  "main": "src/index.js",
+  "compatibility_date": "2025-10-11",
+  "kv_namespaces": [
+    {
+      "binding": "LICENCES",
+      "id": "1ec16ae1f27b4863bfd24cf73acbda35"
+    }
+  ],
+  "vars": {
+    "ALLOW_LIVE": "1",
+    "STRIPE_VERSION": "2024-06-20",
+    "STRIPE_CONTEXT": "acct_1UKO7rISCz7PyaP9",
+    "ACCOUNT_ID": "e94a36090777d8eea8968737e7c9ffe8",
+    "MAIL_FROM": "licence@mail.batchmark.dev"
+  },
+  "routes": [
+    { "pattern": "licence.batchmark.dev", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

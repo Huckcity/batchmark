@@ -516,9 +516,15 @@ def run(args):
                 site_milestone.group(0) if site_milestone else "none",
             )
             check(
-                "site-sandbox-buy-link",
-                "buy.stripe.com/test_" in site_joined_html,
-                "sandbox link present",
+                "site-live-buy-link",
+                "https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X" in site_joined_html,
+                "live Pro payment link present",
+            )
+            site_sandbox = re.search(r"sandbox|test mode|test link", site_joined, re.I)
+            check(
+                "site-no-sandbox-wording",
+                site_sandbox is None,
+                site_sandbox.group(0) if site_sandbox else "none",
             )
 
             set_viewport(page, 380, 900)

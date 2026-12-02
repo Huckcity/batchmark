@@ -65,6 +65,7 @@ async function stripeGet(env, path) {
     authorization: `Bearer ${env.STRIPE_KEY}`,
     "Stripe-Version": env.STRIPE_VERSION || "2025-08-27.basil",
   };
+  if (env.STRIPE_CONTEXT) headers["Stripe-Context"] = env.STRIPE_CONTEXT;
   const response = await fetch(`${api}${path}`, { headers });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data?.error?.message || `Stripe ${response.status}`);
@@ -100,7 +101,36 @@ async function fulfil(env, sessionId) {
     `session:${sessionId}`,
     JSON.stringify({ key, email, session: sessionId, created: new Date().toISOString() }),
   );
+  await sendLicenceMail(env, { email, key }).catch((error) =>
+    console.warn("licence.mail", error?.message || String(error)),
+  );
   return { key, email };
+}
+
+async function sendLicenceMail(env, { email, key }) {
+  if (!env.EMAIL_TOKEN || !env.MAIL_FROM) return;
+  const response = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${env.ACCOUNT_ID}/email/sending/send`,
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${env.EMAIL_TOKEN}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        to: email,
+        from: env.MAIL_FROM,
+        subject: "Your Batchmark Pro licence",
+        text: `Thank you for buying Batchmark Pro.\n\nYour offline licence key:\n\n${key}\n\nKeep it somewhere safe. Run:\n  batchmark batch --doc label.json --csv rows.csv --outdir out --licence key.txt\n\nReply to this message for support.`,
+        html: `<p>Thank you for buying Batchmark Pro.</p><p>Your offline licence key:</p><pre style="white-space:pre-wrap">${escapeHtml(key)}</pre><p>Keep it somewhere safe. Run:</p><pre>batchmark batch --doc label.json --csv rows.csv --outdir out --licence key.txt</pre><p>Reply to this message for support.</p>`,
+        headers: { "Reply-To": "support@batchmark.dev" },
+      }),
+    },
+  );
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body?.errors?.[0]?.message || `email ${response.status}`);
+  }
 }
 
 function keyPage({ key, email, again }) {
