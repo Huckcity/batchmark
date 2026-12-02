@@ -2,7 +2,11 @@
 **/target
 node_modules/
 bench/tools/
-corpus/
+bench/bin/zbarraw
+corpus/zpl/
+corpus/labelary/
+corpus/epcis/
+corpus/gs1/
 dist/
 *.log
 .DS_Store

@@ -1,0 +1,21 @@
+[package]
+name = "batchmark-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "batchmark"
+path = "src/main.rs"
+
+[dependencies]
+batchmark-contracts.workspace = true
+batchmark-symbology.workspace = true
+batchmark-gs1.workspace = true
+batchmark-labeldoc.workspace = true
+batchmark-zpl.workspace = true
+batchmark-verify.workspace = true
+batchmark-trace.workspace = true
+serde.workspace = true
+serde_json.workspace = true

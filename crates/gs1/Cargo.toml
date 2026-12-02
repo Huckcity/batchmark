@@ -1,0 +1,10 @@
+[package]
+name = "batchmark-gs1"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+batchmark-contracts.workspace = true
+batchmark-symbology.workspace = true

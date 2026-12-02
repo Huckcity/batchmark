@@ -1,0 +1,9 @@
+[package]
+name = "batchmark-symbology"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+batchmark-contracts.workspace = true

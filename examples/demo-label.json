@@ -1,0 +1,96 @@
+{
+  "schema": 2,
+  "id": "demo-carton",
+  "name": "Demo carton label",
+  "label": {
+    "size": { "width": 101600, "height": 50800 },
+    "gap": 3048,
+    "margin": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+    "dpi": 203,
+    "orientation": "Portrait",
+    "copies": 1
+  },
+  "root": 0,
+  "nodes": [
+    {
+      "id": 0,
+      "name": "root",
+      "kind": { "Group": { "children": [1, 2, 3] } },
+      "transform": { "translate": { "x": 0, "y": 0 }, "rotate": "None" },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "lot barcode",
+      "kind": {
+        "Barcode": {
+          "symbology": "Code128",
+          "data": "${lot}",
+          "gs1": false,
+          "ecc": null,
+          "module_size": 254,
+          "height": 20000,
+          "rotation": "None",
+          "human_readable": {
+            "show": true,
+            "font": { "Builtin": "A" },
+            "size": 2000,
+            "position": "Below",
+            "include_check_digit": true
+          },
+          "quiet_zone_modules": 10
+        }
+      },
+      "transform": { "translate": { "x": 20000, "y": 10000 }, "rotate": "None" },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "lot text",
+      "kind": {
+        "Text": {
+          "text": "LOT ${lot}",
+          "style": {
+            "font": { "Builtin": "A" },
+            "size": 3000,
+            "bold": false,
+            "italic": false,
+            "underline": false,
+            "color": { "r": 0, "g": 0, "b": 0, "a": 255 },
+            "letter_spacing": 0,
+            "line_height_milli": 1200
+          },
+          "align": "Left",
+          "vertical_align": "Top",
+          "wrap": "Word",
+          "overflow": "Clip",
+          "max_lines": null,
+          "frame": null
+        }
+      },
+      "transform": { "translate": { "x": 20000, "y": 32000 }, "rotate": "None" },
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "rule",
+      "kind": {
+        "Shape": {
+          "shape": { "Rect": { "size": { "width": 60000, "height": 1000 }, "corner_radius": 0 } },
+          "stroke": { "color": { "r": 0, "g": 0, "b": 0, "a": 255 }, "width": 300 },
+          "fill": null
+        }
+      },
+      "transform": { "translate": { "x": 20000, "y": 40000 }, "rotate": "None" },
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "variables": [
+    { "name": "lot", "kind": "Text", "default": { "Text": "LOT123" } }
+  ],
+  "metadata": {}
+}

@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Run every judge and write docs/SCOREBOARD.md plus a history JSONL."""
+
+import datetime
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+HISTORY = DOCS / "scoreboard" / "history.jsonl"
+
+JUDGES = [
+    ("J1", "symbology", "Symbology engine", "100% in-spec; degraded parity with zint ±2pp"),
+    ("J2", "gs1", "GS1 data layer", "100% expected; 0 false accepts"),
+    ("J3", "labeldoc", "Label document + layout", "no geometry issues; 100% decode"),
+    ("J4", "zpl", "ZPL II suite", "≥98% decode agreement; ≥98% pixel (M2)"),
+    ("J5", "verify", "Verification (advisory)", "UNJUDGED — no independent reference"),
+    ("J6", "trace", "Traceability / EPCIS", "official schema valid"),
+    ("J7", "end2end", "End to end", "all steps pass"),
+]
+
+
+def run_judge(directory):
+    script = ROOT / "bench" / "judges" / directory / "run.py"
+    result = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, text=True, cwd=ROOT
+    )
+    lines = [line for line in result.stdout.splitlines() if line.strip()]
+    if not lines:
+        return {
+            "judge": directory,
+            "headline": f"judge crashed: {result.stderr.strip()[:200]}",
+            "pass": False,
+            "details": {},
+        }
+    return json.loads(lines[-1])
+
+
+def status(value):
+    if value is None:
+        return "UNJUDGED"
+    return "PASS" if value else "FAIL"
+
+
+def main():
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    results = []
+    for judge_id, directory, component, target in JUDGES:
+        data = run_judge(directory)
+        results.append(
+            {
+                "id": judge_id,
+                "component": component,
+                "target": target,
+                "headline": data.get("headline", ""),
+                "pass": data.get("pass"),
+                "details": data.get("details", {}),
+            }
+        )
+
+    HISTORY.parent.mkdir(parents=True, exist_ok=True)
+    with HISTORY.open("a") as handle:
+        handle.write(
+            json.dumps(
+                {
+                    "at": stamp,
+                    "rows": [
+                        {"id": row["id"], "pass": row["pass"], "headline": row["headline"]}
+                        for row in results
+                    ],
+                }
+            )
+            + "\n"
+        )
+
+    lines = [
+        "# Scoreboard",
+        "",
+        f"Latest run: **{stamp}**",
+        "",
+        "| Judge | Component | Result | Status | Target |",
+        "|---|---|---|---|---|",
+    ]
+    for row in results:
+        lines.append(
+            f"| {row['id']} | {row['component']} | {row['headline']} | {status(row['pass'])} | {row['target']} |"
+        )
+    lines.append("")
+    lines.append("## Details")
+    lines.append("")
+    for row in results:
+        lines.append(f"### {row['id']} — {row['component']}")
+        lines.append("")
+        lines.append("```json")
+        lines.append(json.dumps(row["details"], indent=2, sort_keys=True))
+        lines.append("```")
+        lines.append("")
+    lines.append("## History")
+    lines.append("")
+    lines.append("| Run (UTC) | " + " | ".join(row["id"] for row in results) + " |")
+    lines.append("|---|" + "---|" * len(results))
+    history = [json.loads(line) for line in HISTORY.read_text().splitlines() if line.strip()]
+    for entry in history[-30:]:
+        cells = []
+        for row in entry["rows"]:
+            cells.append(status(row["pass"]))
+        lines.append(f"| {entry['at']} | " + " | ".join(cells) + " |")
+    lines.append("")
+
+    (DOCS / "SCOREBOARD.md").write_text("\n".join(lines))
+    print("\n".join(lines[: 8 + len(results)]))
+    print(f"\nwrote {DOCS / 'SCOREBOARD.md'}")
+
+
+if __name__ == "__main__":
+    main()

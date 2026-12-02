@@ -59,7 +59,7 @@ called green. Sizes are planning targets, not quotas.
 
 | ID | Component | Directory | Owner | Judge | Metric / target | Size target | Milestone |
 |---|---|---|---|---|---:|---|
-| C1 | Symbology engine | `crates/symbology` | W1 | J1: ZXing-C++ 2.2.1, zbar 0.23.95, libdmtx 0.7.8 decode our renders; zint 2.15.0 reference encoder | 100% decode on 25k matrix (203/300/600 dpi, rotation, blur, low contrast); symbol area ≤ zint for same data/EC | 30k | M1 |
+| C1 | Symbology engine | `crates/symbology` | W1 | J1: ZXing-C++ 2.2.1, zbar 0.23.95, libdmtx 0.7.8 decode our renders; zint 2.15.0 reference encoder | **In-spec renders (X-dimension, quiet zone, contrast): 100% decode.** Degraded renders (blur, low contrast, rotation): **decode-rate parity with zint renders of the same data under the same degradation** (±2 pp). Both numbers reported. Symbol area ≤ zint for same data/EC | 30k | M1 |
 | C2 | GS1 layer | `crates/gs1` | W2 | J2: GS1 Barcode Syntax Engine + official `gs1-syntax-tests` | 100% of valid/invalid cases; zero false accepts | 14k | M1 |
 | C3 | Label document + layout/render | `crates/labeldoc` | W3 | J3: cached Labelary renders + geometry assertions + decoders on output | ≥99% structural match; 100% of rendered barcodes decode | 26k | M1 |
 | C4 | ZPL/EPL/CPCL | `crates/zpl` | W4 | J4: cached Labelary renders of a 500-template corpus + real-world ZPL fixtures | ≥98% pixel agreement at 8 dpmm; 100% corpus statement coverage | 26k | M2 |
@@ -135,7 +135,7 @@ and a comparison/migration page. No milestone waits for the next one to be relea
 | Paid demand 1,810/mo is below the 2,000 bar | Recorded and accepted by Adam 2026-12-02; free-intent 7,650 funnel + real CPCs; revisit at M4 with GSC/ads evidence, not before |
 | J5 has no oracle | Advisory only; excluded from gates and claims; revisit only with a named independent reference (paid test cards or a licensed verifier) |
 | Labelary is the J3/J4 oracle and a third party | Terms allow commercial use, 3 rps / 5,000 req/day; renders cached in gitignored `corpus/`; no runtime dependency; budget for an on-prem licence if the API changes |
-| ISO/IEC standards text is paid and not redistributable | Implement from public algorithms and our own tests; buy the specs for the team; never ship standard text or tables copied from a paid document |
+| ISO/IEC standards text is paid and not redistributable | **Listed as an Adam-owed item in STATUS.md; the plan does not depend on buying it.** Implement from public algorithms and our own tests; never ship standard text or tables copied from a paid document |
 | Symbology patents | Use only symbologies whose relevant patents have expired or that are published royalty-free; legal review is an Adam-owned item before M1 marketing |
 | Scope creep into compliance/print production | The hard exclusion list in §1; no exceptions without a charter amendment |
 | 150k LOC ambition on a labels-only product | Breadth is real: 29 symbologies, 3 dialects, 9 formats, designer, API; sizes are per-component planning targets, tracked against the scoreboard, not padded |

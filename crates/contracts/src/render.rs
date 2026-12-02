@@ -105,12 +105,15 @@ pub struct SymbolPlacement {
     pub symbol: Symbol,
     pub at: PixelPoint,
     pub module_size_px: u32,
+    /// Rendered bar height for linear symbols (ignored for matrix symbols).
+    pub height_px: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShapePlacement {
     pub shape: Shape,
     pub origin: PixelPoint,
+    pub rect: PixelRect,
     pub stroke: Option<Stroke>,
     pub fill: Option<Color>,
 }

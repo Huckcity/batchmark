@@ -1,6 +1,15 @@
 [workspace]
 resolver = "2"
-members = ["crates/contracts"]
+members = [
+    "crates/contracts",
+    "crates/symbology",
+    "crates/gs1",
+    "crates/labeldoc",
+    "crates/zpl",
+    "crates/verify",
+    "crates/trace",
+    "crates/cli",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,4 +19,13 @@ rust-version = "1.82"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 thiserror = "2"
+png = "0.17"
+batchmark-contracts = { path = "crates/contracts" }
+batchmark-symbology = { path = "crates/symbology" }
+batchmark-gs1 = { path = "crates/gs1" }
+batchmark-labeldoc = { path = "crates/labeldoc" }
+batchmark-zpl = { path = "crates/zpl" }
+batchmark-verify = { path = "crates/verify" }
+batchmark-trace = { path = "crates/trace" }

@@ -10,7 +10,7 @@
 //!   note in `docs/CHARTER.md`.
 //! - Every geometry value is exact integer micrometres or device dots. No floats in the IR.
 
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 
 pub mod diagnostic;
 pub mod engine;
