@@ -45,10 +45,12 @@ unjudged and never appears in a claim.
 
 ## Licence service
 
-The licence service at `licence.batchmark.dev` runs the code on `main` (deployed 27 December 2026, version
-`808849a5`). The claim page and the email link to the designer with the key already in it, and keys are issued
-only for the payment links named in `PAYMENT_LINKS`. The homepage answer "What happens after I buy Pro?" can now
-mention the button.
+The licence service at `licence.batchmark.dev` runs the code on `main`. The claim page and email
+link to the designer with the key already in it, keys are issued only for the payment links and
+prices named in `PAYMENT_LINKS` and `PRICE_IDS`, and each key expires 14 days after the end of its
+paid Stripe subscription year. On yearly renewal (`invoice.paid`), the service mints and emails a
+fresh key automatically. The homepage answer "What happens after I buy Pro?" can now mention the
+button.
 
 ## Limits
 
@@ -56,7 +58,6 @@ mention the button.
   allergens.
 - 5,000 rows for each file, 10,000 copies for each row, 5,000 pages for each PDF. A 5,000-row ZPL file is
   about 100 MB and takes about half a minute to make.
-- Keys carry no end date, so a key goes on working after a subscription is cancelled.
 - The released program is `v0.1.0`. The GS1 character fix, the label font and the licence messages on
   `main` are not in it until the next release (issue #2).
 - 13 of 29 planned symbologies. Team and Site are not built and not on sale.
