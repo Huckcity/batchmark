@@ -14,7 +14,8 @@
     "STRIPE_VERSION": "2024-06-20",
     "STRIPE_CONTEXT": "acct_1UKO7rISCz7PyaP9",
     "ACCOUNT_ID": "e94a36090777d8eea8968737e7c9ffe8",
-    "MAIL_FROM": "licence@mail.batchmark.dev"
+    "MAIL_FROM": "licence@mail.batchmark.dev",
+    "PAYMENT_LINKS": "plink_1UiKO2ISCz7PyaP9yip0gQdw"
   },
   "routes": [
     { "pattern": "licence.batchmark.dev", "custom_domain": true }
