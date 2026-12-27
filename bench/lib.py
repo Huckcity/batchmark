@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -83,6 +84,63 @@ def degrade(source, target, kind):
         image = image.rotate(2.5, expand=True, fillcolor=255)
     image.save(target)
     return target
+
+
+def zpl_labels(data):
+    """Draw the `^GFA` fields of a ZPL file the way Zebra's programming guide describes them.
+
+    Written from the guide, not from Batchmark's own reader, so it can judge what the emitter
+    writes. Returns `(image, copies)` for each `^XA`...`^XZ` label.
+    """
+    labels = []
+    for body in data.split("^XA")[1:]:
+        body = body.split("^XZ")[0]
+        width = int(re.search(r"\^PW(\d+)", body).group(1))
+        height = int(re.search(r"\^LL(\d+)", body).group(1))
+        copies = re.search(r"\^PQ(\d+)", body)
+        image = Image.new("L", (width, height), 255)
+        for field in re.finditer(
+            r"\^FO(\d+),(\d+)\^GFA,(\d+),(\d+),(\d+),([^^]*)\^FS", body
+        ):
+            x, y, count, total, per_row = map(int, field.groups()[:5])
+            if count != total or not 1 <= total <= 99_999:
+                raise ValueError(f"bad ^GF counts {count},{total}")
+            rows = _graphic_rows(field.group(6), per_row * 2, total // per_row)
+            bits = Image.frombytes(
+                "1", (per_row * 8, len(rows)), bytes.fromhex("".join(rows))
+            )
+            image.paste(0, (x, y), bits.convert("L"))
+        labels.append((image, int(copies.group(1)) if copies else 1))
+    return labels
+
+
+def _graphic_rows(text, digits, count):
+    rows = []
+    row = ""
+    repeat = 0
+    for character in text:
+        if character in "\r\n":
+            continue
+        if "G" <= character <= "Y":
+            repeat += ord(character) - ord("F")
+        elif "g" <= character <= "z":
+            repeat += (ord(character) - ord("f")) * 20
+        elif character in ",!":
+            rows.append(row.ljust(digits, "0" if character == "," else "F"))
+            row = ""
+        elif character == ":":
+            rows.append(rows[-1])
+        else:
+            row += character * (repeat or 1)
+            repeat = 0
+            if len(row) == digits:
+                rows.append(row)
+                row = ""
+            elif len(row) > digits:
+                raise ValueError("a ^GF row is longer than its width")
+    if row or repeat or len(rows) != count:
+        raise ValueError(f"^GF data has {len(rows)} rows, expected {count}")
+    return rows
 
 
 def pixel_agreement(a, b, size=(256, 128)):

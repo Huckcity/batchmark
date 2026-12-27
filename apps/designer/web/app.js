@@ -555,6 +555,7 @@ function openSingle(content) {
   els.expiry.value = content.date?.d ? `${content.date.y}-${two(content.date.m)}-${two(content.date.d)}` : "";
   els.copies.value = "1";
   syncGs1FromFields();
+  setView("single");
   location.hash = "#label";
   window.scrollTo({ top: 0 });
 }
@@ -778,7 +779,14 @@ for (const link of document.querySelectorAll("[data-licence], #nav-licence")) {
   });
 }
 
-window.addEventListener("hashchange", () => setView(viewFromAddress()));
+// Switch on the click itself; the address changes a moment later and then matches.
+document.addEventListener("click", (event) => {
+  const view = { "#label": "single", "#spreadsheet": "batch" }[event.target.closest("a")?.getAttribute("href")];
+  if (view && state.engineReady && view !== state.view) setView(view);
+});
+window.addEventListener("hashchange", () => {
+  if (viewFromAddress() !== state.view) setView(viewFromAddress());
+});
 
 // The blank label keeps the shape of the chosen size while the page loads.
 paintPaper();

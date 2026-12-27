@@ -9,7 +9,7 @@ card widths are asserted so the reviewed defects cannot regress.
 
 `--sample` runs the core path (boot, default GS1-128 proof, Code 128 warning, GS1 valid/invalid,
 PNG download, both screenshots). `--full` adds the remaining symbologies, CSV import, SVG/ZPL
-downloads, orientation and the plate-error state. One JSON line on stdout, same shape as the
+downloads, orientation and the error state. J9 judges the spreadsheet view. One JSON line on stdout, same shape as the
 other judges.
 """
 
@@ -41,9 +41,11 @@ LOT = "LOT-77A"
 EXPIRY = "2027-01-31"
 GS1_EXPIRY = "270131"
 PRODUCT = "Cold Brew Concentrate"
-GS1_RAW = f"01{GTIN}10{LOT}\x1d17{GS1_EXPIRY}"
+GS1_RAW = f"01{GTIN}17{GS1_EXPIRY}10{LOT}"
+# The same fields typed lot first, which needs a separator after the lot.
+GS1_TYPED = f"01{GTIN}10{LOT}\x1d17{GS1_EXPIRY}"
 GS1_TEXT = "".join(
-    character for character in f"01{GTIN}10{LOT}17{GS1_EXPIRY}" if character.isalnum()
+    character for character in f"01{GTIN}17{GS1_EXPIRY}10{LOT}" if character.isalnum()
 )
 BANNED_UI = ["m1 free tier", "m1 designer", "contract schema", "compiled to wasm", "labeldoc"]
 COPY_LINT = Path.home() / ".agents" / "skills" / "tools" / "copy-lint.sh"
@@ -437,6 +439,8 @@ def run(args):
                     "expiryCopies": layout["expiry"]["top"] - layout["copies"]["top"],
                 },
             )
+            page.click('.mode[data-view="batch"]')
+            page.wait_for_selector(".dropzone", timeout=5000)
             drop = element_rect(page, ".dropzone")
             batch_hint = element_rect(page, "#batch-hint")
             check(
@@ -444,6 +448,14 @@ def run(args):
                 not rects_intersect(drop, batch_hint)
                 and batch_hint["top"] >= drop["bottom"],
                 {"gap": round(batch_hint["top"] - drop["bottom"], 2)},
+            )
+            page.click('.mode[data-view="single"]')
+            page.wait_for_function("document.body.dataset.render === 'done'", timeout=10000)
+            check(
+                "one-label-kept-between-views",
+                page.input_value("#gtin") == GTIN
+                and "70 × 45 mm" in page.inner_text("#preview-meta"),
+                page.inner_text("#preview-meta"),
             )
 
             # ------------------------------------------------------ Code 128 proof
@@ -483,8 +495,18 @@ def run(args):
             )
 
             # ----------------------------------------------------------- GS1 panel
+            previous = preview_src(page)
             page.fill("#gs1-input", f"(01){GTIN}(10){LOT}(17)270131")
             page.wait_for_selector('#gs1-status[data-state="valid"]', timeout=10000)
+            wait_for_new_render(page, previous)
+            typed_path = SHOTS / "preview-typed-gs1.png"
+            capture_preview(page, typed_path)
+            typed_results = decode_details(typed_path)
+            check(
+                "gs1-typed-separator",
+                any(result["bytes"] == GS1_TYPED for result in typed_results),
+                typed_results,
+            )
             check(
                 "gs1-valid",
                 "VALID" in page.inner_text("#gs1-status")
@@ -597,7 +619,7 @@ def run(args):
             page.wait_for_timeout(120)
             mobile_overflow = overflow_px(page)
             mobile_cards = page.evaluate(
-                """() => [...document.querySelectorAll('.panel')].map((panel) => {
+                """() => [...document.querySelectorAll('.panel:not([hidden])')].map((panel) => {
                     const box = panel.getBoundingClientRect();
                     return {left: box.left, right: box.right, width: box.width};
                 })"""
@@ -635,16 +657,21 @@ def run(args):
                     },
                 },
             )
+            mobile_shot = SHOTS / "mobile-380.png"
+            screenshot_top(page, mobile_shot)
+            page.click('.mode[data-view="batch"]')
+            page.wait_for_selector(".dropzone", timeout=5000)
             mobile_drop = element_rect(page, ".dropzone")
             mobile_hint = element_rect(page, "#batch-hint")
+            check("no-overflow-380-batch", overflow_px(page) <= 1, f"{overflow_px(page)}px at 380px")
+            page.click('.mode[data-view="single"]')
+            page.wait_for_function("document.body.dataset.render === 'done'", timeout=10000)
             check(
                 "mobile-batch-no-overlap",
                 not rects_intersect(mobile_drop, mobile_hint)
                 and mobile_hint["top"] >= mobile_drop["bottom"],
                 {"gap": round(mobile_hint["top"] - mobile_drop["bottom"], 2)},
             )
-            mobile_shot = SHOTS / "mobile-380.png"
-            screenshot_top(page, mobile_shot)
             screenshots["mobile_380"] = str(mobile_shot.relative_to(ROOT))
             check(
                 "no-overflow-380",
@@ -755,6 +782,17 @@ def run(args):
                             and len(data) > 20,
                             {"name": download.suggested_filename, "bytes": len(data)},
                         )
+                        if extension == ".zpl":
+                            labels = lib.zpl_labels(data.decode())
+                            printed = SHOTS / "download-zpl.png"
+                            labels[0][0].save(printed)
+                            printed_results = decode_details(printed)
+                            check(
+                                "download-zpl-decodes",
+                                len(labels) == 1
+                                and any(GTIN in result["text"] for result in printed_results),
+                                printed_results,
+                            )
                     except Exception as error:
                         check(f"download-{extension[1:]}", False, repr(error))
 
@@ -768,28 +806,21 @@ def run(args):
                     "Filter Roast,09501101530034,LOT-003,2027-02-28\n"
                 )
                 try:
+                    page.click('.mode[data-view="batch"]')
                     page.set_input_files("#csv-input", str(csv_path))
                     page.wait_for_selector("#csv-meta:not([hidden])", timeout=10000)
+                    page.wait_for_selector("#csv-rows tr", timeout=10000)
                     row_count = page.locator("#csv-rows tr").count()
                     check("csv-import", row_count == 3, f"{row_count} rows")
+                    page.wait_for_function("document.body.dataset.render === 'done'", timeout=10000)
                     previous = preview_src(page)
                     page.locator('#csv-rows button[data-row="1"]').click()
-                    page.wait_for_function(
-                        "(gtin) => document.querySelector('#gtin').value === gtin",
-                        arg="09501101530027",
-                        timeout=10000,
-                    )
                     wait_for_new_render(page, previous)
                     check(
                         "csv-row-preview",
                         page.locator("#csv-rows tr.is-active").count() == 1
-                        and page.input_value("#product-name") == "Decaf, Whole Bean"
-                        and page.input_value("#gtin") == "09501101530027",
-                        {
-                            "product": page.input_value("#product-name"),
-                            "gtin": page.input_value("#gtin"),
-                            "lot": page.input_value("#lot"),
-                        },
+                        and "Decaf, Whole Bean" in page.inner_text("#csv-rows tr.is-active"),
+                        page.inner_text("#csv-rows tr.is-active"),
                     )
                     row_proof = SHOTS / "preview-csv-row.png"
                     capture_preview(page, row_proof)
@@ -799,17 +830,43 @@ def run(args):
                         any("09501101530027" in text for _, text in row_results),
                         row_results,
                     )
+                    page.click("#row-open")
+                    page.wait_for_function(
+                        "(gtin) => document.querySelector('#gtin').value === gtin && document.body.dataset.view === 'single'",
+                        arg="09501101530027",
+                        timeout=10000,
+                    )
+                    page.wait_for_function("document.body.dataset.render === 'done'", timeout=10000)
+                    check(
+                        "csv-row-opens-as-one-label",
+                        page.input_value("#product-name") == "Decaf, Whole Bean"
+                        and page.input_value("#lot") == "LOT-002"
+                        and page.input_value("#expiry") == "2027-01-31"
+                        and page.is_enabled("#download-png"),
+                        {
+                            "product": page.input_value("#product-name"),
+                            "gtin": page.input_value("#gtin"),
+                            "lot": page.input_value("#lot"),
+                        },
+                    )
+                    page.click('.mode[data-view="batch"]')
                     page.click("#load-sample-csv")
                     page.wait_for_function(
-                        "() => document.querySelector('#csv-file').textContent.includes('sample-batch.csv')",
+                        "() => document.querySelector('#csv-file').textContent.includes('sample-products.csv')",
                         timeout=10000,
+                    )
+                    page.wait_for_function(
+                        "document.querySelectorAll('#csv-rows tr').length === 12", timeout=10000
                     )
                     check(
                         "csv-sample-button",
-                        page.locator("#csv-rows tr").count() == 3
-                        and page.input_value("#gtin") == "09501101530003",
-                        page.inner_text("#csv-meta"),
+                        page.inner_text("#tally-ready") == "9"
+                        and page.inner_text("#tally-bad") == "2",
+                        page.inner_text(".tally").replace("\n", " "),
                     )
+                    page.click('.mode[data-view="single"]')
+                    page.select_option("#stock-preset", "70x45")
+                    page.select_option("#dpi", "300")
                 except Exception as error:
                     check("csv-import", False, repr(error))
                 finally:
@@ -945,7 +1002,7 @@ def main():
             False,
             {
                 "mode": "sample" if args.sample else "full",
-                "traceback": traceback.format_exc()[-1500:],
+                "traceback": traceback.format_exc()[-6000:],
             },
         )
 
