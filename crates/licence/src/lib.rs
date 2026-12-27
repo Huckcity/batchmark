@@ -29,6 +29,10 @@ pub const PUBLIC_KEY: &str = "h8tzU24qynHmmF39v3MBcdl6KtCtOdK83YDelQQ0Jq4";
 /// The first dot-separated part of every key.
 pub const PREFIX: &str = "BMK1";
 
+/// Stripe gives sandbox checkouts this prefix. A key signed for one is never a sale, so the live
+/// public key does not accept it even though the signature is good.
+const TEST_SESSION_PREFIX: &str = "cs_test_";
+
 /// The payload version this build understands.
 pub const PAYLOAD_VERSION: u32 = 1;
 
@@ -43,8 +47,10 @@ pub enum LicenceError {
     Signature,
     #[error("That key is for a different version of Batchmark.")]
     Version,
-    #[error("That licence expired on {0}.")]
+    #[error("That licence expired on {0}. Buy a new one at batchmark.dev, or write to support@batchmark.dev.")]
     Expired(String),
+    #[error("That key came from a test payment, so it does not unlock Batchmark Pro.")]
+    TestPayment,
     #[error("The licence payload could not be encoded.")]
     Encode,
     #[error("The signing seed is not 32 base64url bytes.")]
@@ -120,6 +126,10 @@ pub fn verify(key: &str) -> Result<Claims> {
 /// Verify a key against a given public key at a given time. Tests and the licence service use
 /// this directly; callers normally want [`verify`].
 pub fn verify_at(key: &str, public_key: &str, at: u64) -> Result<Claims> {
+    check(key, public_key, at, public_key == PUBLIC_KEY)
+}
+
+fn check(key: &str, public_key: &str, at: u64, refuse_test_payments: bool) -> Result<Claims> {
     let key = clean_key(key);
     let parts: Vec<&str> = key.split('.').collect();
     if parts.len() != 3 || parts[0] != PREFIX {
@@ -154,9 +164,12 @@ pub fn verify_at(key: &str, public_key: &str, at: u64) -> Result<Claims> {
         return Err(LicenceError::Missing("an email address"));
     }
     if claims.is_expired_at(at) {
-        return Err(LicenceError::Expired(format_unix(
+        return Err(LicenceError::Expired(format_date(
             claims.exp.unwrap_or_default(),
         )));
+    }
+    if refuse_test_payments && claims.session.starts_with(TEST_SESSION_PREFIX) {
+        return Err(LicenceError::TestPayment);
     }
     Ok(claims)
 }
@@ -186,10 +199,41 @@ pub fn public_key(signing_key: &SigningKey) -> String {
     URL_SAFE_NO_PAD.encode(signing_key.verifying_key().to_bytes())
 }
 
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/// The UTC day of a unix time in words, such as `15 January 2027`.
+pub fn format_date(seconds: u64) -> String {
+    let (year, month, day) = civil_date(seconds);
+    format!("{day} {} {year}", MONTHS[month as usize - 1])
+}
+
 /// Format unix seconds as an RFC 3339 UTC timestamp without pulling in a date library.
 pub fn format_unix(seconds: u64) -> String {
-    let days = (seconds / 86_400) as i64;
+    let (year, month, day) = civil_date(seconds);
     let remainder = seconds % 86_400;
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z",
+        remainder / 3_600,
+        remainder % 3_600 / 60,
+        remainder % 60
+    )
+}
+
+fn civil_date(seconds: u64) -> (i64, i64, i64) {
+    let days = (seconds / 86_400) as i64;
     let shifted = days + 719_468;
     let era = if shifted >= 0 {
         shifted
@@ -209,12 +253,7 @@ pub fn format_unix(seconds: u64) -> String {
         month_prime - 9
     };
     let year = if month <= 2 { year + 1 } else { year };
-    format!(
-        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z",
-        remainder / 3_600,
-        remainder % 3_600 / 60,
-        remainder % 60
-    )
+    (year, month, day)
 }
 
 #[cfg(test)]
@@ -347,7 +386,22 @@ mod tests {
     }
 
     #[test]
+    fn refuses_a_key_from_a_test_payment() {
+        let public = public_key(&test_signing_key());
+        let key = minted(&test_claims(None));
+        assert_eq!(
+            check(&key, &public, 0, true),
+            Err(LicenceError::TestPayment)
+        );
+        assert!(check(&key, &public, 0, false).is_ok());
+        let sale = Claims::new("pro", "buyer@example.com", "cs_live_demo", 0, None);
+        assert!(check(&minted(&sale), &public, 0, true).is_ok());
+    }
+
+    #[test]
     fn formats_timestamps() {
+        assert_eq!(format_date(0), "1 January 1970");
+        assert_eq!(format_date(1_800_000_000), "15 January 2027");
         assert_eq!(format_unix(0), "1970-01-01T00:00:00Z");
         assert_eq!(format_unix(1_800_000_000), "2027-01-15T08:00:00Z");
         assert_eq!(format_unix(1_800_000_001), "2027-01-15T08:00:01Z");

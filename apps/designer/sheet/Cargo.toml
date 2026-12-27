@@ -1,0 +1,27 @@
+[package]
+name = "batchmark-designer-sheet"
+version = "0.1.0"
+edition = "2021"
+license = "FSL-1.1-MIT"
+publish = false
+description = "Excel and LibreOffice reader for the Batchmark label designer, loaded only when a workbook is opened"
+
+# Standalone crate: the root workspace does not list apps/designer.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+calamine = "0.41"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+wasm-bindgen = "=0.2.130"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

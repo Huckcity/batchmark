@@ -107,6 +107,9 @@ pub struct SymbolPlacement {
     pub module_size_px: u32,
     /// Rendered bar height for linear symbols (ignored for matrix symbols).
     pub height_px: u32,
+    /// The label asks for the printer's own human-readable line under the bars.
+    #[serde(default)]
+    pub show_text: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

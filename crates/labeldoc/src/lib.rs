@@ -4,6 +4,7 @@
 //! interpolation; text/barcode rotation; Gray8 raster, PNG and SVG. Anything outside that scope
 //! is reported as a diagnostic instead of panicking.
 
+pub mod face;
 pub mod font;
 pub mod image;
 pub mod pngio;
@@ -244,6 +245,7 @@ impl Builder<'_> {
                     at: pixel_point(at, self.dpi),
                     module_size_px,
                     height_px,
+                    show_text: node.human_readable.show,
                 }));
             }
             Err(error) => self.diagnostics.push(Diagnostic::error(
@@ -681,8 +683,7 @@ fn items_span(items: &[LaidOutItem], axis: Axis, dpi: Dpi) -> Microns {
 fn item_bounds(item: &LaidOutItem) -> (i32, i32, i32, i32) {
     match item {
         LaidOutItem::Text(run) => {
-            let scale = font::scale_for(run.size_px);
-            let (width, height) = font::extent(&run.text, scale);
+            let (width, height) = run_extent(run);
             let (width, height) = match run.rotation {
                 Rotation::R90 | Rotation::R270 => (height, width),
                 _ => (width, height),
@@ -705,7 +706,8 @@ fn item_bounds(item: &LaidOutItem) -> (i32, i32, i32, i32) {
     }
 }
 
-fn symbol_bounds(placement: &SymbolPlacement) -> (i32, i32, i32, i32) {
+/// Left, top, width and height of a symbol in dots, with its quiet zone on every side.
+pub fn symbol_bounds(placement: &SymbolPlacement) -> (i32, i32, i32, i32) {
     let module = placement.module_size_px.max(1) as i32;
     let quiet = (placement.symbol.quiet_zone.modules as i32).saturating_mul(module);
     let grid_width = (placement.symbol.grid.width as i32).saturating_mul(module);
@@ -742,16 +744,7 @@ pub fn render(document: &Document, options: &RenderOptions) -> Result<Vec<Raster
             match item {
                 LaidOutItem::Symbol(placement) => draw_symbol(&mut raster, placement),
                 LaidOutItem::Text(run) => {
-                    let scale = font::scale_for(run.size_px);
-                    font::draw_text_rotated(
-                        &mut raster,
-                        &run.text,
-                        run.at.x,
-                        run.at.y,
-                        scale,
-                        if run.color.r < 128 { 0 } else { 255 },
-                        run.rotation,
-                    );
+                    draw_run(&mut raster, run);
                 }
                 LaidOutItem::Shape(placement) => {
                     draw_shape(&mut raster, placement, options.dpi);
@@ -766,6 +759,26 @@ pub fn render(document: &Document, options: &RenderOptions) -> Result<Vec<Raster
         pages.push(raster);
     }
     Ok(pages)
+}
+
+fn draw_run(raster: &mut Raster, run: &TextRun) {
+    let value = if run.color.r < 128 { 0 } else { 255 };
+    let (x, y) = (run.at.x, run.at.y);
+    if face::selected(&run.font) {
+        face::draw(raster, &run.text, x, y, run.size_px, value, run.rotation);
+    } else {
+        let scale = font::scale_for(run.size_px);
+        font::draw_text_rotated(raster, &run.text, x, y, scale, value, run.rotation);
+    }
+}
+
+/// Size of a text run in dots before rotation.
+pub fn run_extent(run: &TextRun) -> (i32, i32) {
+    if face::selected(&run.font) {
+        face::extent(&run.text, run.size_px)
+    } else {
+        font::extent(&run.text, font::scale_for(run.size_px))
+    }
 }
 
 fn draw_symbol(raster: &mut Raster, placement: &SymbolPlacement) {
@@ -929,8 +942,22 @@ pub fn export_svg(document: &Document, options: &RenderOptions) -> Result<String
 }
 
 fn svg_text(run: &TextRun) -> String {
-    let scale = font::scale_for(run.size_px);
-    let (width, height) = font::extent(&run.text, scale);
+    let (width, height) = run_extent(run);
+    if face::selected(&run.font) {
+        let turn = match run.rotation {
+            Rotation::None => String::new(),
+            Rotation::R90 => format!(" translate({height},0) rotate(90)"),
+            Rotation::R180 => format!(" translate({width},{height}) rotate(180)"),
+            Rotation::R270 => format!(" translate(0,{width}) rotate(-90)"),
+        };
+        return format!(
+            "<path transform=\"translate({},{}){turn}\" fill=\"{}\" d=\"{}\"/>\n",
+            run.at.x,
+            run.at.y,
+            if run.color.r < 128 { "black" } else { "white" },
+            face::svg_path(&run.text, run.size_px)
+        );
+    }
     let content = format!(
         "<text x=\"0\" y=\"{}\" font-family=\"monospace\" font-size=\"{}\">{}</text>\n",
         run.size_px,

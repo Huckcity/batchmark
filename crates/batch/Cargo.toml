@@ -1,0 +1,14 @@
+[package]
+name = "batchmark-batch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+batchmark-contracts.workspace = true
+batchmark-labeldoc.workspace = true
+batchmark-licence = { path = "../licence" }
+batchmark-zpl.workspace = true
+miniz_oxide = "0.8"
+thiserror.workspace = true

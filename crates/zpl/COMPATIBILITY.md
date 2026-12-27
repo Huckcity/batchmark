@@ -20,7 +20,7 @@ emit `zpl.partial.<CMD>` when an unimplemented parameter is used.
 | `^LL` | supported | label length in dots; resizes the canvas |
 | `^FO` | supported | field origin (relative to ^LH/^LT) |
 | `^BY` | supported | module width, wide-bar ratio (ignored by Code 128), bar height |
-| `^BC` | partial | Code 128; orientation N only (other rotations diagnosed); mode U/A/D diagnosed |
+| `^BC` | partial | Code 128; orientation N only (other rotations diagnosed); modes N and A; modes U and D diagnosed |
 | `^B3` | partial | Code 39; orientation N only; mod-43 check digit diagnosed |
 | `^BE` | partial | EAN-13; orientation N only |
 | `^BQ` | partial | QR Code; model 2 only, auto-selected mask, ECC defaults to H to match Labelary; other orientations rotate the module grid |
@@ -35,7 +35,7 @@ emit `zpl.partial.<CMD>` when an unimplemented parameter is used.
 | `^FW` | partial | default field orientation; justification diagnosed |
 | `^FR` | supported | invert the next field |
 | `^GB` | partial | box/line; thickness and colour; rounding diagnosed |
-| `^GF` | partial | ASCII-hex graphic field (^GFA); binary and compressed data diagnosed |
+| `^GF` | partial | ASCII graphic field (^GFA), plain or with Zebra's repeat letters; binary and compressed binary diagnosed |
 | `^CI` | partial | ^CI28 (UTF-8 no-op) only; other encodings diagnosed |
 | `^MD` | supported | print darkness; no raster effect |
 | `^PR` | supported | print speed; no raster effect |

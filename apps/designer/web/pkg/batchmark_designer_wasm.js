@@ -1,51 +1,116 @@
-/* @ts-self-types="./batchmark_designer_wasm.d.ts" */
-
 /**
- * Emit the label as a ZPL II command stream at the document's DPI.
- * @param {string} doc_json
- * @returns {string}
+ * A print run: many labels in, one PDF or ZPL file out. The licence limits are applied in
+ * `batchmark_batch`, not by the page.
  */
-export function emit_zpl(doc_json) {
-    let deferred3_0;
-    let deferred3_1;
-    try {
+export class PrintRun {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        PrintRunFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_printrun_free(ptr, 0);
+    }
+    /**
+     * @param {string} doc_json
+     * @param {number} copies
+     */
+    add(doc_json, copies) {
+        const val2 = +copies;
         const ptr0 = passStringToWasm0(doc_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.emit_zpl(ptr0, len0);
-        var ptr2 = ret[0];
-        var len2 = ret[1];
+        const ret = wasm.printrun_add(this.__wbg_ptr, ptr0, len0, val2);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @returns {Uint8Array}
+     */
+    finish() {
+        const ret = wasm.printrun_finish(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * @returns {number}
+     */
+    labels() {
+        const ret = wasm.printrun_labels(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * `format` is `pdf` or `zpl`. A key that does not check out gives an unlicensed run.
+     * @param {string} format
+     * @param {string} key
+     */
+    constructor(format, key) {
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(format, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.printrun_new(ptr0, len0, ptr1, len1);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        PrintRunFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+}
+if (Symbol.dispose) PrintRun.prototype[Symbol.dispose] = PrintRun.prototype.free;
+
+/**
+ * The label as a ZPL file, printed `copies` times. The printer draws exactly the dots in the
+ * preview, so the barcode does not depend on the printer's own fonts or encoder.
+ * @param {string} doc_json
+ * @param {number} copies
+ * @returns {string}
+ */
+export function emit_zpl(doc_json, copies) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const val2 = +copies;
+        const ptr0 = passStringToWasm0(doc_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.emit_zpl(ptr0, len0, val2);
+        var ptr3 = ret[0];
+        var len3 = ret[1];
         if (ret[3]) {
-            ptr2 = 0; len2 = 0;
+            ptr3 = 0; len3 = 0;
             throw takeFromExternrefTable0(ret[2]);
         }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
     } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
     }
 }
 
 /**
- * Contract revision and package version, shown in the page footer.
- * @returns {string}
+ * How many labels one print run may hold without a licence key.
+ * @returns {number}
  */
-export function engine_version() {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.engine_version();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
+export function free_labels() {
+    const ret = wasm.free_labels();
+    return ret >>> 0;
 }
 
 /**
  * Parse, validate and canonicalise a GS1 element string. Always returns JSON:
- * `{ ok, canonical, elements, issues, digital_link, fnc1 }`.
+ * `{ ok, canonical, elements, issues }`.
  * @param {string} text
  * @returns {string}
  */
@@ -61,6 +126,60 @@ export function gs1_check(text) {
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
         wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * The same check for values that are already separate, as `[["01", "..."], ["10", "..."]]`. A
+ * lot number may contain brackets, which a written element string cannot tell from the start of
+ * the next field.
+ * @param {string} elements_json
+ * @returns {string}
+ */
+export function gs1_check_elements(elements_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(elements_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.gs1_check_elements(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Why a label must not be printed, or an empty string when it may be.
+ * @param {string} doc_json
+ * @returns {string}
+ */
+export function label_problem(doc_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(doc_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.label_problem(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
 }
 
@@ -90,6 +209,55 @@ export function layout_json(doc_json, dpi_value) {
         return getStringFromWasm0(ptr3, len3);
     } finally {
         wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+    }
+}
+
+/**
+ * Check a Pro licence key on this machine: `{ ok, email, expires }` or `{ ok, message }`.
+ * @param {string} key
+ * @returns {string}
+ */
+export function licence_check(key) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.licence_check(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * How many pages one PDF may hold.
+ * @returns {number}
+ */
+export function max_pdf_pages() {
+    const ret = wasm.max_pdf_pages();
+    return ret >>> 0;
+}
+
+/**
+ * Characters in `text` that the label font has no shape for.
+ * @param {string} text
+ * @returns {string}
+ */
+export function missing_characters(text) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.missing_characters(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
     }
 }
 
@@ -142,7 +310,7 @@ export function render_svg(doc_json, dpi_value) {
 
 /**
  * Encoded geometry for a payload, used by the designer to size a symbol to the stock.
- * `symbology` is a contract name: `code128`, `gs1-128`, `qr`, `data-matrix`.
+ * `symbology` is a contract name, such as `code128` or `ean-13`.
  * @param {string} symbology_name
  * @param {string} data
  * @param {boolean} gs1
@@ -172,9 +340,32 @@ export function symbol_info(symbology_name, data, gs1) {
         wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
     }
 }
+
+/**
+ * Width in millimetres of a line of label text.
+ * @param {string} text
+ * @param {number} size_microns
+ * @param {number} dpi_value
+ * @returns {number}
+ */
+export function text_width_mm(text, size_microns, dpi_value) {
+    const val2 = +size_microns;
+    const val3 = +dpi_value;
+    const ptr0 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.text_width_mm(ptr0, len0, val2, val3);
+    return ret;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
+        __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
+            throw new Error(getStringFromWasm0(arg0, arg1));
+        },
+        __wbg_now_463ac581d2fc7ea3: function() {
+            const ret = Date.now();
+            return ret;
+        },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
@@ -194,6 +385,10 @@ function __wbg_get_imports() {
         "./batchmark_designer_wasm_bg.js": import0,
     };
 }
+
+const PrintRunFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_printrun_free(ptr, 1));
 
 function getArrayU8FromWasm0(ptr, len) {
     ptr = ptr >>> 0;

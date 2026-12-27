@@ -9,6 +9,7 @@ members = [
     "crates/verify",
     "crates/trace",
     "crates/licence",
+    "crates/batch",
     "crates/cli",
 ]
 
@@ -30,3 +31,4 @@ batchmark-labeldoc = { path = "crates/labeldoc" }
 batchmark-zpl = { path = "crates/zpl" }
 batchmark-verify = { path = "crates/verify" }
 batchmark-trace = { path = "crates/trace" }
+batchmark-batch = { path = "crates/batch" }
