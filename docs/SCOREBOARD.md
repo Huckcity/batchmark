@@ -1,6 +1,6 @@
 # Scoreboard
 
-Latest run: **2026-12-27T11:51:52Z**
+Latest run: **2026-12-27T12:03:51Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
@@ -1442,11 +1442,11 @@ Latest run: **2026-12-27T11:51:52Z**
   ],
   "labels": 57,
   "long_list": {
-    "check_s": 1.9,
+    "check_s": 0.7,
     "pdf_mb": 28.1,
-    "pdf_s": 14.9,
+    "pdf_s": 14.4,
     "zpl_mb": 97.3,
-    "zpl_s": 33.3
+    "zpl_s": 31.6
   },
   "mode": "full",
   "zpl_rows": 20
@@ -1475,3 +1475,4 @@ Latest run: **2026-12-27T11:51:52Z**
 | 2026-12-02T22:15:35Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T22:28:51Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-27T11:51:52Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS | PASS |
+| 2026-12-27T12:03:51Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS | PASS |

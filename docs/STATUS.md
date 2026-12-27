@@ -1,65 +1,71 @@
 # Status
 
-**Updated:** 2026-12-02 (wave 3 merged — M1 gate met, awaiting Adam's release approval)
-**Milestone:** M1 LIVE on batchmark.dev (2 Dec 2026) — public repo, Pro £229/yr live
-**Repo:** `~/switchboard/streams/sy0izg/repos/batchmark` (public target: `Huckcity/batchmark`)
+**Updated:** 2026-12-27
+**Live:** [batchmark.dev](https://batchmark.dev), the designer at `/designer/`, the licence service at
+`licence.batchmark.dev`. Pro is on sale at £229 a year. Repo `Huckcity/batchmark` is public.
 
-## What works
+## What a customer can do
 
-- **Engine:** 13 symbologies; GS1-128 is the designer default carrying `(01)(10)(17)`; GS1 mode for
-  QR (`0101`/FNC1) and Data Matrix (codeword 232); 469 scored AIs; labeldoc with tables, repeats,
-  images, rotation, SVG; ZPL incl. `^BQ`/QR and graphics; EPCIS all five event kinds.
-- **Surfaces:** CLI (free single-label render, paid batch), browser/WASM designer, product site +
-  legal pages, licence service (Cloudflare Worker, not deployed).
-- **Licensing:** `BMK1` offline Ed25519 keys; CEOF pattern copied from the estate (Calcwright);
-  `batchmark batch` gated; `licence check`; claim Worker mints once per Stripe session.
-- **Release machinery:** `.github/workflows/release.yml` for five targets; `bench/setup.sh`;
-  scoreboard preflight; `NOTICE.md`; README with judged numbers.
+- **Free, in the browser:** make single labels (GS1-128, Code 128, QR, Data Matrix) as PNG, SVG or ZPL.
+  Load an Excel, LibreOffice or CSV product list, have the columns matched, see every row checked and
+  previewed, read what is wrong with each bad row, and download the first three labels as a PDF or ZPL
+  file.
+- **With a Pro key pasted into the designer:** every row in one PDF (one label on each page at the exact
+  label size) or one ZPL file, with copies taken from the spreadsheet, in all 13 barcode formats. The key
+  is checked in the page by the `licence` crate and remembered in that browser. After paying, the claim
+  page and email both link to the designer with the key already in it.
+- **On the command line:** single labels, GS1 checks and EPCIS events for free; `batchmark batch` writes a
+  PNG for each CSV row with the same Pro key.
 
-## Numbers — scoreboard run `2026-12-02T22:28:51Z` (full)
+Rows that fail a check are never printed. The download buttons stay off until the customer fixes the file
+or ticks the box to leave those rows out.
 
-| Judge | Result | Status |
-|---|---|---|
-| J1 symbology | in-spec 65/65; degraded 100% vs zint 100%; delta 0.0pp | PASS |
-| J2 GS1 | 469/469 AIs; 493/493 valid; 1,719/1,719 invalid; 0 false accepts | PASS |
-| J3 labeldoc | demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 | PASS |
-| J4 ZPL | 500/500 decode; 98.2% pixel; unsupported commands none | PASS |
-| J5 verification | advisory only | UNJUDGED |
-| J6 EPCIS | 47/47 examples; 5/5 kinds | PASS |
-| J7 end to end | all five steps ok | PASS |
-| J8 designer | 56/56 checks (GS1 default, warning, sticky, orientation, 380px, live buy link, copy-lint, samples, 4 decodes, CSV, downloads) | PASS |
+## Where things are
 
-Only these numbers may be quoted. J5 never appears in paid claims.
+| Part | Path |
+|---|---|
+| Engines | `crates/{symbology,gs1,labeldoc,zpl,verify,trace}` |
+| Print runs (PDF and ZPL files, free limits) | `crates/batch` |
+| Licence keys | `crates/licence`; service in `services/licence` |
+| Designer page | `apps/designer/web` (`batch.js` spreadsheet view, `rows.js` row checks, `label.js` layout) |
+| Designer wasm | `apps/designer/wasm` (engine) and `apps/designer/sheet` (workbook reader, loaded when a workbook is opened) |
+| Site | `site/`; read `site/identity.md` before changing words or looks |
 
-## M1 release gate
+## Numbers
 
-All five gate items in `docs/RELEASE-M1.md` are marked **done** with their checks, including an
-independent sandbox purchase (`cs_test_a0SNZ…`), key verification in the real binary, three rendered
-batches, tamper rejection, and cancellation of the test subscription.
+The current run is in `docs/SCOREBOARD.md`. Only those numbers may be quoted. J5 (print verification) is
+unjudged and never appears in a claim.
 
-## Next actions
+## What is not tested
 
-No further work until Adam answers. Then:
+- No judge prints on a physical printer. PDF and ZPL files are read back from drawings of them.
+- `--labelary` in J9 sends three labels to labelary.com and is run by hand.
+- The Zebra Setup Utilities steps on the site come from Zebra's own guide and have not been followed on a
+  Zebra printer here.
 
-1. Await Adam: publish approval, domain, live Stripe objects, signing certificates, legal review.
-2. On approval: push repo, tag `v0.1.0` (release workflow), deploy designer + site to Pages, replace
-   the sandbox link with live Stripe.
-3. After M1: wave 4 — remaining 16 symbologies, Team/Site tiers, API service, migration tool.
+## Limits
 
-## Open merges / worktrees
+- The designer sets the layout: name, barcode number, lot, date, barcode. No logo, ingredients or
+  allergens.
+- 5,000 rows for each file, 10,000 copies for each row, 5,000 pages for each PDF. A 5,000-row ZPL file is
+  about 100 MB and takes about half a minute to make.
+- Keys carry no end date, so a key goes on working after a subscription is cancelled.
+- The released program is `v0.1.0`. The GS1 character fix, the label font and the licence messages on
+  `main` are not in it until the next release (issue #2).
+- 13 of 29 planned symbologies. Team and Site are not built and not on sale.
 
-None. All wave-3 worktrees merged and removed.
+## Deploy
 
-## Resume instructions
+```sh
+tools/build-designer.sh && tools/sync-designer.sh
+(cd site && npx wrangler@4.45.0 deploy)                                          # batchmark-site
+(cd services/licence && npx wrangler@4.45.0 deploy --config wrangler.live.jsonc) # batchmark-licence
+python3 bench/judges/batch/run.py --base https://batchmark.dev/designer/         # the free page, live
+```
 
-Read `docs/CHARTER.md`, `docs/RELEASE-M1.md`, `docs/SCOREBOARD.md` and this file. `cargo test
---workspace`, `./bench/setup.sh` if tools are missing, `./bench/scoreboard --full`. Do not publish
-without Adam.
+`npx wrangler@4.45.0 rollback` in the same folder goes back to the version before.
 
-## Adam owes (release)
+## Resume
 
-- Publish approval (repo, Pages, site).
-- Domain `batchmark.dev` or a Pages URL.
-- Live Stripe product/price for Pro £229; sandbox ids in `site/sandbox-links.json`.
-- Windows/macOS signing certificates.
-- Name/trademark and patent legal review; legal-page review.
+`cargo test --workspace`, `bench/setup.sh` if tools are missing, `./bench/scoreboard --full`. Then this
+file, `docs/CHARTER.md` for the wider plan and the open issues.

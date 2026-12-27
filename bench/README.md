@@ -13,7 +13,13 @@ fast subset of each judge; `--full` (the default) runs the whole corpus.
 | J5 | `judges/verify` | **none** — advisory only, unjudged | n/a |
 | J6 | `judges/trace` | GS1 EPCIS 2.0 JSON schemas | fast |
 | J7 | `judges/end2end` | decoders + schemas, whole pipeline | fast |
-| J8 | `judges/designer` | headless Chrome + ZXing on the browser designer | sample/full |
+| J8 | `judges/designer` | headless Chrome + ZXing on the designer's single-label view, the site's copy and layout | sample/full |
+| J9 | `judges/batch` | headless Chrome loads `products.xlsx`; poppler, a ZPL reader written from Zebra's guide and ZXing read the files back | sample: PDF with a key; full: free and Pro, keys, 13 formats, 5,000 rows |
+
+J9 signs its own keys with the public test seed (32 bytes of `0x07`). Only the build from
+`tools/build-designer.sh --test-key` accepts them, and the judge fails if the shipped build does. Two
+options are for use by hand: `--labelary` also reads labels back from labelary.com's drawings, and
+`--base https://batchmark.dev/designer/` runs the checks that need no key against the live site.
 
 Every judge prints one JSON line: `{"judge", "headline", "pass", "details"}`. `pass: null` means
 unjudged (J5). A judge may report a target it has not met; that is recorded, not hidden.
@@ -28,7 +34,8 @@ unjudged (J5). A judge may report a target it has not met; that is recorded, not
   (raw Y800 decode, because GraphicsMagick's PNG delegate is absent).
 - `bench/tools/gs1-syntax-engine` built from source; `bench/bin/gs1check` is a small wrapper that
   calls the reference engine with unknown AIs rejected.
-- Python (user site): `zxing-cpp`, `jsonschema`, Pillow, requests.
+- Python (user site): `zxing-cpp`, `jsonschema`, Pillow, requests, `playwright`, `cryptography`.
+- Google Chrome and poppler (`pdfinfo`, `pdftoppm`) from the system, and `wasm-bindgen` 0.2.130.
 
 ## Corpus
 
