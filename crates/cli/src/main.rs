@@ -16,7 +16,7 @@ use serde::de::DeserializeOwned;
 use serde_json::json;
 
 /// Shown whenever batch rendering is refused for want of a licence.
-const LICENCE_UPGRADE: &str = "Batch rendering needs a Batchmark Pro licence. Buy one at https://batchmark.dev/pricing, then pass --licence <file> or set BATCHMARK_LICENCE.";
+const LICENCE_UPGRADE: &str = "Batch rendering needs a Batchmark Pro licence. Buy one at https://batchmark.dev/#prices, then pass --licence <file> or set BATCHMARK_LICENCE.";
 
 fn main() -> std::process::ExitCode {
     match run() {

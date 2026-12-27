@@ -2,7 +2,7 @@
 """J2 corpus generator — synthesise GS1 element strings and confirm each with `gs1check`.
 
 Values are synthesised component by component from `aitable.json` (generated from the official
-GS1 Barcode Syntax Dictionary): digits for N/Y, uppercase letters for X/Z, valid dates, `0/1`
+GS1 Barcode Syntax Dictionary): digits for N, uppercase letters for X/Y/Z, valid dates, `0/1`
 yes/no, `00..59` times, non-zero and no-leading-zero values where the linters require them, and a
 GS1 mod-10 check digit for `csum`.  Optional components are omitted.
 
@@ -138,7 +138,7 @@ def component_chunk(component, variant):
         return (DIGITS * (width // len(DIGITS) + 1))[:width]
     if component["kind"] == 0:
         return "1" * width
-    # X/Z: letters normally, digits for the fallback variant (digits are CSET 82 too).
+    # X/Y/Z: letters normally, digits for the fallback variant (digits are CSET 82 too).
     return "A" * width if variant == 0 else "1" * width
 
 
@@ -279,6 +279,33 @@ def mutate(row, value, chunks):
     return unique
 
 
+# Character probes for text components. The reference decides which are valid for each AI, and only
+# the ones it rules on are kept, so a set the engine gets wrong shows up as a miss or false accept.
+CHARSET_PROBES = {
+    "lower": "a",
+    "space": " ",
+    "underscore": "_",
+    "hash": "#",
+    "slash": "/",
+    "ampersand": "&",
+    "percent": "%",
+    "at": "@",
+    "dollar": "$",
+    "equals": "=",
+}
+
+
+def charset_variants(row, value, chunks):
+    """The same value with one character of its first text component swapped for each probe."""
+    at = 0
+    for component, chunk in zip(row["components"], chunks):
+        if chunk and component["kind"] != 0 and not component["linters"]:
+            for name, probe in CHARSET_PROBES.items():
+                yield name, value[:at] + probe + value[at + 1 :]
+            return
+        at += len(chunk)
+
+
 def build(out=CORPUS):
     rows = load_table()
     specs = {row["ai"]: row for row in rows}
@@ -349,6 +376,13 @@ def build(out=CORPUS):
             mutated = list(elements)
             mutated[index] = (ai, candidate)
             add_checked(mutated, "invalid", ai=ai, mutation=name)
+
+        for name, candidate in charset_variants(row, value, chunks):
+            probed = list(elements)
+            probed[index] = (ai, candidate)
+            accepted, _ = check_reference(bracket(probed))
+            kind = "valid" if accepted else "invalid"
+            add_checked(probed, kind, ai=ai, mutation=f"charset-{name}")
 
     crafted_valid = [
         [("00", "106141411234567897")],

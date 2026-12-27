@@ -6288,7 +6288,7 @@ pub static AIS: &[AiSpec] = &[
         ai: "8010",
         fnc1: false,
         components: &[ComponentSpec {
-            kind: 0,
+            kind: 2,
             min: 1,
             max: 30,
             optional: false,
@@ -6407,7 +6407,7 @@ pub static AIS: &[AiSpec] = &[
         ai: "8030",
         fnc1: false,
         components: &[ComponentSpec {
-            kind: 1,
+            kind: 3,
             min: 1,
             max: 90,
             optional: false,

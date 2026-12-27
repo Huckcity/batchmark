@@ -63,7 +63,8 @@ IMPLEMENTED = {
     "hyphen",
 }
 
-KINDS = {"N": 0, "X": 1, "Y": 0, "Z": 1}
+# N = digits, X = character set 82, Y = character set 39, Z = character set 64 (file-safe base64).
+KINDS = {"N": 0, "X": 1, "Y": 2, "Z": 3}
 
 
 def parse_component(token):

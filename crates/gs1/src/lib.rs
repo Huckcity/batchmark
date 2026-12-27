@@ -29,7 +29,7 @@ pub const L_HYPHEN: u32 = 1 << 18;
 
 #[derive(Debug, Clone, Copy)]
 pub struct ComponentSpec {
-    /// 0 = numeric (N/Y), 1 = alphanumeric (X/Z).
+    /// 0 = digits (N), 1 = character set 82 (X), 2 = character set 39 (Y), 3 = character set 64 (Z).
     pub kind: u8,
     /// Minimum length when the component is present.
     pub min: u8,
@@ -153,6 +153,11 @@ fn parse_bracketed(input: &str) -> Result<Vec<(String, String)>> {
 }
 
 fn parse_raw(input: &str) -> Result<Vec<(String, String)>> {
+    if let Some(stray) = input.chars().find(|c| !c.is_ascii()) {
+        return Err(Error::InvalidInput(format!(
+            "{stray:?} is not allowed in GS1 data"
+        )));
+    }
     let bytes = input.as_bytes();
     let mut out = Vec::new();
     let mut index = 0;
@@ -235,6 +240,14 @@ pub fn validate(message: &Gs1Message) -> ValidationReport {
             ));
             continue;
         }
+        if let Some(stray) = value.chars().find(|c| !c.is_ascii()) {
+            issues.push(issue(
+                "gs1.charset",
+                &format!("AI ({ai}) has {stray:?}, which no GS1 character set contains"),
+                Some(&element.ai),
+            ));
+            continue;
+        }
         if value.len() < spec.min_len() || value.len() > spec.max_len() {
             issues.push(issue(
                 "gs1.length",
@@ -290,16 +303,10 @@ fn validate_components(spec: &AiSpec, value: &str) -> Vec<(&'static str, String)
             ));
             continue;
         }
-        if component.kind == 1
-            && !slice.bytes().all(|b| {
-                b.is_ascii_uppercase()
-                    || b.is_ascii_digit()
-                    || b"!\"%&'()*+,-./:;<=>?_ ".contains(&b)
-            })
-        {
+        if let Some((name, stray)) = outside_charset(component.kind, slice) {
             problems.push((
                 "gs1.charset",
-                format!("component {index} ({slice:?}) has characters outside CSET 82"),
+                format!("component {index} ({slice:?}) has {stray:?}, which is outside {name}"),
             ));
             continue;
         }
@@ -314,6 +321,33 @@ fn validate_components(spec: &AiSpec, value: &str) -> Vec<(&'static str, String)
         ));
     }
     problems
+}
+
+/// The first character a text component may not carry, with the name of the set it breaks.
+///
+/// The three sets are figures 7.11-1 to 7.11-3 of the GS1 General Specifications. None of them
+/// contains a space, and set 82 does contain lower case letters.
+fn outside_charset(kind: u8, value: &str) -> Option<(&'static str, char)> {
+    let (name, extra, lower) = match kind {
+        1 => ("CSET 82", "!\"%&'()*+,-./:;<=>?_", true),
+        2 => ("CSET 39", "#-/", false),
+        3 => ("CSET 64", "-_", true),
+        _ => return None,
+    };
+    // Set 64 is base64: up to two `=` may pad the end of a value whose length divides by three.
+    let value = match value.len() - value.trim_end_matches('=').len() {
+        pads @ 1..=2 if kind == 3 && value.len() % 3 == 0 => &value[..value.len() - pads],
+        _ => value,
+    };
+    value
+        .chars()
+        .find(|c| {
+            !(c.is_ascii_uppercase()
+                || c.is_ascii_digit()
+                || (lower && c.is_ascii_lowercase())
+                || extra.contains(*c))
+        })
+        .map(|stray| (name, stray))
 }
 
 fn lint(mask: u32, value: &str) -> Option<(&'static str, String)> {
@@ -497,6 +531,30 @@ mod tests {
             let parsed = parse(bad).expect("parse");
             assert!(!validate(&parsed).ok(), "{bad}");
         }
+    }
+
+    #[test]
+    fn lot_codes_follow_character_set_82() {
+        for good in ["LOT-24", "lot24", "A_1", "B/2+C", "x&y", "\"q\"", "50%"] {
+            let parsed = parse(&format!("(01)09501101530003(10){good}")).expect("parse");
+            assert!(validate(&parsed).ok(), "{good}");
+        }
+        for bad in ["LOT 24", "A#1", "A@B", "caf\u{e9}", "A$1", "A[1]"] {
+            let parsed = parse(&format!("(01)09501101530003(10){bad}")).expect("parse");
+            let report = validate(&parsed);
+            assert_eq!(
+                report.errors().next().expect(bad).code,
+                "gs1.charset",
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn accented_letters_are_reported_without_a_panic() {
+        assert!(parse("0109501101530003\u{e9}\u{e9}").is_err());
+        let parsed = parse("(7003)26113012\u{e9}0").expect("parse");
+        assert!(!validate(&parsed).ok());
     }
 
     #[test]

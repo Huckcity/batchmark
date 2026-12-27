@@ -19,16 +19,16 @@ I built Batchmark (https://batchmark.dev), a GS1 barcode label designer and ZPL 
 Most thermal label software (BarTender, NiceLabel, CODESOFT) assumes a Windows print workstation. If you run a small food producer, manufacturer, or 3PL warehouse and need GS1-128, GS1 QR, or GS1 Data Matrix labels with valid GTIN-14 check digits, lot codes, and best-before dates, you usually end up fighting Windows printer drivers or paying for enterprise seats.
 
 What works today:
-- Free browser designer (https://batchmark.dev/designer/): runs locally in WebAssembly with no account or upload. Supports GS1-128, Code 128, GS1 QR, and GS1 Data Matrix, previews CSV rows in memory, and exports PNG, SVG, and ZPL II. Includes one-click sample labels and a sample CSV batch.
-- GS1 validation across all 469 official application identifiers (2,212/2,212 cases matching the GS1 Barcode Syntax Engine, 0 false accepts on 1,719 invalid strings).
+- Free browser designer (https://batchmark.dev/designer/): runs locally in WebAssembly with no account or upload. Supports GS1-128, Code 128, GS1 QR, and GS1 Data Matrix, and exports PNG, SVG, and ZPL II. It also reads an Excel or CSV product list, checks every row, and makes one PDF or ZPL file with a label for each (first three labels free).
+- GS1 validation across all 469 official application identifiers (2,832/2,832 cases matching the GS1 Barcode Syntax Engine, 0 false accepts on 1,971 invalid strings).
 - 13 barcode formats tested for encode/decode parity against ZXing-C++, zbar, libdmtx, and zint (65/65 standard symbols decoded, 100% degraded decode parity).
-- Direct ZPL II output tested on 500 label templates (500/500 decoded, 98.2% mean pixel match, including ^BQ QR and ^GF graphics).
+- A 26-row test workbook gives 57 labels, and ZXing reads every one back from both the PDF and the ZPL file. The ZPL reader agrees with Labelary on 500 of 500 templates (98.2% mean pixel match).
 - EPCIS 2.0 event generation validated against all 47 official example documents across all 5 event kinds.
 
 Limits we state upfront:
 - Symbol quality verification is advisory only (no calibrated hardware test card reference, not a certification).
 - Out of scope for regulated pharma/medical environments (no GxP, 21 CFR Part 11, UDI, or EU-FMD validation).
-- Single-label CLI and the browser designer are free; Pro (£229/yr) unlocks command-line CSV batch printing with an offline Ed25519 licence key for up to 5 printers.
+- Single-label CLI and the browser designer are free; Pro (£229/yr) prints whole spreadsheets in the browser and CSV batches on the command line, with an offline Ed25519 licence key for up to 5 printers.
 
 Source and reproducible benchmark suite: https://github.com/Huckcity/batchmark
 
@@ -53,9 +53,9 @@ Why I made it: a lot of retail chargebacks come from plain Code 128 barcodes mis
 The browser designer is free, needs no signup, and keeps your GTINs and CSV files inside your browser tab:
 - Validates (01) GTIN-14, (10) lot/batch, (17) expiry date, and all other official GS1 application identifiers before export
 - Warns if you switch to plain Code 128 while GS1 fields are present
-- Previews CSV rows and exports PNG, SVG, or ready-to-print ZPL II at 203 dpi or 300 dpi
+- Reads an Excel or CSV product list, says which rows are wrong and why, and prints the first three labels free as a PDF or ZPL II at 203 dpi or 300 dpi
 
-If you print large CSV batches from the command line, there is a paid Pro licence (£229/yr, offline key), and the free browser designer + single-label CLI are open to use without an account.
+Printing the whole spreadsheet needs a Pro licence (£229/yr, offline key). Checking it, the first three labels and single labels are free without an account.
 
 Note on scope: it is for commercial retail/food/logistics labels (not certified for pharma/medical UDI or GxP). Feedback from anyone running Zebra printers on Linux/Mac/Windows is welcome.
 ```

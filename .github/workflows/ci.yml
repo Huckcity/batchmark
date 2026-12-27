@@ -23,3 +23,33 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
         run: cargo test --workspace
+
+  designer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Format
+        run: |
+          cargo fmt --manifest-path apps/designer/wasm/Cargo.toml -- --check
+          cargo fmt --manifest-path apps/designer/sheet/Cargo.toml -- --check
+      - name: Clippy
+        run: |
+          cargo clippy --locked --target wasm32-unknown-unknown --manifest-path apps/designer/wasm/Cargo.toml -- -D warnings
+          cargo clippy --locked --target wasm32-unknown-unknown --manifest-path apps/designer/sheet/Cargo.toml -- -D warnings
+      - name: Workbook reader
+        run: cargo test --locked --manifest-path apps/designer/sheet/Cargo.toml
+      - name: Spreadsheet rows
+        run: node --test apps/designer/test/*.test.mjs
+      - name: Licence service
+        run: npm test --prefix services/licence
+      - name: The shipped build refuses test keys
+        run: |
+          ! grep -q 6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw apps/designer/web/pkg/batchmark_designer_wasm_bg.wasm
+          grep -q h8tzU24qynHmmF39v3MBcdl6KtCtOdK83YDelQQ0Jq4 apps/designer/web/pkg/batchmark_designer_wasm_bg.wasm

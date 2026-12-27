@@ -2,19 +2,23 @@
 //!
 //! The interpreter covers the commands in [`compat::COMMANDS`]: field placement, Code 128/39,
 //! EAN-13 and QR matrix codes, scalable and fixed bitmap text, human-readable interpretation
-//! lines, boxes, ASCII-hex graphics, label geometry and the field-state commands. Every other
+//! lines, boxes, ASCII graphics (plain or compressed), label geometry and the field-state commands. Every other
 //! `^` token produces a diagnostic; see `crates/zpl/COMPATIBILITY.md`.
 
 use batchmark_contracts::label::Document;
 use batchmark_contracts::printer::{
     CommandStream, Dialect, EmitOptions, InterpretOptions, InterpretedJob,
 };
-use batchmark_contracts::render::{LaidOutItem, LayoutOptions, Raster};
+use batchmark_contracts::render::{
+    LaidOutItem, LayoutOptions, Raster, ShapePlacement, SymbolPlacement,
+};
 use batchmark_contracts::symbology::{EccLevel, EncodeOptions, EncodeRequest, Symbology};
+use batchmark_contracts::units::Dpi;
 use batchmark_contracts::{Diagnostic, Error, PrinterDialectEngine, Result, Severity};
 use batchmark_labeldoc::{fill_rect, font, layout, new_gray};
 
 pub mod compat;
+pub mod graphic;
 
 pub struct Engine;
 
@@ -45,7 +49,7 @@ pub fn emit(document: &Document, options: &EmitOptions) -> Result<CommandStream>
         .first()
         .ok_or_else(|| Error::Internal("document produced no pages".into()))?;
     let mut out = String::new();
-    out.push_str("^XA\n");
+    out.push_str("^XA\n^CI28\n");
     out.push_str(&format!("^PW{}\n^LL{}\n", page.width.0, page.height.0));
     if let Some(darkness) = options.darkness {
         out.push_str(&format!("^MD{}\n", darkness));
@@ -55,50 +59,18 @@ pub fn emit(document: &Document, options: &EmitOptions) -> Result<CommandStream>
     }
     for item in &page.items {
         match item {
-            LaidOutItem::Symbol(placement) => {
-                out.push_str(&format!(
-                    "^FO{},{}^BY{},2,{}",
-                    placement.at.x, placement.at.y, placement.module_size_px, placement.height_px
-                ));
-                let data = String::from_utf8_lossy(&placement.symbol.payload);
-                match placement.symbol.symbology {
-                    Symbology::Code128 | Symbology::Gs1_128 => out.push_str(&format!(
-                        "^BCN,{},Y,N,N^FD{}^FS\n",
-                        placement.height_px, data
-                    )),
-                    Symbology::Code39 => out.push_str(&format!(
-                        "^B3N,N,{},Y,N^FD{}^FS\n",
-                        placement.height_px, data
-                    )),
-                    Symbology::Ean13 => {
-                        out.push_str(&format!("^BEN,{},Y^FD{}^FS\n", placement.height_px, data))
-                    }
-                    Symbology::Qr => out.push_str(&format!(
-                        "^BQN,2,{}^FDQA,{}^FS\n",
-                        placement.module_size_px.max(1),
-                        data
-                    )),
-                    other => {
-                        out.push_str(&format!("^FX unsupported symbology {}^FS\n", other.name()))
-                    }
-                }
-            }
+            LaidOutItem::Symbol(placement) => out.push_str(&emit_symbol(placement)),
             LaidOutItem::Text(run) => {
                 let size = run.size_px.max(7);
+                let reverse = if run.color.r < 128 { "" } else { "^FR" };
                 out.push_str(&format!(
-                    "^FO{},{}^A0N,{},{}^FD{}^FS\n",
-                    run.at.x, run.at.y, size, size, run.text
+                    "^FO{},{}{reverse}^A0N,{size},{size}{}^FS\n",
+                    run.at.x,
+                    run.at.y,
+                    field_data(&run.text)
                 ));
             }
-            LaidOutItem::Shape(placement) => {
-                out.push_str(&format!(
-                    "^FO{},{}^GB{},{},1^FS\n",
-                    placement.origin.x,
-                    placement.origin.y,
-                    placement.rect.width,
-                    placement.rect.height
-                ));
-            }
+            LaidOutItem::Shape(placement) => out.push_str(&emit_shape(placement, options.dpi)),
             LaidOutItem::Image(_) => out.push_str("^FX unsupported image field^FS\n"),
         }
     }
@@ -108,6 +80,101 @@ pub fn emit(document: &Document, options: &EmitOptions) -> Result<CommandStream>
         dialect: Dialect::Zpl,
         bytes: out.into_bytes(),
     })
+}
+
+/// Barcodes the printer can encode itself are sent as commands. Everything else, including every
+/// GS1 symbol, is sent as the engine's own modules so FNC1 and symbol size cannot be lost.
+fn emit_symbol(placement: &SymbolPlacement) -> String {
+    let symbol = &placement.symbol;
+    let module = placement.module_size_px.max(1) as i32;
+    let quiet = symbol.quiet_zone.modules as i32 * module;
+    let (x, y) = (placement.at.x + quiet, placement.at.y + quiet);
+    let height = placement.height_px.max(1);
+    let data = String::from_utf8_lossy(&symbol.payload);
+    let plain = symbol.grid.height == 1
+        && data
+            .chars()
+            .all(|c| matches!(c, ' '..='~') && !"^~>_\\".contains(c));
+    let text = if placement.show_text { 'Y' } else { 'N' };
+    let command = match symbol.symbology {
+        // Mode A lets the printer pick subsets, which keeps digits in the short double form.
+        Symbology::Code128 if plain => format!("^BCN,{height},{text},N,N,A"),
+        Symbology::Code39 if plain => format!("^B3N,N,{height},{text},N"),
+        Symbology::Ean13 if plain => format!("^BEN,{height},{text}"),
+        _ => {
+            let modules = &symbol.grid;
+            let linear = !symbol.symbology.is_two_dimensional();
+            let (cell_width, cell_height) = match (linear, modules.height, modules.width) {
+                (true, 1, _) => (module, height as i32),
+                (true, _, 1) => (height as i32, module),
+                _ => (module, module),
+            };
+            let mut raster = new_gray(
+                (modules.width as i32 * cell_width) as u32,
+                (modules.height as i32 * cell_height) as u32,
+                255,
+            );
+            for row in 0..modules.height {
+                for column in 0..modules.width {
+                    if modules.get(column, row) {
+                        fill_rect(
+                            &mut raster,
+                            column as i32 * cell_width,
+                            row as i32 * cell_height,
+                            cell_width,
+                            cell_height,
+                            0,
+                        );
+                    }
+                }
+            }
+            return graphic::fields(&raster, x, y);
+        }
+    };
+    // EAN-13 field data leaves out the check digit, which the printer works out.
+    let data = match symbol.symbology {
+        Symbology::Ean13 => &data[..data.len().min(12)],
+        _ => &data,
+    };
+    format!("^FO{x},{y}^BY{module},2,{height}{command}^FD{data}^FS\n")
+}
+
+fn emit_shape(placement: &ShapePlacement, dpi: Dpi) -> String {
+    let rect = placement.rect;
+    let (x, y) = (placement.origin.x, placement.origin.y);
+    let (width, height) = (rect.width.max(1), rect.height.max(1));
+    let mut out = String::new();
+    if let Some(fill) = placement.fill {
+        let ink = if fill.r < 128 { 'B' } else { 'W' };
+        out.push_str(&format!(
+            "^FO{x},{y}^GB{width},{height},{},{ink}^FS\n",
+            width.min(height)
+        ));
+    }
+    if let Some(stroke) = &placement.stroke {
+        if stroke.color.r < 128 {
+            let thickness = stroke.width.dots(dpi).0.max(1);
+            out.push_str(&format!("^FO{x},{y}^GB{width},{height},{thickness}^FS\n"));
+        }
+    }
+    out
+}
+
+/// Field data with the three characters ZPL reads as commands written in hexadecimal.
+fn field_data(text: &str) -> String {
+    if !text.contains(['^', '~', '_']) {
+        return format!("^FD{text}");
+    }
+    let escaped: String = text
+        .chars()
+        .map(|c| match c {
+            '^' => "_5E".to_string(),
+            '~' => "_7E".to_string(),
+            '_' => "_5F".to_string(),
+            other => other.to_string(),
+        })
+        .collect();
+    format!("^FH_^FD{escaped}")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -774,7 +841,7 @@ pub fn interpret(source: &[u8], options: &InterpretOptions) -> Result<Interprete
                     state.partial("BC", "UCC check-digit mode is not implemented");
                 }
                 if let Some(mode) = parts.next() {
-                    if !mode.trim().is_empty() && !mode.trim().eq_ignore_ascii_case("N") {
+                    if !matches!(mode.trim().to_ascii_uppercase().as_str(), "" | "N" | "A") {
                         state.partial("BC", format!("mode {mode:?} is not implemented"));
                     }
                 }
@@ -988,15 +1055,17 @@ pub fn interpret(source: &[u8], options: &InterpretOptions) -> Result<Interprete
                         .as_deref()
                         .and_then(|value| value.parse::<i32>().ok())
                         .or_else(|| parts.next().and_then(|value| value.trim().parse().ok()));
-                    let _total_again = parts
+                    let total = parts
                         .next()
-                        .and_then(|value| value.trim().parse::<i32>().ok());
+                        .and_then(|value| value.trim().parse::<usize>().ok())
+                        .unwrap_or(0);
                     let bytes_per_row = parts
                         .next()
                         .and_then(|value| value.trim().parse::<i32>().ok())
                         .unwrap_or(0);
-                    let data = parts.next().unwrap_or("").trim();
-                    let bytes = decode_hex(data);
+                    // A comma inside the data means "the rest of this row is blank".
+                    let data = parts.collect::<Vec<_>>().join(",");
+                    let bytes = graphic::decode(&data, bytes_per_row.max(0) as usize, total);
                     if bytes.is_empty() {
                         state.partial("GF", "no ASCII-hex data");
                     } else {
@@ -1026,7 +1095,7 @@ pub fn interpret(source: &[u8], options: &InterpretOptions) -> Result<Interprete
                             x,
                             y,
                             width: per_row * 8,
-                            height: bytes.len() as i32 / per_row.max(1) + 1,
+                            height: bytes.len() as i32 / per_row.max(1),
                         });
                     }
                 }
@@ -1142,24 +1211,6 @@ pub fn interpret(source: &[u8], options: &InterpretOptions) -> Result<Interprete
     })
 }
 
-fn decode_hex(data: &str) -> Vec<u8> {
-    let digits: Vec<u8> = data
-        .bytes()
-        .filter(|byte| byte.is_ascii_hexdigit())
-        .collect();
-    digits
-        .chunks(2)
-        .filter_map(|pair| {
-            let high = (pair[0] as char).to_digit(16)?;
-            let low = pair
-                .get(1)
-                .map(|value| (*value as char).to_digit(16))?
-                .unwrap_or(0);
-            Some(((high << 4) | low) as u8)
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1258,6 +1309,46 @@ mod tests {
         assert_eq!(job.labels.len(), 1);
         assert!(job.labels[0].data.contains(&0));
         assert!(String::from_utf8_lossy(&stream.bytes).contains("^BC"));
+    }
+
+    /// The bars a printer draws have to land where the preview draws them.
+    #[test]
+    fn emitted_barcodes_match_the_rendered_label() {
+        for (symbology, data, gs1) in [
+            (Symbology::Code128, "LOT123", false),
+            (
+                Symbology::Gs1_128,
+                "010950110153000310LOT-1\u{1d}17270331",
+                true,
+            ),
+            (Symbology::Ean13, "9501101530003", false),
+            (Symbology::Qr, "010950110153000310LOT-1", true),
+            (Symbology::DataMatrix, "010950110153000310LOT-1", true),
+            (Symbology::Itf14, "09501101530003", false),
+        ] {
+            let mut document = demo();
+            document.nodes.truncate(2);
+            document.nodes[0].kind = NodeKind::Group(Group { children: vec![1] });
+            if let NodeKind::Barcode(node) = &mut document.nodes[1].kind {
+                node.symbology = symbology;
+                node.data = Expr(data.into());
+                node.gs1 = gs1;
+                node.human_readable.show = false;
+            }
+            document.nodes[1].transform.translate.x = Microns::mm(4);
+            let stream = emit(&document, &EmitOptions::default()).expect("emit");
+            let options = InterpretOptions {
+                height: Microns::inch(2),
+                ..InterpretOptions::default()
+            };
+            let printed = interpret(&stream.bytes, &options).expect("interpret");
+            let expected = batchmark_labeldoc::render_one(
+                &document,
+                &batchmark_contracts::render::RenderOptions::default(),
+            )
+            .expect("render");
+            assert!(printed.labels[0] == expected, "{}", symbology.name());
+        }
     }
 
     #[test]

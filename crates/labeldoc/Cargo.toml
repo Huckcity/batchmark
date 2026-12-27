@@ -8,5 +8,6 @@ rust-version.workspace = true
 [dependencies]
 batchmark-contracts.workspace = true
 batchmark-symbology.workspace = true
+ab_glyph = "0.2"
 png.workspace = true
 serde_json.workspace = true
