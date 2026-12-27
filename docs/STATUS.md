@@ -43,12 +43,12 @@ unjudged and never appears in a claim.
 - The Zebra Setup Utilities steps on the site come from Zebra's own guide and have not been followed on a
   Zebra printer here.
 
-## Not deployed
+## Licence service
 
-The licence service at `licence.batchmark.dev` is the version of 3 December, whose claim page and email
-give command line instructions. `services/licence` on `main` links both to the designer with the key
-already in it, and still has to be deployed (issue #4). When it is, the homepage answer "What
-happens after I buy Pro?" can mention the button.
+The licence service at `licence.batchmark.dev` runs the code on `main` (deployed 27 December 2026, version
+`808849a5`). The claim page and the email link to the designer with the key already in it, and keys are issued
+only for the payment links named in `PAYMENT_LINKS`. The homepage answer "What happens after I buy Pro?" can now
+mention the button.
 
 ## Limits
 
