@@ -170,17 +170,17 @@
               <button type="button" class="text-btn" id="batch-stop">Stop</button>
             </div>
             <p class="result" id="batch-result" role="status" hidden></p>
-
-            <aside class="offer" id="offer" aria-label="Batchmark Pro">
-              <p><strong id="offer-title">Print the whole batch with Pro</strong></p>
-              <p id="offer-copy">Everything on this page works without a key, and you can download the first three labels to try on your printer. A Pro licence key puts every row in one file, prints as many copies of each as the spreadsheet asks for, and adds nine more barcode formats. It costs £229 a year.</p>
-              <div class="offer-links">
-                <a class="btn btn-primary" href="https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X">Buy a Pro key</a>
-                <a class="text-btn" href="#licence" data-licence>I have a key</a>
-              </div>
-            </aside>
           </div>
         </div>
+
+        <aside class="offer" id="offer" data-mode="batch" hidden aria-label="Batchmark Pro">
+          <p><strong id="offer-title">Print the whole batch with Pro</strong></p>
+          <p id="offer-copy">You can check a whole spreadsheet and download its first three labels without a key, to try them on your printer. A Pro licence key puts every row in one file, prints as many copies of each as the spreadsheet asks for, and adds nine more barcode formats. It costs £229 a year.</p>
+          <div class="offer-links">
+            <a class="btn btn-primary" href="https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X">Buy a Pro key</a>
+            <a class="text-btn" href="#licence" data-licence>I have a key</a>
+          </div>
+        </aside>
       </div>
 
       <div class="rows" id="rows" data-mode="batch" hidden>

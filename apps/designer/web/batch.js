@@ -617,6 +617,7 @@ export function createBatch(page) {
     $("howto").hidden = !loaded();
     $("columns-panel").hidden = !loaded();
     $("row-nav").hidden = !loaded();
+    $("offer").hidden = !loaded() || page.licence.pro;
   }
 
   function enter() {

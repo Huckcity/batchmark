@@ -583,7 +583,7 @@ function paintLicence() {
   $("licence-state").textContent = claims.ok ? "unlocked" : "not added";
   $("licence-state").dataset.state = claims.ok ? "ok" : "none";
   $("licence-owner").textContent = claims.ok
-    ? `Licensed to ${claims.email}. ${claims.expires ? `It runs until ${claims.expires}.` : "It has no end date."}`
+    ? `Licensed to ${claims.email}.${claims.expires ? ` It runs until ${claims.expires}.` : ""}`
     : "";
   $("licence-error").hidden = !claims.message;
   $("licence-error").textContent = claims.message ?? "";

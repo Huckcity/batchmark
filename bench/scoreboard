@@ -20,7 +20,8 @@ JUDGES = [
     ("J5", "verify", "Verification (advisory)", "UNJUDGED — no independent reference"),
     ("J6", "trace", "Traceability / EPCIS", "official schema valid"),
     ("J7", "end2end", "End to end", "all steps pass"),
-    ("J8", "designer", "Designer (browser/WASM)", "56 checks: GS1 default, orientation, live buy link, copy-lint, samples, no milestone copy, decode, CSV, 380px"),
+    ("J8", "designer", "Designer, one label", "every check: proofs, PNG, SVG and ZPL decode; GS1 check; CSV; copy-lint; 380px"),
+    ("J9", "batch", "Designer, a whole spreadsheet", "every label read back from PDF and ZPL; bad rows named; keys; 13 formats; 5,000 rows"),
 ]
 
 

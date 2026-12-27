@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Batchmark — GS1 label design, validation and ZPL output</title>
-  <meta name="description" content="Design and validate GS1 barcode labels in your browser and export PNG, SVG, or ZPL II for Zebra thermal printers. Free browser designer; Pro is £229 a year.">
+  <title>Batchmark: print barcode labels from a spreadsheet</title>
+  <meta name="description" content="Load an Excel or CSV product list and print a barcode label for every row on your label printer. Batchmark checks each barcode number, lot and date first. Free to try, £229 a year to print whole batches.">
   <meta name="theme-color" content="#f5f2ea">
   <link rel="canonical" href="https://batchmark.dev/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://batchmark.dev/">
-  <meta property="og:title" content="Batchmark — GS1 label design, validation and ZPL output">
-  <meta property="og:description" content="Create GS1 barcode labels from your GTIN, lot and expiry date, check element strings against 469 official application identifiers, and export PNG, SVG, or ZPL II.">
+  <meta property="og:title" content="Batchmark: print barcode labels from a spreadsheet">
+  <meta property="og:description" content="Load an Excel or CSV product list and print a barcode label for every row. Wrong barcode numbers, lots and dates are found before you print.">
   <meta property="og:image" content="https://batchmark.dev/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Batchmark — GS1 label design, validation and ZPL output">
-  <meta name="twitter:description" content="Design and validate GS1 barcode labels in your browser and export PNG, SVG, or ZPL II. Free browser designer; Pro £229/yr.">
+  <meta name="twitter:title" content="Batchmark: print barcode labels from a spreadsheet">
+  <meta name="twitter:description" content="Load an Excel or CSV product list and print a barcode label for every row. Wrong barcode numbers, lots and dates are found before you print.">
   <meta name="twitter:image" content="https://batchmark.dev/og.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23181c20'/%3E%3Cg fill='%23f5f2ea'%3E%3Crect x='5' y='7' width='3' height='18'/%3E%3Crect x='11' y='7' width='2' height='18'/%3E%3Crect x='16' y='7' width='4' height='18'/%3E%3Crect x='23' y='7' width='2' height='18'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
@@ -26,19 +26,19 @@
     "@type": "SoftwareApplication",
     "name": "Batchmark",
     "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web, Linux, macOS, Windows",
+    "operatingSystem": "Web, Windows, macOS, Linux",
     "url": "https://batchmark.dev/",
-    "description": "GS1 barcode label design, element-string validation, and ZPL II thermal printer output for manufacturers, food producers, and 3PL warehouses.",
+    "description": "Prints barcode labels for every row of an Excel or CSV product list, after checking each GS1 barcode number, lot and date. For food producers, small manufacturers and warehouses.",
     "offers": [
       {
         "@type": "Offer",
-        "name": "Free Browser Designer",
+        "name": "Free",
         "price": "0",
         "priceCurrency": "GBP"
       },
       {
         "@type": "Offer",
-        "name": "Batchmark Pro",
+        "name": "Batchmark Pro, one year",
         "price": "229",
         "priceCurrency": "GBP",
         "url": "https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X"
@@ -58,50 +58,66 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Do I need my own GS1 numbers?",
+        "name": "What does my spreadsheet need to have in it?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Batchmark validates your GTIN and GS1 element string, and formats the barcode. You obtain your company prefix and GTINs from your local GS1 member organisation."
+          "text": "One line for each product and a column with its barcode number. Columns for the product name, lot number, date and number of labels are used if you have them. A lot or date that is the same for every row can be typed in once. The columns can be in any order, and up to 5,000 rows can be loaded at a time."
         }
       },
       {
         "@type": "Question",
-        "name": "Which thermal printers are supported?",
+        "name": "What is printed on the label?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Batchmark outputs ZPL II for Zebra printers and ZPL-compatible thermal models. All 500 ZPL test labels decoded cleanly; always print a sample label on your target printer before starting a production run."
+          "text": "The product name, barcode number, lot number, best before or use by date, and the barcode itself, laid out to suit the size of your label. Logos, ingredients and allergen panels are not part of it, so keep those on your product packaging."
         }
       },
       {
         "@type": "Question",
-        "name": "Does Batchmark act as a certified barcode verifier?",
+        "name": "Which printers does it work with?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Batchmark provides advisory symbol quality measurements for quick checks during label setup. It is an uncertified tool and does not replace a calibrated optical verifier where a retailer requires graded inspection reports."
+          "text": "The PDF prints on any label printer that is set up on your computer. The ZPL file is for Zebra printers and other makes that read ZPL, at 203 or 300 dpi. Your printer's manual says which it is. Always print one label and scan it before you print a full batch."
         }
       },
       {
         "@type": "Question",
-        "name": "Does the browser designer upload my product or CSV data?",
+        "name": "Do I need my own barcode numbers?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "All label rendering, GS1 validation and CSV parsing run locally inside your browser tab using WebAssembly. Your product names, GTINs and batch files remain on your device."
+          "text": "Yes. The numbers, called GTINs, come from GS1 in your country. In the UK that is GS1 UK. Batchmark checks the numbers you have and turns them into barcodes."
         }
       },
       {
         "@type": "Question",
-        "name": "Are the Team and Site plans available to buy?",
+        "name": "Will my retailer accept the labels?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Team and Site are planned for later releases and are not on sale yet. Only the Free browser designer and the Pro annual licence (£229/yr) are available today."
+          "text": "Batchmark checks the numbers, the way the lot and date are written and the width of the bars. Each retailer also has its own rules about label size, position and wording, so ask for their label guide and send them a sample first. Batchmark is not a certified barcode verifier. If a retailer asks for a graded print report, you need one from a verifier."
         }
       },
       {
         "@type": "Question",
-        "name": "How do billing, licence delivery and refunds work for Pro?",
+        "name": "Is my product list uploaded anywhere?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Pro is billed annually at £229 through Stripe and delivers an offline licence key immediately after checkout. You can cancel your subscription at any time; the current month is refunded in full within 14 days of a charge, and any month with more than 48 hours of fault-related downtime is refunded pro rata."
+          "text": "No. The spreadsheet is read by the page on your own computer, and the labels are made there too. We do not see your products, barcode numbers or labels."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens after I buy Pro?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You see your licence key as soon as you have paid, and it is emailed to you. The page has a button that opens the designer with Pro unlocked, or you can paste the key into the box called Pro licence key. That browser remembers it. To use another computer, paste the same key there."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do renewal and refunds work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pro is £229 a year and renews each year through Stripe until you cancel, which you can do at any time. The current month is refunded in full within 14 days of a charge, and any month with more than 48 hours of downtime that is our fault is refunded pro rata. The refund policy has the details."
         }
       }
     ]
@@ -127,12 +143,12 @@
         <span class="brand-sub">GS1 labels</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="#capability">Capabilities</a>
-        <a href="#prices">Pricing</a>
-        <a href="#faq">FAQ</a>
-        <a href="#designer">Designer</a>
+        <a href="#how">How it works</a>
+        <a href="#printing">Printing</a>
+        <a href="#prices">Prices</a>
+        <a href="#faq">Questions</a>
       </nav>
-      <a class="head-cta" href="/designer/">Open designer</a>
+      <a class="head-cta" href="/designer/#spreadsheet">Open designer</a>
     </div>
     <div class="head-rule" aria-hidden="true"></div>
   </header>
@@ -140,335 +156,335 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">GS1 barcode labels for retail and logistics</p>
-        <h1 id="hero-title">GS1 barcode labels validated before you print</h1>
-        <p class="lede">Batchmark builds product and case labels from your GTIN, lot number and expiry date, checks every element string against the official GS1 application identifier table, and exports PNG, SVG and ZPL II for Zebra-compatible thermal printers. It is built for small manufacturers, food producers and third-party logistics warehouses shipping into retail.</p>
+        <p class="eyebrow">Barcode labels for food producers and warehouses</p>
+        <h1 id="hero-title">Print a barcode label for every row of your product spreadsheet</h1>
+        <p class="lede">Load your product list and Batchmark makes a label for each line, with the product name, barcode, lot number and best before date. It checks every barcode number first and tells you which rows are wrong and why, so you can put them right before the cases go out. Then you print the whole batch on your label printer.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="/designer/">Open the free designer</a>
-          <a class="btn" href="#prices">View pricing</a>
+          <a class="btn btn-primary" href="/designer/#spreadsheet">Load your spreadsheet</a>
+          <a class="btn" href="#prices">See prices</a>
         </div>
-        <p class="hero-note">The browser designer runs locally on your computer without an account or file upload.</p>
+        <p class="hero-note">It works in your web browser, with nothing to install and no account to set up. Your files stay on your computer. Checking a spreadsheet and printing the first three labels is free, and printing the whole batch is part of Pro at £229 a year.</p>
       </div>
 
       <figure class="proof">
-        <div class="proof-stage">
+        <div class="proof-stage run-stage">
           <div class="platen-bar" aria-hidden="true">
-            <span>Thermal platen · 300 dpi</span>
-            <span>70 × 45 mm stock</span>
+            <span>sample-products.csv</span>
+            <span>100 × 150 mm labels</span>
           </div>
           <span class="reg reg-tl" aria-hidden="true"></span>
           <span class="reg reg-tr" aria-hidden="true"></span>
           <span class="reg reg-bl" aria-hidden="true"></span>
           <span class="reg reg-br" aria-hidden="true"></span>
 
-          <div class="proof-sheet">
-            <div class="proof-head">
-              <span>Batchmark / proof 01</span>
-              <span>70 × 45 mm</span>
+          <table class="mini-sheet">
+            <thead>
+              <tr><th scope="col"><span class="sr-only">Row</span></th><th scope="col">Product</th><th scope="col">Case barcode</th><th scope="col">Lot</th><th scope="col">Labels</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-shown"><th scope="row">2</th><td>Bramble Jam 340 g x 6</td><td>09501101531017</td><td>L2701</td><td>4</td></tr>
+              <tr><th scope="row">6</th><td>Oat Biscuits 180 g x 12</td><td>09501101531055</td><td>B-1182</td><td>6</td></tr>
+              <tr class="is-wrong"><th scope="row">7</th><td>Ginger Biscuits 180 g x 12</td><td>09501101531602</td><td>B-1183</td><td>6</td></tr>
+            </tbody>
+          </table>
+
+          <div class="run-out">
+            <div class="case-label">
+              <img src="label-case.png" width="800" height="1199" alt="A finished case label: Bramble Jam 340 g x 6, barcode number 09501101531017, lot L2701, best before 31 March 2027, with two GS1-128 barcodes">
+              <span class="proof-stamp" aria-hidden="true">Check<br>digit OK<span>Row 2</span></span>
             </div>
-            <p class="proof-name">Cold Brew Concentrate</p>
-            <p class="proof-meta">330 ml · LOT-2406-A · BBE 27-03-31</p>
-            <svg class="proof-barcode" viewBox="0 0 363 44" role="img" aria-label="GS1-128 symbol encoding GTIN 09501101530003, lot LOT-2406-A, expiry 27 March 2031" preserveAspectRatio="none" focusable="false"><g fill="#16191d"><rect x="10" y="0" width="2" height="44"/><rect x="13" y="0" width="1" height="44"/><rect x="16" y="0" width="3" height="44"/><rect x="21" y="0" width="4" height="44"/><rect x="26" y="0" width="1" height="44"/><rect x="28" y="0" width="3" height="44"/><rect x="32" y="0" width="2" height="44"/><rect x="36" y="0" width="2" height="44"/><rect x="39" y="0" width="2" height="44"/><rect x="43" y="0" width="2" height="44"/><rect x="47" y="0" width="1" height="44"/><rect x="50" y="0" width="1" height="44"/><rect x="54" y="0" width="2" height="44"/><rect x="59" y="0" width="1" height="44"/><rect x="61" y="0" width="3" height="44"/><rect x="65" y="0" width="2" height="44"/><rect x="70" y="0" width="1" height="44"/><rect x="73" y="0" width="1" height="44"/><rect x="76" y="0" width="2" height="44"/><rect x="80" y="0" width="2" height="44"/><rect x="83" y="0" width="2" height="44"/><rect x="87" y="0" width="2" height="44"/><rect x="90" y="0" width="3" height="44"/><rect x="94" y="0" width="3" height="44"/><rect x="98" y="0" width="2" height="44"/><rect x="101" y="0" width="2" height="44"/><rect x="105" y="0" width="2" height="44"/><rect x="109" y="0" width="1" height="44"/><rect x="112" y="0" width="1" height="44"/><rect x="115" y="0" width="2" height="44"/><rect x="120" y="0" width="4" height="44"/><rect x="125" y="0" width="1" height="44"/><rect x="127" y="0" width="3" height="44"/><rect x="131" y="0" width="2" height="44"/><rect x="135" y="0" width="1" height="44"/><rect x="139" y="0" width="1" height="44"/><rect x="142" y="0" width="1" height="44"/><rect x="144" y="0" width="4" height="44"/><rect x="149" y="0" width="3" height="44"/><rect x="153" y="0" width="1" height="44"/><rect x="157" y="0" width="2" height="44"/><rect x="160" y="0" width="3" height="44"/><rect x="164" y="0" width="1" height="44"/><rect x="168" y="0" width="3" height="44"/><rect x="172" y="0" width="2" height="44"/><rect x="175" y="0" width="2" height="44"/><rect x="178" y="0" width="3" height="44"/><rect x="184" y="0" width="1" height="44"/><rect x="186" y="0" width="1" height="44"/><rect x="189" y="0" width="2" height="44"/><rect x="192" y="0" width="3" height="44"/><rect x="197" y="0" width="1" height="44"/><rect x="199" y="0" width="3" height="44"/><rect x="203" y="0" width="4" height="44"/><rect x="208" y="0" width="3" height="44"/><rect x="212" y="0" width="1" height="44"/><rect x="215" y="0" width="2" height="44"/><rect x="219" y="0" width="1" height="44"/><rect x="222" y="0" width="2" height="44"/><rect x="226" y="0" width="1" height="44"/><rect x="230" y="0" width="1" height="44"/><rect x="232" y="0" width="4" height="44"/><rect x="237" y="0" width="3" height="44"/><rect x="241" y="0" width="1" height="44"/><rect x="244" y="0" width="2" height="44"/><rect x="247" y="0" width="3" height="44"/><rect x="252" y="0" width="1" height="44"/><rect x="254" y="0" width="1" height="44"/><rect x="258" y="0" width="2" height="44"/><rect x="263" y="0" width="4" height="44"/><rect x="268" y="0" width="1" height="44"/><rect x="270" y="0" width="3" height="44"/><rect x="274" y="0" width="1" height="44"/><rect x="276" y="0" width="3" height="44"/><rect x="280" y="0" width="4" height="44"/><rect x="285" y="0" width="1" height="44"/><rect x="288" y="0" width="3" height="44"/><rect x="293" y="0" width="2" height="44"/><rect x="296" y="0" width="3" height="44"/><rect x="300" y="0" width="2" height="44"/><rect x="304" y="0" width="1" height="44"/><rect x="307" y="0" width="1" height="44"/><rect x="310" y="0" width="1" height="44"/><rect x="313" y="0" width="2" height="44"/><rect x="318" y="0" width="2" height="44"/><rect x="321" y="0" width="2" height="44"/><rect x="326" y="0" width="2" height="44"/><rect x="329" y="0" width="4" height="44"/><rect x="336" y="0" width="1" height="44"/><rect x="338" y="0" width="1" height="44"/><rect x="340" y="0" width="2" height="44"/><rect x="345" y="0" width="3" height="44"/><rect x="349" y="0" width="1" height="44"/><rect x="351" y="0" width="2" height="44"/></g></svg>
-            <p class="proof-digits"><span>(01)09501101530003</span><span>(10)LOT-2406-A</span><span>(17)270331</span></p>
-            <div class="proof-foot">
-              <span>GTIN-14 OK</span>
-              <span>AI 01 · 10 · 17</span>
-              <span>300 DPI</span>
+            <div class="run-notes">
+              <p class="run-flag"><strong>Row 7 is held back.</strong> The barcode number 09501101531602 is not a real GTIN: its last digit should be 4.</p>
+              <dl>
+                <div><dt>Rows ready</dt><dd>9</dd></div>
+                <div><dt>Rows to fix</dt><dd>2</dd></div>
+                <div><dt>Labels to print</dt><dd>28</dd></div>
+              </dl>
             </div>
-            <span class="proof-stamp" aria-hidden="true">Check<br>digit OK<span>AI 01·10·17</span></span>
           </div>
         </div>
-        <figcaption>Sample 70 × 45 mm GS1-128 proof encoding AI 01, 10 and 17. The bar pattern is generated directly by the Batchmark barcode engine.</figcaption>
+        <figcaption>The sample product list in the designer has 12 rows. This is the label Batchmark makes from row 2, and what it says about row 7.</figcaption>
       </figure>
     </section>
 
-    <section class="stats" aria-labelledby="stats-title">
-      <div class="stats-wrap">
-        <h2 id="stats-title" class="stats-title">Verified against independent decoders and GS1 references</h2>
-        <div class="stats-inner">
-          <div class="stat">
-            <p class="stat-value">13</p>
-            <p class="stat-label">Barcode formats tested for encode and decode</p>
-          </div>
-          <div class="stat">
-            <p class="stat-value">2,212/2,212</p>
-            <p class="stat-label">GS1 test cases matched with 0 false accepts</p>
-          </div>
-          <div class="stat">
-            <p class="stat-value">500/500</p>
-            <p class="stat-label">ZPL II label templates decoded</p>
-          </div>
-          <div class="stat">
-            <p class="stat-value">47/47</p>
-            <p class="stat-label">Official EPCIS 2.0 event examples validated</p>
-          </div>
-        </div>
-        <p class="stats-source">Measured on the current release against independent barcode decoders, the GS1 Barcode Syntax Engine, reference ZPL renders and the official EPCIS 2.0 specification.</p>
+    <section class="section" id="how" aria-labelledby="how-title">
+      <header class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">From your product list to a stack of labels</h2>
+        <p class="section-lede">You need a spreadsheet with a barcode number on each line and a printer that takes labels. There is a sample list in the designer if you would like to see it work first.</p>
+      </header>
+
+      <div class="walk">
+        <ol class="walk-steps">
+          <li>
+            <h3>Choose your spreadsheet</h3>
+            <p>Excel, LibreOffice and CSV files all work. Batchmark finds the columns for the product, barcode number, lot, date and number of labels. You can change any of them.</p>
+          </li>
+          <li>
+            <h3>Set the label size</h3>
+            <p>Pick the size of the labels in your printer, such as 100&nbsp;×&nbsp;150&nbsp;mm for cases or 70&nbsp;×&nbsp;45&nbsp;mm for packs, or type your own.</p>
+          </li>
+          <li>
+            <h3>Put right the rows that are wrong</h3>
+            <p>Each problem is listed with its row number and what to do about it. Those rows are never printed. Fix them in your spreadsheet and load it again, or leave them out.</p>
+          </li>
+          <li>
+            <h3>Print</h3>
+            <p>Download one PDF with a label on each page, at the size of your labels, or one ZPL file for a Zebra printer. Each row prints as many copies as your spreadsheet asks for.</p>
+          </li>
+        </ol>
+        <figure class="walk-shot">
+          <a href="/designer/#spreadsheet"><img src="designer-batch.png" width="1752" height="1384" loading="lazy" alt="The designer with the sample list loaded: a case label preview, 9 rows ready, 2 rows to fix with the reason for each, and buttons to download a PDF or a ZPL file"></a>
+          <figcaption>The sample list in the designer, before the two wrong rows are fixed.</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="section" id="why" aria-labelledby="why-title">
       <header class="section-head">
-        <p class="eyebrow">Common print-room errors</p>
-        <h2 id="why-title">Stop label errors before stock reaches the packing line</h2>
-        <p class="section-lede">Most retail chargebacks come from data and formatting mistakes that are easy to miss on screen: a mistyped check digit, a printer stream with missing fonts, or a lot code that changed after the label file was saved.</p>
+        <p class="eyebrow">What it checks</p>
+        <h2 id="why-title">Find the mistakes before the depot does</h2>
+        <p class="section-lede">A case can be turned away because one digit is wrong, the lot is missing or the bars are too thin to scan. Batchmark looks for these on every row before it makes a label.</p>
       </header>
 
-      <ol class="failures">
+      <ol class="failures failures-pairs">
         <li>
           <span class="failure-num">01</span>
-          <h3>Mistyped GTINs and check digits</h3>
-          <p>Product numbers are often copied from supplier spreadsheets, PDFs, or ERP screens. A single wrong digit causes a retailer's goods-in scanner to reject the case or misread the product.</p>
-          <p class="checked">Checks GTIN-14 digits and full GS1 element strings</p>
+          <h3>A wrong digit in a barcode number</h3>
+          <p>The last digit of a barcode number is worked out from the others, so a typing mistake shows up. Batchmark does the sum for every row and tells you what the last digit should be.</p>
+          <p class="checked">“The barcode number 09501101531602 is not a real GTIN: its last digit should be 4.”</p>
         </li>
         <li>
           <span class="failure-num">02</span>
-          <h3>Unverified ZPL printer streams</h3>
-          <p>A label can look right on screen while sending a font or command that the thermal printer ignores, leaving operators stuck on a packing line at the start of a shift.</p>
-          <p class="checked">Generates ZPL II directly from the label layout (500 of 500 templates decoded)</p>
+          <h3>Numbers that Excel has changed</h3>
+          <p>Excel drops the zero from the front of a barcode number, shortens long numbers and turns some lot numbers into dates. Batchmark puts a missing front zero back and points out the others.</p>
+          <p class="checked">“Excel has turned this lot number into a date (2027-03-07).”</p>
         </li>
         <li>
           <span class="failure-num">03</span>
-          <h3>Mismatched lot codes across labels and records</h3>
-          <p>When lot numbers or best-before dates change between production runs, separate artwork files and batch sheets drift out of sync and slow down traceability checks.</p>
-          <p class="checked">Uses one data record for the label, CSV batch and EPCIS 2.0 event</p>
+          <h3>A missing lot or best before date</h3>
+          <p>Many retailers and depots want the lot and date inside the barcode as well as in print. A GS1-128 barcode holds them all, and a row with an empty lot or date is held back until you fill it in.</p>
+          <p class="checked">“There is no best before date in this row.”</p>
+        </li>
+        <li>
+          <span class="failure-num">04</span>
+          <h3>Bars that are too thin to scan</h3>
+          <p>GS1 asks for bars at least 0.495 mm wide on cases that are scanned in a warehouse. Batchmark uses the widest bars that fit your label and lines them up with the dots of your printer.</p>
+          <p class="checked">“The bars are 0.38 mm wide. GS1 asks for at least 0.495 mm on cases that are scanned in a warehouse or depot, so use a bigger label for those.”</p>
         </li>
       </ol>
     </section>
 
-    <section class="section" id="capability" aria-labelledby="capability-title">
+    <section class="section" id="printing" aria-labelledby="printing-title">
       <header class="section-head">
-        <p class="eyebrow">Capabilities and scope</p>
-        <h2 id="capability-title">What Batchmark supports and where its scope ends</h2>
-        <p class="section-lede">Every technical figure below comes from automated testing of the current release. Features that are advisory or outside the scope of the software are stated alongside the supported capabilities.</p>
+        <p class="eyebrow">Printing</p>
+        <h2 id="printing-title">Use the label printer you have</h2>
+        <p class="section-lede">If the printer already prints from your computer, use the PDF. If it is a Zebra, or another make that reads ZPL, you can send the ZPL file straight to it. Print one label and scan it before you print the rest.</p>
       </header>
 
-      <dl class="spec">
-        <div class="spec-row">
-          <dt>Barcode formats</dt>
-          <dd>
-            <p>Encodes and decodes 13 symbologies: Code 128, GS1-128, Code 39, Code 93, ITF, ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, Codabar, QR and Data Matrix.</p>
-            <p class="spec-score">65 of 65 standard symbols decoded · 100% decode rate under blur, low contrast and rotation · <strong>Available now</strong></p>
-          </dd>
+      <div class="two-col-cards">
+        <div class="info-card">
+          <h3>Print the PDF on any label printer</h3>
+          <ol>
+            <li>Open the PDF and choose Print.</li>
+            <li>Choose your label printer and set the paper size to the size of your labels.</li>
+            <li>Set the scale to 100% or Actual size, then print.</li>
+          </ol>
         </div>
-        <div class="spec-row">
-          <dt>GS1 data validation</dt>
-          <dd>
-            <p>Validates element strings against all 469 official GS1 application identifiers, including check digits, field lengths, date rules and GS1 Digital Link.</p>
-            <p class="spec-score">2,212 of 2,212 reference cases matched · 1,719 invalid strings rejected · <strong>0 false accepts</strong></p>
-          </dd>
+        <div class="info-card">
+          <h3>Send the ZPL file to a Zebra printer from Windows</h3>
+          <ol>
+            <li>Install <a href="https://www.zebra.com/gb/en/support-downloads/software/printer-software/zebra-nucleus-connector.html" rel="noopener">Zebra Setup Utilities</a>, which is free from Zebra.</li>
+            <li>Open it, choose your printer, then choose Open Printer Tools.</li>
+            <li>On the Action tab choose Send File, pick the file and choose Send.</li>
+          </ol>
         </div>
-        <div class="spec-row">
-          <dt>ZPL II thermal output</dt>
-          <dd>
-            <p>Generates ZPL II directly from the label document, including QR symbols (<code>^BQ</code>) and stored graphics, for Zebra and compatible thermal printers.</p>
-            <p class="spec-score">500 of 500 label templates decoded · 98.2% mean pixel agreement · <strong>All tested commands supported</strong></p>
-          </dd>
-        </div>
-        <div class="spec-row">
-          <dt>EPCIS 2.0 traceability</dt>
-          <dd>
-            <p>Generates EPCIS 2.0 JSON for object, aggregation, transaction, transformation and association events using the same GTIN, lot and date fields as the label.</p>
-            <p class="spec-score">47 of 47 official examples validated · all 5 event kinds supported · <strong>Included in engine</strong></p>
-          </dd>
-        </div>
-        <div class="spec-row">
-          <dt>Print quality metrics</dt>
-          <dd>
-            <p>Calculates ISO/IEC 15415 and 15416 symbol quality metrics on demand. Because there is no independent calibrated test-card reference behind these measurements, the results are advisory only and are excluded from paid guarantees.</p>
-            <p class="spec-score"><strong>Advisory guidance only</strong> · does not replace a calibrated hardware verifier</p>
-          </dd>
-        </div>
-        <div class="spec-row">
-          <dt>Regulated industries</dt>
-          <dd>
-            <p>Batchmark is intended for commercial retail, food and logistics labelling. It is excluded from regulated pharmaceutical and medical-device environments, including GxP, 21 CFR Part 11, UDI and EU-FMD, and carries no validation pack or notified-body assessment.</p>
-            <p class="spec-score"><strong>Out of scope</strong> · excluded in the terms of service</p>
-          </dd>
-        </div>
-      </dl>
-
-      <aside class="limits" aria-labelledby="limits-title">
-        <div class="limits-head">
-          <p class="eyebrow">Scope and limitations</p>
-          <h3 id="limits-title">Clear boundaries before you buy</h3>
-        </div>
-        <ul>
-          <li><strong>Advisory print metrics:</strong> Symbol quality scoring is provided for internal guidance. Batchmark holds no ISO/IEC or GS1 certification and should be paired with a calibrated verifier where a retailer requires formal grade certificates.</li>
-          <li><strong>Commercial labelling scope:</strong> Batchmark is designed for general manufacturing, food production and logistics. It is unvalidated for GxP, 21 CFR Part 11, UDI, or EU-FMD compliance.</li>
-          <li><strong>Current plan availability:</strong> The browser designer is free to use today, and Pro is on sale at £229 a year through Stripe. Team and Site plans are planned for future releases and have no checkout open today.</li>
-        </ul>
-      </aside>
+      </div>
     </section>
 
     <section class="section" id="prices" aria-labelledby="prices-title">
       <header class="section-head">
-        <p class="eyebrow">Pricing</p>
-        <h2 id="prices-title">Annual licensing per plan</h2>
-        <p class="section-lede">Start with the free browser designer at no cost. Upgrade to Pro for £229 a year when you need all 13 barcode formats, command-line batch printing from CSV files and offline licence keys for up to five printers.</p>
+        <p class="eyebrow">Prices</p>
+        <h2 id="prices-title">Check your list for free and print all of it with Pro</h2>
+        <p class="section-lede">Load your own spreadsheet and print the first three labels before you decide. Pro is a licence key that you paste into the same page.</p>
       </header>
 
-      <div class="price-grid">
+      <div class="price-grid price-pair">
         <article class="plan" aria-labelledby="plan-free">
           <div class="plan-head">
             <h3 id="plan-free">Free</h3>
-            <p class="plan-tag">Browser designer</p>
+            <p class="plan-tag">No account needed</p>
           </div>
-          <p class="price"><span class="amount">£0</span><span class="per">/ year</span></p>
-          <p class="plan-desc">Design, check and export individual labels in your browser.</p>
+          <p class="price"><span class="amount">£0</span></p>
+          <p class="plan-desc">Check a whole spreadsheet, and make labels one at a time.</p>
           <ul class="plan-list">
-            <li>Code 128, GS1-128, QR and Data Matrix</li>
-            <li>GS1 validation across 469 application identifiers</li>
-            <li>Local CSV row preview in browser memory</li>
-            <li>PNG, SVG and ZPL II export</li>
-            <li>Runs locally without an account or upload</li>
+            <li>Load an Excel, LibreOffice or CSV product list</li>
+            <li>See every row checked, with a preview of each label</li>
+            <li>Print the first three labels of the list as a PDF or ZPL file</li>
+            <li>Make single labels as PNG, SVG or ZPL, as many as you like</li>
+            <li>GS1-128, Code 128, QR and Data Matrix barcodes</li>
           </ul>
-          <a class="btn" href="/designer/">Open the designer</a>
+          <a class="btn" href="/designer/#spreadsheet">Load your spreadsheet</a>
         </article>
 
         <article class="plan plan-pro" aria-labelledby="plan-pro">
           <div class="plan-head">
             <h3 id="plan-pro">Pro</h3>
-            <p class="plan-tag">Available now</p>
+            <p class="plan-tag">Prints the whole list</p>
           </div>
           <p class="price"><span class="amount">£229</span><span class="per">/ year</span></p>
-          <p class="plan-desc">Full barcode library, automated CSV batch printing and offline licensing.</p>
+          <p class="plan-desc">Print a label for every row, in as many copies as you need.</p>
           <ul class="plan-list">
             <li><strong>Everything in Free</strong></li>
-            <li>All 13 verified barcode formats</li>
-            <li>Command-line CSV batch printing and variable data</li>
-            <li>ZPL II, SVG and PNG output</li>
-            <li>Licensed for up to 5 printers</li>
-            <li>Offline licence key with instant delivery</li>
+            <li>Every row of the spreadsheet in one PDF or one ZPL file</li>
+            <li>The number of labels for each row taken from your spreadsheet</li>
+            <li>Nine more barcodes: ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, Code 39, Code 93, ITF and Codabar</li>
+            <li>For up to five label printers</li>
           </ul>
-          <a class="btn btn-primary" href="https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X" rel="noopener">Buy Pro — £229/yr</a>
-          <p class="plan-foot">Billed annually through Stripe. You can cancel at any time, and the current month is refunded in full within 14 days of a charge.</p>
-        </article>
-
-        <article class="plan plan-later" aria-labelledby="plan-team">
-          <div class="plan-head">
-            <h3 id="plan-team">Team</h3>
-            <p class="plan-tag">Planned</p>
-          </div>
-          <p class="price"><span class="amount">£1,490</span><span class="per">/ year</span></p>
-          <p class="plan-desc">Hosted label workspace and automated printing for a multi-user team.</p>
-          <ul class="plan-list">
-            <li><strong>Everything in Pro</strong></li>
-            <li>Up to 10 user accounts</li>
-            <li>Programmatic HTTP print integration</li>
-            <li>Unlimited thermal printers</li>
-            <li>Role permissions and print audit trail</li>
-            <li>Hosted EPCIS 2.0 event export</li>
-          </ul>
-          <p class="plan-available">Team is currently unavailable to purchase.</p>
-        </article>
-
-        <article class="plan plan-later" aria-labelledby="plan-site">
-          <div class="plan-head">
-            <h3 id="plan-site">Site</h3>
-            <p class="plan-tag">Planned</p>
-          </div>
-          <p class="price"><span class="amount">£2,900</span><span class="per">/ year</span></p>
-          <p class="plan-desc">Dedicated on-premises installation with single sign-on for larger plants.</p>
-          <ul class="plan-list">
-            <li><strong>Everything in Team</strong></li>
-            <li>On-premises server package</li>
-            <li>Single sign-on (SSO)</li>
-            <li>Unlimited users and printers</li>
-            <li>Priority email support</li>
-          </ul>
-          <p class="plan-available">Site is currently unavailable to purchase.</p>
+          <a class="btn btn-primary" href="https://buy.stripe.com/28E7sMdW46Jrdkd5PT9fW0X" rel="noopener">Buy Pro for £229 a year</a>
+          <p class="plan-foot">You pay by card through Stripe and your key is shown straight away and emailed to you. It renews each year, you can cancel at any time, and the current month is refunded in full within 14 days of a charge.</p>
         </article>
       </div>
 
-      <p class="price-note">All prices are in GBP per year. Free and Pro (£229/yr) are available today. Team (£1,490/yr) and Site (£2,900/yr) are not on sale yet.</p>
+      <p class="price-note">Prices are in pounds. Two larger plans are planned and cannot be bought yet: Team at £1,490 a year, for up to ten people with a shared label workspace, and Site at £2,900 a year, installed on your own server with single sign-on.</p>
     </section>
 
     <section class="section" id="faq" aria-labelledby="faq-title">
       <header class="section-head">
-        <p class="eyebrow">Frequently asked questions</p>
-        <h2 id="faq-title">Common questions about GS1 numbers, printers and licensing</h2>
-        <p class="section-lede">If your question is not covered below, email <a href="mailto:support@batchmark.dev">support@batchmark.dev</a>. We reply to support requests within two working days.</p>
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-title">Questions about labels, printers and Pro</h2>
+        <p class="section-lede">If yours is not here, email <a href="mailto:support@batchmark.dev">support@batchmark.dev</a>. We answer within two working days.</p>
       </header>
 
       <div class="faq-grid">
         <div class="faq-item">
-          <h3>Do I need my own GS1 numbers?</h3>
-          <p>Yes. Batchmark validates your GTIN and GS1 element string, and formats the barcode. You obtain your company prefix and GTINs from your local GS1 member organisation.</p>
+          <h3>What does my spreadsheet need to have in it?</h3>
+          <p>One line for each product and a column with its barcode number. Columns for the product name, lot number, date and number of labels are used if you have them. A lot or date that is the same for every row can be typed in once. The columns can be in any order, and up to 5,000 rows can be loaded at a time.</p>
         </div>
         <div class="faq-item">
-          <h3>Which thermal printers are supported?</h3>
-          <p>Batchmark outputs ZPL II for Zebra printers and ZPL-compatible thermal models. All 500 ZPL test labels decoded cleanly; always print a sample label on your target printer before starting a production run.</p>
+          <h3>What is printed on the label?</h3>
+          <p>The product name, barcode number, lot number, best before or use by date, and the barcode itself, laid out to suit the size of your label. Logos, ingredients and allergen panels are not part of it, so keep those on your product packaging.</p>
         </div>
         <div class="faq-item">
-          <h3>Does Batchmark act as a certified barcode verifier?</h3>
-          <p>Batchmark provides advisory symbol quality measurements for quick checks during label setup. It is an uncertified tool and does not replace a calibrated optical verifier where a retailer requires graded inspection reports.</p>
+          <h3>Which printers does it work with?</h3>
+          <p>The PDF prints on any label printer that is set up on your computer. The ZPL file is for Zebra printers and other makes that read ZPL, at 203 or 300 dpi. Your printer's manual says which it is. Always print one label and scan it before you print a full batch.</p>
         </div>
         <div class="faq-item">
-          <h3>Does the browser designer upload my product or CSV data?</h3>
-          <p>All label rendering, GS1 validation and CSV parsing run locally inside your browser tab using WebAssembly. Your product names, GTINs and batch files remain on your device.</p>
+          <h3>Do I need my own barcode numbers?</h3>
+          <p>Yes. The numbers, called GTINs, come from GS1 in your country. In the UK that is GS1 UK. Batchmark checks the numbers you have and turns them into barcodes.</p>
         </div>
         <div class="faq-item">
-          <h3>Are the Team and Site plans available to buy?</h3>
-          <p>Team and Site are planned for later releases and are not on sale yet. Only the Free browser designer and the Pro annual licence (£229/yr) are available today.</p>
+          <h3>Will my retailer accept the labels?</h3>
+          <p>Batchmark checks the numbers, the way the lot and date are written and the width of the bars. Each retailer also has its own rules about label size, position and wording, so ask for their label guide and send them a sample first. Batchmark is not a certified barcode verifier. If a retailer asks for a graded print report, you need one from a verifier.</p>
         </div>
         <div class="faq-item">
-          <h3>How do billing, licence delivery and refunds work for Pro?</h3>
-          <p>Pro is billed annually at £229 through Stripe and delivers an offline licence key immediately after checkout. You can cancel your subscription at any time; the current month is refunded in full within 14 days of a charge, and any month with more than 48 hours of fault-related downtime is refunded pro rata.</p>
+          <h3>Is my product list uploaded anywhere?</h3>
+          <p>No. The spreadsheet is read by the page on your own computer, and the labels are made there too. We do not see your products, barcode numbers or labels.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What happens after I buy Pro?</h3>
+          <p>You see your licence key as soon as you have paid, and it is emailed to you. The page has a button that opens the designer with Pro unlocked, or you can paste the key into the box called Pro licence key. That browser remembers it. To use another computer, paste the same key there.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do renewal and refunds work?</h3>
+          <p>Pro is £229 a year and renews each year through Stripe until you cancel, which you can do at any time. The current month is refunded in full within 14 days of a charge, and any month with more than 48 hours of downtime that is our fault is refunded pro rata. The <a href="refunds.html">refund policy</a> has the details.</p>
         </div>
       </div>
     </section>
 
-    <section class="section" id="designer" aria-labelledby="designer-title">
-      <div class="designer-panel">
-        <div class="designer-copy">
-          <p class="eyebrow">Free browser tool</p>
-          <h2 id="designer-title">Try the label designer in your browser</h2>
-          <p>Compose a 70 × 45 mm or custom label, validate a GS1 element string against all 469 application identifiers, preview rows from a CSV file, and download PNG, SVG, or ZPL II directly from your browser.</p>
-          <a class="btn btn-primary" href="/designer/">Open the designer</a>
-          <p class="path-note">Runs locally in your browser tab without registration or file uploads.</p>
+    <section class="section" id="capability" aria-labelledby="capability-title">
+      <header class="section-head">
+        <p class="eyebrow">How it is tested</p>
+        <h2 id="capability-title">Test results for the current version</h2>
+        <p class="section-lede">Every version is run against barcode readers, reference data and drawings that other people make. These are the latest figures, with the limits of each one.</p>
+      </header>
+
+      <div class="stats-inner stats-boxed">
+        <div class="stat">
+          <p class="stat-value">57/57</p>
+          <p class="stat-label">Labels from a 26-row test spreadsheet read back correctly by a separate barcode reader, from the PDF and the ZPL file</p>
         </div>
-        <div class="designer-spec">
-          <dl>
-            <div>
-              <dt>Runtime</dt>
-              <dd>Local WebAssembly in your browser</dd>
-            </div>
-            <div>
-              <dt>Formats</dt>
-              <dd>Code 128 · GS1-128 · QR · Data Matrix</dd>
-            </div>
-            <div>
-              <dt>GS1 table</dt>
-              <dd>469 official application identifiers</dd>
-            </div>
-            <div>
-              <dt>Exports</dt>
-              <dd>PNG · SVG · ZPL II</dd>
-            </div>
-            <div>
-              <dt>Price</dt>
-              <dd>Free to use</dd>
-            </div>
-          </dl>
+        <div class="stat">
+          <p class="stat-value">13/13</p>
+          <p class="stat-label">Barcode formats printed from a spreadsheet and read back</p>
+        </div>
+        <div class="stat">
+          <p class="stat-value">2,832/2,832</p>
+          <p class="stat-label">Right and wrong GS1 data strings judged the same way as GS1's own checking software</p>
+        </div>
+        <div class="stat">
+          <p class="stat-value">0</p>
+          <p class="stat-label">Wrong GS1 data strings let through in that test</p>
         </div>
       </div>
 
-      <div class="guide-links" aria-label="Technical guides and comparisons">
-        <a class="guide-link-card" href="vs-bartender.html">
-          <strong>Batchmark vs BarTender</strong>
-          <span>Published annual pricing, operating systems, ZPL II output, and scope boundaries compared side by side.</span>
-          <em>Read comparison</em>
-        </a>
+      <dl class="spec">
+        <div class="spec-row">
+          <dt>Barcodes</dt>
+          <dd>
+            <p>Code 128, GS1-128, Code 39, Code 93, ITF, ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, Codabar, QR and Data Matrix. Symbols that were blurred, faded or turned were read as often as those from another barcode maker.</p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>GS1 data</dt>
+          <dd>
+            <p>All 469 GS1 field types are known, with their check digits, lengths, characters and dates. The spreadsheet page uses the ones for the barcode number, lot, best before and use by. You can type any of the others into a single label.</p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>Printer files</dt>
+          <dd>
+            <p>The PDF pages are the exact size of the label, with the bars drawn on your printer's own dots. Some of the ZPL labels were also drawn by a separate ZPL viewer and read back from its pictures. These tests read the files on a computer, before a printer is involved, so scan a printed label before a full batch.</p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>Print quality</dt>
+          <dd>
+            <p>Batchmark does not grade printed labels. Its print quality figures are a guide only, because they have not been compared with a calibrated verifier.</p>
+          </dd>
+        </div>
+        <div class="spec-row">
+          <dt>Medicines and devices</dt>
+          <dd>
+            <p>Batchmark is for food, general goods and logistics. It has not been validated for medicines or medical devices, including GxP, 21 CFR Part 11, UDI and EU-FMD, and the terms of service exclude them.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section" id="command-line" aria-labelledby="cli-title">
+      <div class="designer-panel">
+        <div class="designer-copy">
+          <p class="eyebrow">For IT teams</p>
+          <h2 id="cli-title">Run it from the command line as well</h2>
+          <p>There is also a program for Windows, macOS and Linux, for a warehouse system that has to make labels without a person at the screen. It reads a CSV file and a saved label layout and writes a PNG of the label for each row. It can also write a single label as ZPL or SVG, and EPCIS 2.0 traceability events. The same Pro key unlocks it.</p>
+          <a class="btn" href="https://github.com/Huckcity/batchmark/releases" rel="noopener">Download the program</a>
+        </div>
+        <pre class="code-block"><code># check one GS1 string
+batchmark gs1-check \
+  --data '(01)09501101530003(10)L2406'
+
+# make a PNG for every row of a CSV
+batchmark batch --doc label.json \
+  --csv rows.csv --outdir out \
+  --licence batchmark.key</code></pre>
+      </div>
+
+      <div class="guide-links" aria-label="Guides and comparisons">
         <a class="guide-link-card" href="gs1-barcode-generator.html">
-          <strong>GS1 barcode generator and validator</strong>
-          <span>How GS1-128, GS1 QR, and Data Matrix encode AI (01), (10), and (17) with FNC1 separators and check digits.</span>
-          <em>Read GS1 guide</em>
+          <strong>What goes in a GS1 barcode</strong>
+          <span>The barcode number, lot and date fields that retailers ask for, and why a plain Code 128 barcode is not enough.</span>
+          <em>Read the GS1 guide</em>
         </a>
         <a class="guide-link-card" href="zpl-label-printing.html">
-          <strong>ZPL II thermal label printing</strong>
-          <span>Generating verified 203 dpi and 300 dpi ZPL II streams from the browser or command-line CSV batches.</span>
-          <em>Read ZPL guide</em>
+          <strong>Printing a ZPL file on a Zebra</strong>
+          <span>What a ZPL file is, how to send one to the printer, and how to choose 203 or 300 dpi.</span>
+          <em>Read the printing guide</em>
+        </a>
+        <a class="guide-link-card" href="vs-bartender.html">
+          <strong>Batchmark and BarTender</strong>
+          <span>Prices, computers, printers and limits side by side, with the cases where BarTender is the better choice.</span>
+          <em>Read the comparison</em>
         </a>
       </div>
     </section>
@@ -491,23 +507,25 @@
             <span class="brand-slash" aria-hidden="true">/</span>
             <span class="brand-sub">GS1 labels</span>
           </a>
-          <p>GS1 label design, validation and ZPL II thermal printer output. A product of ALGD LTD.</p>
+          <p>Barcode labels from a product spreadsheet, checked before they are printed. A product of ALGD LTD.</p>
         </div>
         <div class="foot-block">
           <h2>Product</h2>
           <ul>
-            <li><a href="index.html#capability">Capabilities</a></li>
-            <li><a href="index.html#prices">Pricing</a></li>
-            <li><a href="index.html#faq">FAQ</a></li>
-            <li><a href="/designer/">Browser designer</a></li>
+            <li><a href="/designer/#spreadsheet">Print from a spreadsheet</a></li>
+            <li><a href="/designer/#label">Make one label</a></li>
+            <li><a href="index.html#prices">Prices</a></li>
+            <li><a href="index.html#faq">Questions</a></li>
+            <li><a href="index.html#capability">Test results</a></li>
+            <li><a href="index.html#command-line">Command line</a></li>
           </ul>
         </div>
         <div class="foot-block">
           <h2>Guides</h2>
           <ul>
             <li><a href="vs-bartender.html">Batchmark vs BarTender</a></li>
-            <li><a href="gs1-barcode-generator.html">GS1 barcode generator</a></li>
-            <li><a href="zpl-label-printing.html">ZPL II thermal printing</a></li>
+            <li><a href="gs1-barcode-generator.html">GS1 barcodes</a></li>
+            <li><a href="zpl-label-printing.html">Printing ZPL on a Zebra</a></li>
           </ul>
         </div>
         <div class="foot-block">
@@ -522,7 +540,7 @@
       </div>
       <div class="foot-bottom">
         <p>© 2026 ALGD LTD · Company number NI744090</p>
-        <p>Batchmark is a product of ALGD LTD · Static site with zero analytics, cookies, or third-party fonts</p>
+        <p>Batchmark is a product of ALGD LTD · This site sets no cookies and has no analytics</p>
       </div>
     </div>
   </footer>

@@ -1,17 +1,18 @@
 # Scoreboard
 
-Latest run: **2026-12-02T22:28:51Z**
+Latest run: **2026-12-27T11:51:52Z**
 
 | Judge | Component | Result | Status | Target |
 |---|---|---|---|---|
 | J1 | Symbology engine | in-spec 65/65; degraded ours 100% vs zint 100%; worst parity delta 0.0pp | PASS | 100% in-spec; degraded parity with zint ±2pp |
-| J2 | GS1 data layer | AIs 469/469; valid 493/493; invalid 1719/1719; false accepts 0; reference agreement 2212/2212 | PASS | 100% expected; 0 false accepts |
+| J2 | GS1 data layer | AIs 469/469; valid 861/861; invalid 1971/1971; false accepts 0; reference agreement 2832/2832 | PASS | 100% expected; 0 false accepts |
 | J3 | Label document + layout | demo 2/2; barcodes 12/12; SVG 16/16; fixtures 7/7 | PASS | no geometry issues; 100% decode |
 | J4 | ZPL II suite | decode agreement 500/500; mean pixel 98.2%; unsupported commands none (M2 target met) | PASS | ≥98% decode agreement; ≥98% pixel (M2) |
 | J5 | Verification (advisory) | UNJUDGED — advisory output only; no independent reference; no paid claim | UNJUDGED | UNJUDGED — no independent reference |
 | J6 | Traceability / EPCIS | examples 47/47 (full); generated 5/5 kinds (5 events); failures 0 | PASS | official schema valid |
 | J7 | End to end | render_decode=ok, zpl_roundtrip_decode=ok, gs1_valid=ok, epcis_events=ok, verify_advisory=ok | PASS | all steps pass |
-| J8 | Designer (browser/WASM) | 56/56 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | 56 checks: GS1 default, orientation, live buy link, copy-lint, samples, no milestone copy, decode, CSV, 380px |
+| J8 | Designer, one label | 61/61 checks · full: 4 symbologies, CSV, SVG/ZPL, error state | PASS | every check: proofs, PNG, SVG and ZPL decode; GS1 check; CSV; copy-lint; 380px |
+| J9 | Designer, a whole spreadsheet | 53/53 checks · 57 labels printed from a 26-row workbook, every barcode read back from PDF and ZPL · 13 formats | PASS | every label read back from PDF and ZPL; bad rows named; keys; 13 formats; 5,000 rows |
 
 ## Details
 
@@ -424,8 +425,8 @@ Latest run: **2026-12-02T22:28:51Z**
   "ais_supported": 469,
   "canonical_mismatches": 0,
   "corpus": {
-    "cases": 2212,
-    "generated": "2026-12-02T19:15:44Z",
+    "cases": 2832,
+    "generated": "2026-12-27T11:16:47Z",
     "path": "corpus/gs1/cases.json"
   },
   "digital_link_checked": 23,
@@ -462,18 +463,18 @@ Latest run: **2026-12-02T22:28:51Z**
   "excluded_count": 72,
   "false_accept_samples": [],
   "false_accepts": 0,
-  "invalid_rejected": 1719,
-  "invalid_total": 1719,
+  "invalid_rejected": 1971,
+  "invalid_total": 1971,
   "miss_count": 0,
   "misses": [],
   "mode": "full",
-  "reference_agreement": 2212,
-  "reference_total": 2212,
+  "reference_agreement": 2832,
+  "reference_total": 2832,
   "skipped": [],
   "stale_reference": 0,
   "uncovered": [],
-  "valid_accepted": 493,
-  "valid_total": 493
+  "valid_accepted": 861,
+  "valid_total": 861
 }
 ```
 
@@ -1119,7 +1120,7 @@ Latest run: **2026-12-02T22:28:51Z**
 }
 ```
 
-### J8 — Designer (browser/WASM)
+### J8 — Designer, one label
 
 ```json
 {
@@ -1134,40 +1135,40 @@ Latest run: **2026-12-02T22:28:51Z**
     ],
     "data_matrix": [
       {
-        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "bytes": "01095011015300031727013110LOT-77A",
         "format": "Data Matrix",
         "symbology": "]d2",
-        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+        "text": "(01)09501101530003(17)270131(10)LOT-77A"
       }
     ],
     "default": [
       {
-        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "bytes": "01095011015300031727013110LOT-77A",
         "format": "Code 128",
         "symbology": "]C1",
-        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+        "text": "(01)09501101530003(17)270131(10)LOT-77A"
       }
     ],
     "gs1_128": [
       {
-        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "bytes": "01095011015300031727013110LOT-77A",
         "format": "Code 128",
         "symbology": "]C1",
-        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+        "text": "(01)09501101530003(17)270131(10)LOT-77A"
       }
     ],
     "qr": [
       {
-        "bytes": "010950110153000310LOT-77A\u001d17270131",
+        "bytes": "01095011015300031727013110LOT-77A",
         "format": "QR Code",
         "symbology": "]Q3",
-        "text": "(01)09501101530003(10)LOT-77A(17)270131"
+        "text": "(01)09501101530003(17)270131(10)LOT-77A"
       }
     ]
   },
   "checks": [
     {
-      "detail": "Batchmark Designer \u2014 GS1 label composer",
+      "detail": "Batchmark Designer: barcode labels from a spreadsheet",
       "name": "page-title",
       "pass": true
     },
@@ -1192,17 +1193,17 @@ Latest run: **2026-12-02T22:28:51Z**
       "pass": true
     },
     {
-      "detail": "70 \u00d7 45 mm \u00b7 300 dpi \u00b7 826 \u00d7 531 px",
+      "detail": "70 \u00d7 45 mm \u00b7 300 dpi",
       "name": "preview-renders",
       "pass": true
     },
     {
-      "detail": "70 \u00d7 45 mm \u00b7 300 dpi \u00b7 826 \u00d7 531 px",
+      "detail": "70 \u00d7 45 mm \u00b7 300 dpi",
       "name": "preview-meta",
       "pass": true
     },
     {
-      "detail": "Landscape \u00b7 70 \u00d7 45 mm \u00b7 300 dpi \u00b7 826 \u00d7 531 px",
+      "detail": "Landscape \u00b7 70 \u00d7 45 mm \u00b7 300 dpi",
       "name": "orientation-default-matches-stock",
       "pass": true
     },
@@ -1222,12 +1223,12 @@ Latest run: **2026-12-02T22:28:51Z**
       "pass": true
     },
     {
-      "detail": "[{'format': 'Code 128', 'text': '(01)09501101530003(10)LOT-77A(17)270131', 'bytes': '010950110153000310LOT-77A\\x1d17270131', 'symbology': ']C1'}]",
+      "detail": "[{'format': 'Code 128', 'text': '(01)09501101530003(17)270131(10)LOT-77A', 'bytes': '01095011015300031727013110LOT-77A', 'symbology': ']C1'}]",
       "name": "default-gs1-payload",
       "pass": true
     },
     {
-      "detail": "{'position': 'sticky', 'stageTop': 280.953125, 'controlsTop': 280.953125, 'scrollY': 0}",
+      "detail": "{'position': 'sticky', 'stageTop': 347.453125, 'controlsTop': 347.453125, 'scrollY': 0}",
       "name": "preview-sticky-top-aligned",
       "pass": true
     },
@@ -1247,7 +1248,12 @@ Latest run: **2026-12-02T22:28:51Z**
       "pass": true
     },
     {
-      "detail": "Code 128 does not encode GS1 data. This preview carries a plain GTIN without (01), (10), or (17) application identifiers, so retail scanners will not read it as a GS1 barcode. Select GS1-128 for a GS1 label.",
+      "detail": "70 \u00d7 45 mm \u00b7 300 dpi",
+      "name": "one-label-kept-between-views",
+      "pass": true
+    },
+    {
+      "detail": "This Code 128 barcode holds the number only. A retailer that asks for a GS1 barcode needs the lot and date in it as well. Choose GS1-128 for those.",
       "name": "code128-warning-visible",
       "pass": true
     },
@@ -1262,17 +1268,22 @@ Latest run: **2026-12-02T22:28:51Z**
       "pass": true
     },
     {
-      "detail": "AI 01 / 09501101530003 / AI 10 / LOT-77A / AI 17 / 270131 /  / Canonical 010950110153000310LOT-77A\u241d17270131",
+      "detail": "[{'format': 'Code 128', 'text': '(01)09501101530003(10)LOT-77A(17)270131', 'bytes': '010950110153000310LOT-77A\\x1d17270131', 'symbology': ']C1'}]",
+      "name": "gs1-typed-separator",
+      "pass": true
+    },
+    {
+      "detail": "(01) / 09501101530003 / Barcode number / (10) / LOT-77A / Lot / (17) / 270131 / Use by",
       "name": "gs1-valid",
       "pass": true
     },
     {
-      "detail": "AI 01 / 09501101530004 / AI 10 / gs1.check_digit / bad check digit in \"09501101530004\" \u00b7 AI (01) / gs1.length / AI (10) has no value \u00b7 AI (10)",
+      "detail": "(01) / 09501101530004 / Barcode number / (10) / Lot / The check digit of the barcode number is wrong. For these digits the last one should be 3. / The lot number is 0 characters long. GS1 allows 20.",
       "name": "gs1-invalid",
       "pass": true
     },
     {
-      "detail": "(01)09501101530003(10)LOT-77A(17)270131",
+      "detail": "(01)09501101530003(17)270131(10)LOT-77A",
       "name": "gs1-sync-from-fields",
       "pass": true
     },
@@ -1281,17 +1292,7 @@ Latest run: **2026-12-02T22:28:51Z**
       "name": "copy-no-internal-strings",
       "pass": true
     },
-    {
-      "detail": "none",
-      "name": "copy-no-milestone-names",
-      "pass": true
-    },
-    {
-      "detail": "none",
-      "name": "site-no-milestone-names",
-      "pass": true
-    },
-    "... 31 more"
+    "... 36 more"
   ],
   "console_errors": [],
   "mode": "full",
@@ -1306,10 +1307,156 @@ Latest run: **2026-12-02T22:28:51Z**
 }
 ```
 
+### J9 — Designer, a whole spreadsheet
+
+```json
+{
+  "bar_mm": 0.614,
+  "checks": [
+    {
+      "detail": "",
+      "name": "shipped-build-has-no-test-key",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "workbook-opens-on-the-product-sheet",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "title-row-is-skipped",
+      "pass": true
+    },
+    {
+      "detail": "{'product': 'Product', 'code': 'Case GTIN', 'lot': 'Lot no.', 'date': 'Best before end', 'copies': 'Cases'}",
+      "name": "columns-are-matched",
+      "pass": true
+    },
+    {
+      "detail": "(20, 5, 57)",
+      "name": "counts",
+      "pass": true
+    },
+    {
+      "detail": "[12, 16, 17, 22, 26]",
+      "name": "bad-rows-are-named",
+      "pass": true
+    },
+    {
+      "detail": "{12: 'Row 12\\nTomato Chutney. The lot number C 0915 has a space in it, which a GS1 barcode cannot hold. Use letters, digits and marks such as - . /', 16: 'Row 16\\nHoney Mustard Dressing. The barcode number 9501101531310 is not a real GTIN: its last digit should be 4. A digit is wrong or two are swapped, so check it against your product list.', 17: 'Row 17\\nBeetroot Dressing. There is no best before date in this row.', 22: 'Row 22\\nPickled Beetroot. Excel has turned this lot number into a date (2027-03-07). Format the column as text, type the lot number again and save the file.', 26: 'Row 26\\nT",
+      "name": "bad-rows-say-what-is-wrong",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "problems-are-in-plain-words",
+      "pass": true
+    },
+    {
+      "detail": "Fix the rows above in your spreadsheet and load it again, or tick the box to leave them out.",
+      "name": "nothing-downloads-until-bad-rows-are-dealt-with",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "a-bad-row-shows-no-label",
+      "pass": true
+    },
+    {
+      "detail": "labels-products-3.pdf: 3",
+      "name": "free-pdf-has-three-labels",
+      "pass": true
+    },
+    {
+      "detail": "[(100.0, 150.0)]",
+      "name": "free-pdf-is-label-size",
+      "pass": true
+    },
+    {
+      "detail": "[]",
+      "name": "free-pdf-reads-back",
+      "pass": true
+    },
+    {
+      "detail": "[]",
+      "name": "free-zpl-reads-back",
+      "pass": true
+    },
+    {
+      "detail": "Print all 57 labels with Pro\n\nYou can check a whole spreadsheet and download its first three labels without a key, to try them on your printer. A Pro licence key puts every row in one file, prints as many copies of each as the spreadsheet asks for, and adds nine more barcode formats. It costs \u00a3229 a year.\n\nBuy a Pro key\nI have a key",
+      "name": "offer-gives-price-and-count",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "offer-links-to-checkout",
+      "pass": true
+    },
+    {
+      "detail": "ITF-14 labels need a Pro licence key. GS1-128, Code 128, QR and Data Matrix are free to try.",
+      "name": "extra-formats-wait-for-a-key",
+      "pass": true
+    },
+    {
+      "detail": "That is not a Batchmark licence key. Keys start with BMK1.",
+      "name": "refuses-not-a-key",
+      "pass": true
+    },
+    {
+      "detail": "The key is damaged. Copy it again in full.",
+      "name": "refuses-damaged-key",
+      "pass": true
+    },
+    {
+      "detail": "That key does not check out. Copy it again in full.",
+      "name": "refuses-key-from-someone-else",
+      "pass": true
+    },
+    {
+      "detail": "That key does not check out. Copy it again in full.",
+      "name": "refuses-altered-key",
+      "pass": true
+    },
+    {
+      "detail": "That key does not check out. Copy it again in full.",
+      "name": "refuses-test-key-in-shipped-build",
+      "pass": true
+    },
+    {
+      "detail": "That key does not check out. Copy it again in full.",
+      "name": "refuses-test-key-with-expiry-in-shipped-build",
+      "pass": true
+    },
+    {
+      "detail": "0",
+      "name": "fits-1440px",
+      "pass": true
+    },
+    {
+      "detail": "0",
+      "name": "fits-390px",
+      "pass": true
+    },
+    "... 28 more"
+  ],
+  "labels": 57,
+  "long_list": {
+    "check_s": 1.9,
+    "pdf_mb": 28.1,
+    "pdf_s": 14.9,
+    "zpl_mb": 97.3,
+    "zpl_s": 33.3
+  },
+  "mode": "full",
+  "zpl_rows": 20
+}
+```
+
 ## History
 
-| Run (UTC) | J1 | J2 | J3 | J4 | J5 | J6 | J7 | J8 |
-|---|---|---|---|---|---|---|---|---|
+| Run (UTC) | J1 | J2 | J3 | J4 | J5 | J6 | J7 | J8 | J9 |
+|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-02T18:42:40Z | PASS | PASS | PASS | PASS | FAIL | FAIL | PASS |
 | 2026-12-02T18:43:37Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS |
 | 2026-12-02T18:47:42Z | PASS | FAIL | PASS | FAIL | UNJUDGED | PASS | PASS |
@@ -1327,3 +1474,4 @@ Latest run: **2026-12-02T22:28:51Z**
 | 2026-12-02T20:57:28Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T22:15:35Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
 | 2026-12-02T22:28:51Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS |
+| 2026-12-27T11:51:52Z | PASS | PASS | PASS | PASS | UNJUDGED | PASS | PASS | PASS | PASS |

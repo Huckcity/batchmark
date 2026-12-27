@@ -1527,11 +1527,15 @@ body[data-view="batch"] .stage {
 body[data-view="batch"] .stage-body {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 24px;
+  grid-template-rows: auto 1fr;
+  gap: 0 24px;
   align-items: start;
 }
 
+/* The offer goes under the preview, and after everything else on a phone. */
 .run {
+  grid-row: 1 / span 2;
+  grid-column: 2;
   margin-top: 14px;
 }
 
@@ -1960,6 +1964,11 @@ body[data-view="batch"] .stage-body {
   body[data-view="batch"] .stage-body,
   .howto {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .run {
+    grid-row: auto;
+    grid-column: 1;
   }
 
   .mode {
