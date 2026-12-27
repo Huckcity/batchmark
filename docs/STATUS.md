@@ -12,8 +12,8 @@
   file.
 - **With a Pro key pasted into the designer:** every row in one PDF (one label on each page at the exact
   label size) or one ZPL file, with copies taken from the spreadsheet, in all 13 barcode formats. The key
-  is checked in the page by the `licence` crate and remembered in that browser. After paying, the claim
-  page and email both link to the designer with the key already in it.
+  is checked in the page by the `licence` crate and remembered in that browser. After paying, the customer
+  sees the key, gets it by email and pastes it into the designer.
 - **On the command line:** single labels, GS1 checks and EPCIS events for free; `batchmark batch` writes a
   PNG for each CSV row with the same Pro key.
 
@@ -42,6 +42,13 @@ unjudged and never appears in a claim.
 - `--labelary` in J9 sends three labels to labelary.com and is run by hand.
 - The Zebra Setup Utilities steps on the site come from Zebra's own guide and have not been followed on a
   Zebra printer here.
+
+## Not deployed
+
+The licence service at `licence.batchmark.dev` is the version of 3 December, whose claim page and email
+give command line instructions. `services/licence` on `main` links both to the designer with the key
+already in it, and still has to be deployed (issue #4). When it is, the homepage answer "What
+happens after I buy Pro?" can mention the button.
 
 ## Limits
 
