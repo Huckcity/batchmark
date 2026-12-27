@@ -12,9 +12,10 @@ Key format (same code path in `crates/licence`):
 BMK1.<base64url(payload JSON)>.<base64url(Ed25519 signature over "BMK1.<payload>")>
 ```
 
-Payload: `{"v":1,"tier":"pro","email":"buyer@example.com","session":"cs_...","iat":<unix seconds>}`
-with an optional `exp` (unix seconds); the service does not set one, so keys it issues are
-perpetual.
+Payload: `{"v":1,"tier":"pro","email":"buyer@example.com","session":"cs_...|in_...","iat":<unix seconds>,"exp":<unix seconds>}`
+where `iat` is the start of the paid Stripe subscription period and `exp` is the end of that period
+plus a 14-day grace window, so a cancelled subscription stops working after its paid year and a
+renewed subscription gets a fresh key by email.
 
 Public key (embedded in `crates/licence` and in `src/index.js`):
 
@@ -26,17 +27,18 @@ h8tzU24qynHmmF39v3MBcdl6KtCtOdK83YDelQQ0Jq4
 
 | Method | Path | Behaviour |
 | --- | --- | --- |
-| `GET` | `/claim?session_id=cs_…` | Fetches the Checkout Session from Stripe, requires `payment_status` of `paid` or `no_payment_required`, checks that the session came from one of `PAYMENT_LINKS`, mints at most once per session (KV key `session:<id>`), emails the key, and returns an HTML page with the key, a copy button and a link to `/designer/#key=<key>`. The part after `#` is never sent to a server. |
-| `POST` | `/webhook` | Stripe webhook backup. Verifies `Stripe-Signature`, then mints for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. |
+| `GET` | `/claim?session_id=cs_…` | Fetches the Checkout Session and its subscription from Stripe, requires `payment_status` of `paid` or `no_payment_required`, checks `PAYMENT_LINKS` and `PRICE_IDS`, mints at most once per session (KV keys `session:<id>` and `period:<sub>:<end>`) with `exp = period_end + 14 days`, emails the key, and returns an HTML page with the key, a copy button and a link to `/designer/#key=<key>`. The part after `#` is never sent to a server. |
+| `POST` | `/webhook` | Stripe webhook. Verifies `Stripe-Signature` and `livemode`, mints for `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and mints and emails a renewed key for `invoice.paid` (`billing_reason !== "subscription_create"`). |
 | `GET` | `/health` | `{"ok":true,"mode":"test"|"live"}`. |
 
 Errors are HTML pages: `400` for a malformed session id, `402` while payment is still unpaid, `403`
 when the payment was for another product, `409` when Stripe returns no customer email, `500` for a
 Stripe or signing failure. The webhook answers `200` for unpaid and other products' sessions.
 
-The Stripe account sells other products as well, and Stripe tells this webhook about every checkout.
-`PAYMENT_LINKS` in `wrangler.live.jsonc` lists the links that sell Batchmark Pro. Add a new link there
-before it goes on sale, or its buyers get no key.
+The Stripe account sells other products as well, and Stripe tells this webhook about every checkout
+and invoice. `PAYMENT_LINKS` and `PRICE_IDS` in `wrangler.live.jsonc` list the payment links and
+prices that sell Batchmark Pro. Add any new link and price there before it goes on sale, or its
+buyers get no key.
 
 `STRIPE_API` (default `https://api.stripe.com`) exists so a local run can point at the Stripe CLI
 proxy. A live key is refused unless `ALLOW_LIVE=1`.

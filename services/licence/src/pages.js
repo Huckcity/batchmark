@@ -3,12 +3,33 @@
 
 const DESIGNER = "https://batchmark.dev/designer/";
 
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 export const escapeHtml = (value) =>
   String(value).replace(
     /[&<>"']/g,
     (character) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character],
   );
+
+/** The UTC day of a unix time in words, matching `crates/licence::format_date`. */
+export function formatDate(unixSeconds) {
+  const date = new Date(unixSeconds * 1000);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
 
 /** The designer with the key after the hash, which a browser does not send to any server. */
 const unlockLink = (key, designer = DESIGNER) => `${designer}#key=${key}`;
@@ -69,9 +90,12 @@ ${body}
 </body>
 </html>`;
 
-export function keyPage({ key, email, mailed }, designer) {
+export function keyPage({ key, email, mailed, paidUntil }, designer) {
   const safeKey = escapeHtml(key);
   const lede = `This key belongs to <strong>${escapeHtml(email)}</strong>${mailed ? ", and we have emailed it to that address so you can find it again" : ""}.`;
+  const term = paidUntil
+    ? ` It covers your paid year until ${escapeHtml(formatDate(paidUntil))} (with a 14-day grace period), and we email a fresh key when your subscription renews.`
+    : "";
   return page(
     "Your Batchmark Pro licence key",
     `  <p class="eyebrow">Batchmark Pro</p>
@@ -102,7 +126,7 @@ export function keyPage({ key, email, mailed }, designer) {
 batchmark batch --doc label.json --csv rows.csv --outdir out --licence batchmark.key</pre>
   </details>
 
-  <p class="note">Keep this key to yourself. It covers up to five label printers. If you lose it or need help, write to <a href="mailto:support@batchmark.dev">support@batchmark.dev</a> from the address you paid with.</p>
+  <p class="note">Keep this key to yourself. It covers up to five label printers.${term} If you lose it or need help, write to <a href="mailto:support@batchmark.dev">support@batchmark.dev</a> from the address you paid with.</p>
 <script>
   const button = document.getElementById("copy");
   const key = document.getElementById("key");
@@ -130,23 +154,35 @@ export function errorPage(message) {
   );
 }
 
-export function licenceMail({ key }, designer) {
+export function licenceMail({ key, paidUntil, renewal = false }, designer) {
   const link = unlockLink(key, designer);
-  const steps = [
-    "Open the designer with the link above. Pro is unlocked in that browser from then on.",
-    "Choose your product spreadsheet, set the size of your labels and look at any rows that need fixing.",
-    "Download the PDF or the ZPL file and print it. The steps for each one are on the page.",
-  ];
-  const other =
-    "To print from another computer, open batchmark.dev/designer there and paste this key into the box called Pro licence key:";
-  const keep = "Keep this email so you can find the key again. The key covers up to five label printers.";
+  const opening = renewal
+    ? "Your Batchmark Pro subscription has renewed. Here is your new licence key, which replaces the one from your previous year."
+    : "Thank you for buying Batchmark Pro.";
+  const validity = paidUntil
+    ? `This key covers your paid year until ${formatDate(paidUntil)} (with a 14-day grace period). When your subscription renews each year, we email you a fresh key.`
+    : "When your subscription renews each year, we email you a fresh key.";
+  const steps = renewal
+    ? [
+        "Open the designer with the link above. It replaces the old key in that browser automatically.",
+        "If you print from other computers, open batchmark.dev/designer there and paste the key below into the box called Pro licence key.",
+      ]
+    : [
+        "Open the designer with the link above. Pro is unlocked in that browser from then on.",
+        "Choose your product spreadsheet, set the size of your labels and look at any rows that need fixing.",
+        "Download the PDF or the ZPL file and print it. The steps for each one are on the page.",
+      ];
+  const other = renewal
+    ? "Your renewed key:"
+    : "To print from another computer, open batchmark.dev/designer there and paste this key into the box called Pro licence key:";
+  const keep = `Keep this email so you can find the key again. The key covers up to five label printers. ${validity}`;
   const cli =
     "If your IT team uses the command line program, save the key as batchmark.key and add --licence batchmark.key to the batch command.";
   const help = "If anything does not work, reply to this email.";
   return {
-    subject: "Your Batchmark Pro licence key",
+    subject: renewal ? "Your renewed Batchmark Pro licence key" : "Your Batchmark Pro licence key",
     text: [
-      "Thank you for buying Batchmark Pro.",
+      opening,
       `Open the designer with Pro unlocked:\n${link}`,
       steps.map((step, index) => `${index + 1}. ${step}`).join("\n"),
       `${other}\n\n${key}`,
@@ -155,14 +191,14 @@ export function licenceMail({ key }, designer) {
       help,
     ].join("\n\n"),
     html: `<div style="font:16px/1.6 'Segoe UI',system-ui,sans-serif;color:#16191d">
-<p>Thank you for buying Batchmark Pro.</p>
+<p>${escapeHtml(opening)}</p>
 <p><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 20px;background:#175c3a;color:#ffffff;text-decoration:none;font-weight:600">Open the designer with Pro unlocked</a></p>
-<ol>${steps.map((step) => `<li>${step}</li>`).join("")}</ol>
-<p>${other}</p>
+<ol>${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
+<p>${escapeHtml(other)}</p>
 <pre style="white-space:pre-wrap;word-break:break-all;padding:12px;border:1px dashed #7d786c;background:#fcfaf3;font:13px/1.6 Consolas,Menlo,monospace">${escapeHtml(key)}</pre>
-<p>${keep}</p>
-<p>${cli}</p>
-<p>${help}</p>
+<p>${escapeHtml(keep)}</p>
+<p>${escapeHtml(cli)}</p>
+<p>${escapeHtml(help)}</p>
 </div>`,
   };
 }
